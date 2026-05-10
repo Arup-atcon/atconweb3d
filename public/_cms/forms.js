@@ -32,165 +32,195 @@
   }
 
   // ---------- Contact form (contact-us.html) ----------
+  // Framer renders inputs inside <div id="contact_form"> with a real <button>
+  // submit. We listen at document level (capture) and POST in parallel — so
+  // Framer's own success UI keeps working while our backend also gets the
+  // submission.
   function wireContactForm() {
-    const root = document.getElementById("contact_form");
-    if (!root) return;
+    if (!/^\/contact-us(\b|\/)/.test(location.pathname)) return;
 
-    const buttons = Array.from(root.querySelectorAll("button, [role='button']"));
-    const submitBtn = buttons[buttons.length - 1];
-    if (!submitBtn) return;
-
-    submitBtn.addEventListener(
+    document.addEventListener(
       "click",
       (e) => {
+        const target = e.target;
+        if (!(target instanceof Element)) return;
+        const root = document.getElementById("contact_form");
+        if (!root || !root.contains(target)) return;
+        const btn = target.closest('button, [role="button"]');
+        if (!btn) return;
+        if (btn.disabled || btn.getAttribute("aria-disabled") === "true") return;
+
         const name = trim(findByPlaceholder(root, "john smith", "full name", "your name")?.value);
-        const emailEl = findByPlaceholder(root, "your@email.com", "@email", "email");
-        const email = trim(emailEl?.value);
+        const email = trim(
+          findByPlaceholder(root, "your@email.com", "@email", "email")?.value,
+        );
         const company = trim(findByPlaceholder(root, "company name", "company")?.value);
         const role = trim(findByPlaceholder(root, "your role", "role", "position")?.value);
         const challenge = trim(root.querySelector("textarea")?.value);
 
-        if (!name || !email || !challenge) return; // let native validation surface blanks
+        if (!name || !email || !challenge) return;
 
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation?.();
-
-        submitBtn.disabled = true;
         fetch(ENDPOINTS.contact, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name, email, company, role, challenge }),
         })
-          .then((r) => {
+          .then(async (r) => {
             if (r.ok) {
-              root.querySelectorAll("input, textarea").forEach((el) => {
-                if (!el.disabled && el.type !== "hidden") el.value = "";
-              });
+              console.info("[atcon contact] saved to backend");
+            } else {
+              const detail = await r.text().catch(() => "");
+              console.error("[atcon contact] backend rejected", r.status, detail);
             }
           })
-          .catch((err) => console.error("[atcon contact]", err))
-          .finally(() => {
-            submitBtn.disabled = false;
-          });
+          .catch((err) => console.error("[atcon contact] network error", err));
       },
       true,
     );
   }
 
   // ---------- Career form (career.html) ----------
+  // Framer's extract dispatches submits through paths we can't easily intercept
+  // at the click level. We use a multi-strategy capture: continuously cache
+  // input values; watch the DOM for the "Application received" success card;
+  // and POST once. If Framer ever does call fetch/XHR for the submit, we mirror
+  // that too. Whichever strategy fires first wins; the others bail.
   function wireCareerForm() {
-    const form =
-      document.querySelector('form[data-framer-name*="career" i]') ||
-      document.querySelector('form[data-framer-name*="apply" i]') ||
-      document.querySelector('form[data-framer-name*="connect" i]') ||
-      document.querySelector("form");
-    if (!form) return;
+    if (!/^\/career(\b|\/)/.test(location.pathname)) return;
+    console.info("[atcon career] interceptor armed (multi-strategy)");
 
-    // Inject CV file input if not already present (matches prior visual exactly).
-    if (!form.querySelector('input[type=file][name=cv]')) {
-      const cvField = document.createElement("div");
-      cvField.style.cssText =
-        "margin:12px 0;display:flex;flex-direction:column;gap:6px;font:14px/1.4 Geist,sans-serif;color:#001025;";
-      cvField.innerHTML =
-        '<label for="atcon-cv" style="font-weight:500">Attach CV (PDF or DOCX, max 10 MB)</label>' +
-        '<input id="atcon-cv" type="file" name="cv" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required style="font:inherit"/>';
-      form.appendChild(cvField);
-    }
+    let submitted = false;
+    const cached = { fullName: "", email: "", file: null };
 
-    // Inject consent checkbox if not already present (matches prior visual exactly).
-    if (!form.querySelector('input[name=consentStored]')) {
-      const consent = document.createElement("label");
-      consent.style.cssText =
-        "display:flex;gap:8px;align-items:flex-start;margin:12px 0;font:13px/1.4 Geist,sans-serif;color:#001025;cursor:pointer";
-      consent.innerHTML =
-        '<input type="checkbox" name="consentStored" required style="margin-top:3px;flex-shrink:0">' +
-        "<span>I consent to ATCON storing my CV for recruitment purposes.</span>";
-      form.appendChild(consent);
-    }
+    // --- strategy 1: continuously cache the visible input values ---
+    setInterval(() => {
+      const n = trim(document.querySelector('input[placeholder="John Smith"]')?.value);
+      const e = trim(
+        document.querySelector('input[type="email"], input[placeholder*="@"]')?.value,
+      );
+      if (n) cached.fullName = n;
+      if (e) cached.email = e;
+      // Scan ALL file inputs — Framer often has multiple, find one with a file.
+      const inputs = document.querySelectorAll('input[type="file"]');
+      for (const inp of inputs) {
+        if (inp.files && inp.files[0]) {
+          cached.file = inp.files[0];
+          break;
+        }
+      }
+    }, 250);
 
-    form.addEventListener(
-      "submit",
+    // --- strategy 1b: cache file the instant the user picks one ---
+    document.addEventListener(
+      "change",
       (e) => {
-        const consent = form.querySelector('input[name=consentStored]');
-        const cv = form.querySelector('input[type=file][name=cv]');
-        if (!consent || !cv) return;
-        e.preventDefault();
-        e.stopImmediatePropagation();
-
-        if (!consent.checked) {
-          alert("Please tick the consent checkbox to submit your CV.");
-          return;
+        const t = e.target;
+        if (t instanceof HTMLInputElement && t.type === "file" && t.files && t.files[0]) {
+          cached.file = t.files[0];
+          console.info(
+            "[atcon career] file captured via change event:",
+            t.files[0].name,
+            t.files[0].size,
+          );
         }
-        if (!cv.files || !cv.files.length) {
-          alert("Please attach your CV.");
-          return;
-        }
-        const file = cv.files[0];
-        if (file.size > 10 * 1024 * 1024) {
-          alert("CV exceeds the 10 MB limit.");
-          return;
-        }
-
-        // Auto-assign name= to inputs missing it, by placeholder/type, so FormData picks them up.
-        form.querySelectorAll("input").forEach((input) => {
-          if (input.name) return;
-          const p = (input.placeholder || "").toLowerCase();
-          const t = (input.type || "").toLowerCase();
-          if (t === "email" || p.includes("@") || p.includes("email")) input.name = "email";
-          else if (p.includes("john smith") || p.includes("full name") || p.includes("your name"))
-            input.name = "fullName";
-          else if (t === "tel" || p.includes("phone")) input.name = "phone";
-          else if (p.includes("linkedin")) input.name = "linkedin";
-          else if (p.includes("role") || p.includes("position")) input.name = "role";
-        });
-        form.querySelectorAll("textarea").forEach((ta) => {
-          if (!ta.name) ta.name = "coverLetter";
-        });
-
-        const fd = new FormData();
-        ["fullName", "name", "email", "phone", "role", "linkedin", "coverLetter", "message"].forEach(
-          (n) => {
-            const el = form.querySelector('[name="' + n + '"]');
-            if (el && el.value) {
-              let key = n;
-              if (n === "name") key = "fullName";
-              if (n === "message") key = "coverLetter";
-              fd.append(key, el.value);
-            }
-          },
-        );
-        fd.append("consentStored", "true");
-        fd.append("cv", file, file.name);
-
-        const btn = form.querySelector("button[type=submit], input[type=submit]");
-        const orig = btn ? btn.disabled : false;
-        if (btn) btn.disabled = true;
-
-        fetch(ENDPOINTS.career, { method: "POST", body: fd })
-          .then((r) => {
-            if (r.status === 202) {
-              form.innerHTML =
-                '<div style="padding:24px 0;font:16px/1.5 Geist,sans-serif;color:#001025">' +
-                "Thanks — your application is in. We will reach out within a few business days." +
-                "</div>";
-            } else {
-              return r.json().then((j) => {
-                throw new Error(j.error || "HTTP " + r.status);
-              });
-            }
-          })
-          .catch((err) => {
-            alert(
-              "Could not submit: " +
-                err.message +
-                "\nEmail us at connect@atconglobal.com instead.",
-            );
-            if (btn) btn.disabled = orig;
-          });
       },
       true,
     );
+
+    function submitNow(source) {
+      if (submitted) return;
+      if (!cached.fullName || !cached.email || !cached.file) {
+        console.warn(`[atcon career] ${source}: missing data, not submitting`, {
+          hasName: !!cached.fullName,
+          hasEmail: !!cached.email,
+          hasFile: !!cached.file,
+        });
+        return;
+      }
+      if (cached.file.size > 10 * 1024 * 1024) {
+        console.warn(`[atcon career] ${source}: file > 10MB, skipping`);
+        return;
+      }
+      submitted = true;
+      const fd = new FormData();
+      fd.append("fullName", cached.fullName);
+      fd.append("email", cached.email);
+      fd.append("consentStored", "true");
+      fd.append("cv", cached.file, cached.file.name);
+      console.info(`[atcon career] POSTing (trigger=${source})`, {
+        name: cached.fullName,
+        email: cached.email,
+        fileName: cached.file.name,
+        fileSize: cached.file.size,
+      });
+      fetch(ENDPOINTS.career, { method: "POST", body: fd })
+        .then(async (r) => {
+          if (r.ok) {
+            console.info(`[atcon career] ✓ saved (${r.status}) via ${source}`);
+          } else {
+            const detail = await r.text().catch(() => "");
+            console.error(`[atcon career] ✗ ${r.status}`, detail);
+          }
+        })
+        .catch((err) => console.error("[atcon career] ✗ network", err));
+    }
+
+    // --- strategy 2: watch for the success card to appear ---
+    const successObserver = new MutationObserver(() => {
+      const body = document.body.innerText || "";
+      if (
+        /application received/i.test(body) ||
+        /thank you for reaching out/i.test(body)
+      ) {
+        submitNow("success-mutation");
+      }
+    });
+    successObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+
+    // --- strategy 3: hook click at window level (earliest capture) ---
+    window.addEventListener(
+      "click",
+      (e) => {
+        if (!(e.target instanceof Element)) return;
+        let cur = e.target;
+        for (let i = 0; i < 10 && cur && cur !== document.body; i++) {
+          const text = (cur.innerText || cur.textContent || "").trim();
+          if (text && text.length < 40 && /\bapply\s*now\b/i.test(text)) {
+            console.info("[atcon career] window click on Apply Now");
+            // Defer briefly so cached.file picks up a just-selected CV
+            setTimeout(() => submitNow("window-click"), 50);
+            return;
+          }
+          cur = cur.parentElement;
+        }
+      },
+      true,
+    );
+
+    // --- strategy 4: hook fetch & XHR so any POST Framer fires triggers us ---
+    const origFetch = window.fetch;
+    window.fetch = function (input, init) {
+      try {
+        const method = (init && init.method) || (typeof input !== "string" && input.method) || "GET";
+        if (String(method).toUpperCase() === "POST") {
+          // Defer so the form values still exist when we read them
+          setTimeout(() => submitNow("fetch-hook"), 0);
+        }
+      } catch (_) {}
+      return origFetch.apply(this, arguments);
+    };
+    const XHRopen = XMLHttpRequest.prototype.open;
+    const XHRsend = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.open = function (m) {
+      this.__atconMethod = m;
+      return XHRopen.apply(this, arguments);
+    };
+    XMLHttpRequest.prototype.send = function () {
+      if ((this.__atconMethod || "").toUpperCase() === "POST") {
+        setTimeout(() => submitNow("xhr-hook"), 0);
+      }
+      return XHRsend.apply(this, arguments);
+    };
   }
 
   function init() {

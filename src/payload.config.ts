@@ -22,6 +22,17 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    meta: {
+      titleSuffix: " — Atcon CMS",
+      description: "Atcon content management system",
+    },
+    components: {
+      graphics: {
+        Logo: "/components/Logo.tsx#Logo",
+        Icon: "/components/Icon.tsx#Icon",
+      },
+      actions: ["/components/ThemeToggle.tsx#ThemeToggle"],
+    },
   },
   collections: [Users, Media, Insights, FormSubmissions, CareerApplications, Pages],
   globals: [SiteSettings],

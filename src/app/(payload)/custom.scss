@@ -1,0 +1,587 @@
+/* =========================================================================
+   Atcon admin theme
+   Mirrors the marketing site's design language: off-white canvas, white cards,
+   deep-navy ink, branded blue primary, generous rounding, Geist typography.
+   ========================================================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap");
+
+/* ---- Brand tokens (canonical Atcon palette pulled from the static site) ---- */
+:root {
+  --atcon-ink:       #001025;
+  --atcon-canvas:    #eef2fa;   /* lavender-pale, matches site offering section */
+  --atcon-canvas-2:  #e7ecf6;   /* slightly deeper edge tint */
+  --atcon-surface:   #ffffff;
+  --atcon-surface-2: #f6f8fc;   /* faint surface for nested zones */
+  --atcon-blue:      #196cdd;
+  --atcon-blue-2:    #0065ed;
+  --atcon-blue-deep: #04032f;
+  --atcon-blue-soft: #e8eefa;   /* arrow-button background tint from site */
+  --atcon-green:     #84bc88;
+  --atcon-green-2:   #aaffcc;
+  --atcon-yellow:    #ebff39;
+  --atcon-border:    #dee5ef;   /* soft lavender border */
+  --atcon-border-2:  #cdd6e2;
+  --atcon-muted:     #4a5565;
+  --atcon-muted-2:   #98aed6;
+
+  /* The signature Atcon gradients — used on icons, primary buttons, chips. */
+  --atcon-gradient-cool:  linear-gradient(135deg, #196cdd 0%, #84bc88 100%);
+  --atcon-gradient-cool-v:linear-gradient(180deg, #196cdd 0%, #84bc88 100%);
+  --atcon-gradient-warm:  linear-gradient(90deg,  #ebff39 0%, #84bc88 100%);
+  --atcon-gradient-deep:  linear-gradient(180deg, #04032f 0%, #196cdd 50%, #84bc88 100%);
+  --atcon-gradient-hero:  radial-gradient(60% 80% at 50% 0%, rgba(25, 108, 221, 0.10) 0%, transparent 55%),
+                          linear-gradient(180deg, #eef2fa 0%, #e7ecf6 100%);
+
+  --atcon-radius-s: 10px;
+  --atcon-radius-m: 14px;
+  --atcon-radius-l: 18px;
+  --atcon-radius-xl: 28px;
+
+  --atcon-shadow-sm: 0 1px 2px rgba(0, 16, 37, 0.04);
+  --atcon-shadow-md: 0 4px 14px rgba(0, 16, 37, 0.05);
+  --atcon-shadow-lg: 0 16px 40px rgba(0, 16, 37, 0.08);
+
+  --atcon-focus-ring: 0 0 0 3px rgba(25, 108, 221, 0.18);
+
+  --font-body: "Geist", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* ---- Light theme: Atcon's primary mode ---- */
+[data-theme="light"] {
+  --theme-bg:            var(--atcon-canvas);
+  --theme-elevation-0:   var(--atcon-canvas);
+  --theme-elevation-50:  var(--atcon-surface);
+  --theme-elevation-100: var(--atcon-surface);
+  --theme-elevation-150: #f8fafc;
+  --theme-elevation-200: var(--atcon-border);
+  --theme-elevation-250: var(--atcon-border-2);
+  --theme-elevation-300: #c1c7d0;
+  --theme-elevation-400: var(--atcon-muted-2);
+  --theme-elevation-500: var(--atcon-muted);
+  --theme-elevation-600: #2c3a4f;
+  --theme-elevation-700: #1a2535;
+  --theme-elevation-800: #0c1a2c;
+  --theme-elevation-900: #051428;
+  --theme-elevation-1000: var(--atcon-ink);
+
+  --theme-text:         var(--atcon-ink);
+  --theme-input-bg:     var(--atcon-surface);
+  --theme-border-color: var(--atcon-border);
+
+  --color-base-0:       var(--atcon-canvas);
+  --color-base-50:      var(--atcon-surface);
+  --color-base-100:     #f8fafc;
+  --color-base-200:     var(--atcon-border);
+  --color-base-300:     var(--atcon-border-2);
+  --color-base-500:     var(--atcon-muted);
+  --color-base-700:     #2c3a4f;
+  --color-base-1000:    var(--atcon-ink);
+
+  --color-success-500:  var(--atcon-green);
+  --color-success-600:  #6ea872;
+  --color-warning-500:  var(--atcon-yellow);
+  --color-error-500:    #ef4444;
+
+  --style-radius-s: var(--atcon-radius-s);
+  --style-radius-m: var(--atcon-radius-m);
+  --style-radius-l: var(--atcon-radius-l);
+}
+
+/* ---- Dark theme: deep navy reading of the same Atcon identity ---- */
+[data-theme="dark"] {
+  --theme-bg:            var(--atcon-ink);
+  --theme-elevation-0:   var(--atcon-ink);
+  --theme-elevation-50:  #0a1a32;
+  --theme-elevation-100: #0e2138;
+  --theme-elevation-150: #122742;
+  --theme-elevation-200: rgba(255, 255, 255, 0.10);
+  --theme-elevation-250: rgba(255, 255, 255, 0.14);
+  --theme-elevation-300: rgba(255, 255, 255, 0.20);
+  --theme-elevation-400: var(--atcon-muted-2);
+  --theme-elevation-500: #b4c5e6;
+  --theme-elevation-600: #d4ddee;
+  --theme-elevation-700: #e4eaf3;
+  --theme-elevation-800: #eef2f8;
+  --theme-elevation-900: #f5f8fb;
+  --theme-elevation-1000: #ffffff;
+
+  --theme-text:         #ffffff;
+  --theme-input-bg:     #0e2138;
+  --theme-border-color: rgba(255, 255, 255, 0.1);
+
+  --color-base-0:    var(--atcon-ink);
+  --color-base-50:   #0a1a32;
+  --color-base-100:  #0e2138;
+  --color-base-200:  rgba(255, 255, 255, 0.10);
+  --color-base-300:  rgba(255, 255, 255, 0.18);
+  --color-base-500:  #b4c5e6;
+  --color-base-1000: #ffffff;
+
+  --color-success-500: var(--atcon-green);
+  --color-warning-500: var(--atcon-yellow);
+  --color-error-500:   #ff5470;
+
+  --style-radius-s: var(--atcon-radius-s);
+  --style-radius-m: var(--atcon-radius-m);
+  --style-radius-l: var(--atcon-radius-l);
+}
+
+/* Dark-mode top bar + cards mirror the light layout but on deep navy */
+[data-theme="dark"] body {
+  background:
+    radial-gradient(70% 50% at 100% 0%, rgba(25, 108, 221, 0.14) 0%, transparent 55%),
+    radial-gradient(70% 50% at 0% 100%, rgba(132, 188, 136, 0.08) 0%, transparent 55%),
+    var(--atcon-ink);
+}
+
+[data-theme="dark"] .dashboard__card,
+[data-theme="dark"] .collection-list,
+[data-theme="dark"] .list-controls,
+[data-theme="dark"] .doc-controls,
+[data-theme="dark"] .template-default__doc {
+  background: rgba(10, 26, 50, 0.7);
+  backdrop-filter: blur(8px);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .table thead th {
+  color: #98aed6;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .nav__link {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+[data-theme="dark"] .nav__link--active,
+[data-theme="dark"] .nav__link[aria-current="page"] {
+  background: var(--atcon-gradient-cool);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .btn--style-secondary {
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+[data-theme="dark"] .btn--style-secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+[data-theme="dark"] .btn--icon-style-without-border:not(.btn--style-primary):not(.btn--style-secondary) {
+  background: rgba(25, 108, 221, 0.18);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .pill,
+[data-theme="dark"] .badge,
+[data-theme="dark"] .pill__label {
+  background: rgba(25, 108, 221, 0.18);
+  color: #ffffff;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--atcon-ink);
+}
+
+/* ============== Layout chrome ============== */
+
+html,
+body {
+  font-family: var(--font-body);
+  background: var(--theme-bg);
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+}
+
+/* Sidebar nav — feels like a quiet, considered panel */
+.nav,
+aside.nav,
+.template-default__nav,
+.nav-wrap {
+  background: var(--atcon-surface);
+  border-right: 1px solid var(--atcon-border);
+}
+
+[data-theme="dark"] .nav,
+[data-theme="dark"] .template-default__nav {
+  background: #0a1a32;
+  border-right-color: rgba(255, 255, 255, 0.06);
+}
+
+.nav-group__label,
+.nav-group__toggle {
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: var(--atcon-muted);
+}
+
+.nav__link,
+.nav__link a {
+  border-radius: var(--atcon-radius-s);
+  padding: 8px 12px;
+  font-weight: 500;
+  color: var(--atcon-ink);
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.nav__link:hover {
+  background: var(--atcon-canvas);
+  color: var(--atcon-blue);
+}
+
+.nav__link--active,
+.nav__link[aria-current="page"] {
+  background: var(--atcon-ink);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .nav__link {
+  color: rgba(255, 255, 255, 0.85);
+}
+[data-theme="dark"] .nav__link:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+}
+[data-theme="dark"] .nav__link--active {
+  background: var(--atcon-blue);
+  color: #ffffff;
+}
+
+/* ============== Buttons ==============
+   Only Payload's .btn--style-* classes get re-themed — bare <button> elements
+   (used by dashboard cards, popovers, etc.) keep Payload's default layout. */
+
+.btn--style-primary,
+.btn--style-secondary {
+  font-family: var(--font-body);
+  font-weight: 500;
+  letter-spacing: 0;
+  border-radius: 999px;
+  transition:
+    background-position 0.35s ease,
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.12s ease,
+    box-shadow 0.2s ease;
+}
+
+.btn--style-primary:active,
+.btn--style-secondary:active {
+  transform: translateY(1px);
+}
+
+/* Primary action: brand gradient (blue → green) — the signature Atcon move. */
+.btn--style-primary {
+  background: var(--atcon-gradient-cool);
+  background-size: 200% 100%;
+  background-position: 0% 50%;
+  color: #ffffff;
+  border: 0;
+  box-shadow: 0 6px 16px rgba(25, 108, 221, 0.22);
+}
+.btn--style-primary:hover {
+  background-position: 100% 50%;
+  box-shadow: 0 8px 22px rgba(132, 188, 136, 0.28);
+}
+
+/* Secondary: white surface with navy text + subtle border */
+.btn--style-secondary {
+  background: var(--atcon-surface);
+  color: var(--atcon-ink);
+  border: 1px solid var(--atcon-border);
+}
+.btn--style-secondary:hover {
+  border-color: var(--atcon-ink);
+  background: var(--atcon-surface);
+}
+
+/* ============== Inputs & fields ============== */
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="tel"],
+input[type="url"],
+input[type="search"],
+textarea,
+select,
+.rs__control,
+.field-type__wrap input,
+.field-type__wrap textarea {
+  background: var(--atcon-surface);
+  border: 1px solid var(--atcon-border);
+  border-radius: var(--atcon-radius-m);
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--atcon-ink);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+input:hover,
+textarea:hover,
+select:hover {
+  border-color: var(--atcon-border-2);
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+.rs__control--is-focused {
+  border-color: var(--atcon-blue) !important;
+  box-shadow: var(--atcon-focus-ring) !important;
+  outline: none !important;
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+  background: #0e2138;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+/* Labels — quietly authoritative */
+label,
+.field-label {
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.005em;
+  color: var(--atcon-ink);
+}
+[data-theme="dark"] label {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Required asterisks in brand blue, not red */
+.required {
+  color: var(--atcon-blue);
+}
+
+/* ============== Cards, containers, surfaces ============== */
+
+.dashboard__card,
+.collection-list,
+.list-controls,
+.doc-controls,
+.template-default__doc {
+  background: var(--atcon-surface);
+  border: 1px solid var(--atcon-border);
+  border-radius: var(--atcon-radius-l);
+  box-shadow: var(--atcon-shadow-sm);
+}
+
+[data-theme="dark"] .dashboard__card,
+[data-theme="dark"] .collection-list,
+[data-theme="dark"] .template-default__doc {
+  background: #0a1a32;
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Headings on dashboard */
+.dashboard h1,
+.dashboard h2,
+.dashboard__group-label {
+  font-family: var(--font-body);
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  color: var(--atcon-ink);
+}
+[data-theme="dark"] .dashboard h1,
+[data-theme="dark"] .dashboard h2 {
+  color: #ffffff;
+}
+
+/* ============== List rows ============== */
+
+.cell-wrapper,
+.row-label,
+.table thead th,
+.table tbody td {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+}
+
+.table thead th {
+  font-weight: 500;
+  color: var(--atcon-muted);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-size: 11px;
+  border-bottom: 1px solid var(--atcon-border);
+}
+
+.table tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+.table tbody tr:hover {
+  background: var(--atcon-canvas);
+}
+
+[data-theme="dark"] .table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* ============== Pills / badges (status chips, etc.) ============== */
+
+.pill,
+.status-pill,
+.badge,
+.pill__label {
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  background: var(--atcon-blue-soft);
+  color: var(--atcon-ink);
+  border: 1px solid transparent;
+}
+
+/* "Published" / success-state pill — warm yellow→green Atcon highlight */
+.pill--style-success,
+.pill--style-published,
+[data-pill="success"],
+[data-status="published"] {
+  background: var(--atcon-gradient-warm);
+  color: var(--atcon-ink);
+  font-weight: 600;
+}
+
+/* "Draft" / muted state */
+.pill--style-light,
+.pill--style-draft,
+[data-pill="draft"],
+[data-status="draft"] {
+  background: var(--atcon-canvas-2);
+  color: var(--atcon-muted);
+}
+
+/* ============== Login page — Atcon hero-inspired backdrop ============== */
+
+.template-minimal {
+  background:
+    radial-gradient(70% 50% at 20% 110%, rgba(132, 188, 136, 0.18) 0%, transparent 60%),
+    radial-gradient(70% 60% at 80% 0%, rgba(25, 108, 221, 0.14) 0%, transparent 55%),
+    var(--atcon-gradient-hero);
+  min-height: 100vh;
+  position: relative;
+}
+
+/* Soft gradient stripe at the top of the login card — brand signature */
+.template-minimal .template-minimal__wrap > *::before {
+  content: "";
+  display: block;
+  height: 4px;
+  margin: -40px -36px 32px;
+  border-top-left-radius: var(--atcon-radius-xl);
+  border-top-right-radius: var(--atcon-radius-xl);
+  background: var(--atcon-gradient-cool);
+}
+
+[data-theme="dark"] .template-minimal {
+  background:
+    radial-gradient(60% 80% at 50% 0%, rgba(25, 108, 221, 0.18) 0%, transparent 60%),
+    linear-gradient(180deg, var(--atcon-blue-deep) 0%, var(--atcon-ink) 100%);
+}
+
+.template-minimal .template-minimal__wrap {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.template-minimal .template-minimal__wrap > * {
+  background: var(--atcon-surface);
+  border: 1px solid var(--atcon-border);
+  border-radius: var(--atcon-radius-xl);
+  box-shadow: var(--atcon-shadow-lg);
+  padding: 40px 36px;
+}
+
+[data-theme="dark"] .template-minimal .template-minimal__wrap > * {
+  background: #0a1a32;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ============== Top bar (account, logout) ============== */
+
+.app-header,
+.step-nav,
+.doc-tabs {
+  background: var(--atcon-surface);
+  border-bottom: 1px solid var(--atcon-border);
+}
+
+[data-theme="dark"] .app-header,
+[data-theme="dark"] .step-nav,
+[data-theme="dark"] .doc-tabs {
+  background: #0a1a32;
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+/* ============== Doc-edit save bar ============== */
+
+.publish-button,
+.save-draft-button,
+.doc-controls__controls button {
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+/* ============== Tooltips & popovers ============== */
+
+.tooltip,
+.popup__wrap {
+  border-radius: var(--atcon-radius-m);
+  box-shadow: var(--atcon-shadow-md);
+  border: 1px solid var(--atcon-border);
+}
+
+/* ============== Rich text editor (Lexical) ============== */
+
+.rich-text-lexical {
+  border-radius: var(--atcon-radius-m);
+  border: 1px solid var(--atcon-border);
+  background: var(--atcon-surface);
+}
+
+.rich-text-lexical:focus-within {
+  border-color: var(--atcon-blue);
+  box-shadow: var(--atcon-focus-ring);
+}
+
+/* ============== Selection ============== */
+
+::selection {
+  background: rgba(25, 108, 221, 0.18);
+  color: var(--atcon-ink);
+}
+
+/* ============== Smooth scrollbars (webkit) ============== */
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--atcon-border-2);
+  border-radius: 999px;
+  border: 3px solid var(--theme-bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--atcon-muted-2);
+}

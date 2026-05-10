@@ -97,6 +97,28 @@ export async function POST(req: Request) {
     }
 
     const payload = await getPayload({ config });
+
+    // Upload the CV to Payload's Media collection so it's viewable/downloadable
+    // in the admin UI. Locally this writes to ./media; in production it'll
+    // route through the configured storage adapter (Azure Blob in Phase 5).
+    let mediaId: number | undefined;
+    try {
+      const mediaDoc = await payload.create({
+        collection: "media",
+        data: { alt: `CV — ${fields.fullName}` },
+        file: {
+          data: cvBuffer,
+          mimetype: cv.type,
+          name: safeName,
+          size: cv.size,
+        },
+        overrideAccess: true,
+      });
+      mediaId = typeof mediaDoc.id === "number" ? mediaDoc.id : Number(mediaDoc.id);
+    } catch (mediaErr) {
+      console.warn("[career] failed to upload CV to Payload media", mediaErr);
+    }
+
     await payload.create({
       collection: "career-applications",
       data: {
@@ -108,6 +130,7 @@ export async function POST(req: Request) {
         coverLetter: fields.coverLetter,
         consentStored: true,
         consentAt: now.toISOString(),
+        cv: mediaId,
         cvBlobPath: blobPath,
         cvFileSize: cv.size,
         cvMimeType: cv.type,

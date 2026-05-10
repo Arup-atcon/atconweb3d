@@ -28,9 +28,15 @@ export const CareerApplications: CollectionConfig = {
     },
     { name: "consentAt", type: "date" },
     {
+      name: "cv",
+      type: "upload",
+      relationTo: "media",
+      admin: { description: "Uploaded CV — viewable and downloadable here." },
+    },
+    {
       name: "cvBlobPath",
       type: "text",
-      admin: { description: "Azure Blob path: cvs/YYYY/MM/{uuid}-{filename}." },
+      admin: { description: "Azure Blob path mirror: cvs/YYYY/MM/{uuid}-{filename}." },
     },
     { name: "cvFileSize", type: "number", admin: { description: "Bytes." } },
     { name: "cvMimeType", type: "text" },
