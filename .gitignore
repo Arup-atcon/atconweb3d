@@ -1,0 +1,36 @@
+# dependencies
+node_modules
+.pnp
+.pnp.*
+.yarn/*
+
+# next.js
+.next
+out
+next-env.d.ts
+
+# misc
+.DS_Store
+*.pem
+.env*.local
+.env
+
+# extraction artifacts
+framer_raw
+extract.log
+.venv
+__pycache__
+*.pyc
+
+# editor
+.vscode
+.idea
+
+# Payload local sqlite (Phase 1 dev DB — production uses Postgres)
+payload.db
+payload.db-*
+*.sqlite
+*.sqlite-*
+
+# Payload generated types
+src/payload-types.ts
