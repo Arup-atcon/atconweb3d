@@ -45,10 +45,7 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URI,
     },
-    // Bootstrap-only: syncs schema on first connect. Once initial migration is
-    // committed (npm run migrate:create initial) and CI runs npm run migrate
-    // before start, set this to false.
-    push: true,
+    push: false,
   }),
   sharp,
   plugins: [],
