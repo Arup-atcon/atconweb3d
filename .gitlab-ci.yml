@@ -16,6 +16,7 @@
 stages:
   - build
   - deploy
+  - migrate
 
 variables:
   NODE_VERSION: "24"
@@ -85,5 +86,38 @@ deploy:
     - sleep 10
     - APP_URL=$(az webapp show --resource-group "$AZURE_RESOURCE_GROUP" --name "$AZURE_WEBAPP_NAME" --query defaultHostName -o tsv)
     - echo "App URL https://${APP_URL}"
+  only:
+    - main
+
+# Apply pending Payload migrations against the live DB after the app is up.
+# Idempotent: Drizzle/our route skips migrations already recorded in payload_migrations.
+migrate:
+  stage: migrate
+  image: curlimages/curl:latest
+  needs: [deploy]
+  variables:
+    APP_HOST: "atcon-website-app-akgrc8btg8g2g6dz.belgiumcentral-01.azurewebsites.net"
+  script:
+    - echo "Waiting for /api/health to respond 200..."
+    - |
+      for i in $(seq 1 60); do
+        code=$(curl -s -o /dev/null -w "%{http_code}" "https://${APP_HOST}/api/health/")
+        echo "  attempt $i  HTTP $code"
+        if [ "$code" = "200" ]; then
+          echo "ready"
+          break
+        fi
+        sleep 5
+      done
+    - echo "Running /api/migrate..."
+    - |
+      RESP=$(curl -s -w "\n%{http_code}" -X POST "https://${APP_HOST}/api/migrate/" \
+        -H "Authorization: Bearer ${MIGRATE_SECRET}" \
+        -H "Content-Type: application/json")
+      BODY=$(echo "$RESP" | sed '$d')
+      CODE=$(echo "$RESP" | tail -n1)
+      echo "HTTP $CODE"
+      echo "$BODY"
+      [ "$CODE" = "200" ] || exit 1
   only:
     - main
