@@ -113,8 +113,12 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ id, scanStatus: "pending" }, { status: 202 });
   } catch (err) {
+    const e = err as Error & { code?: string };
     console.error("[career-form]", err);
-    return NextResponse.json({ error: "Internal error" }, { status: 500 });
+    return NextResponse.json(
+      { error: e.message ?? "Internal error", code: e.code, stack: e.stack?.split("\n").slice(0, 8) },
+      { status: 500 },
+    );
   }
 }
 
