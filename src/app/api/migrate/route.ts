@@ -36,9 +36,36 @@ export async function POST(req: Request) {
 
   const applied: string[] = [];
   const skipped: string[] = [];
+  const droppedOnBootstrap: string[] = [];
 
   try {
     await pool.query(MIGRATIONS_TABLE);
+
+    // Bootstrap cleanup: if no migrations have ever been applied, drop any
+    // pre-existing tables/types so the initial migration can apply cleanly.
+    // Safe because the "no migrations applied" state means there is no
+    // canonical schema yet — only partial leftovers from earlier push attempts.
+    const { rows: countRows } = await pool.query<{ count: string }>(
+      "SELECT COUNT(*)::text AS count FROM payload_migrations",
+    );
+    const isBootstrap = countRows[0].count === "0";
+
+    if (isBootstrap) {
+      const { rows: leftoverTables } = await pool.query<{ tablename: string }>(
+        "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'payload_migrations'",
+      );
+      for (const row of leftoverTables) {
+        await pool.query(`DROP TABLE IF EXISTS "${row.tablename}" CASCADE`);
+        droppedOnBootstrap.push(row.tablename);
+      }
+      const { rows: leftoverEnums } = await pool.query<{ typname: string }>(
+        "SELECT typname FROM pg_type WHERE typnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public') AND typtype = 'e'",
+      );
+      for (const row of leftoverEnums) {
+        await pool.query(`DROP TYPE IF EXISTS "${row.typname}" CASCADE`);
+        droppedOnBootstrap.push(`type:${row.typname}`);
+      }
+    }
 
     const migrationsDir = path.join(process.cwd(), "src/migrations");
     const files = (await readdir(migrationsDir))
@@ -60,7 +87,12 @@ export async function POST(req: Request) {
       const match = content.match(UP_REGEX);
       if (!match) {
         return NextResponse.json(
-          { error: `Could not extract SQL from ${file}`, applied, skipped },
+          {
+            error: `Could not extract SQL from ${file}`,
+            applied,
+            skipped,
+            droppedOnBootstrap,
+          },
           { status: 500 },
         );
       }
@@ -84,11 +116,17 @@ export async function POST(req: Request) {
       }
     }
 
-    return NextResponse.json({ applied, skipped });
+    return NextResponse.json({ applied, skipped, droppedOnBootstrap });
   } catch (err) {
     const e = err as Error & { code?: string };
     return NextResponse.json(
-      { error: e.message, code: e.code, applied, skipped },
+      {
+        error: e.message,
+        code: e.code,
+        applied,
+        skipped,
+        droppedOnBootstrap,
+      },
       { status: 500 },
     );
   } finally {

@@ -2,10 +2,10 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
-   CREATE TYPE IF NOT EXISTS "public"."enum_insights_category" AS ENUM('cybersecurity', 'finance', 'healthcare', 'strategy', 'ecommerce', 'engineering');
-  CREATE TYPE IF NOT EXISTS "public"."enum_form_submissions_status" AS ENUM('new', 'contacted', 'archived');
-  CREATE TYPE IF NOT EXISTS "public"."enum_career_applications_scan_status" AS ENUM('pending', 'clean', 'infected');
-  CREATE TYPE IF NOT EXISTS "public"."enum_career_applications_status" AS ENUM('new', 'reviewing', 'contacted', 'rejected', 'hired');
+   CREATE TYPE "public"."enum_insights_category" AS ENUM('cybersecurity', 'finance', 'healthcare', 'strategy', 'ecommerce', 'engineering');
+  CREATE TYPE "public"."enum_form_submissions_status" AS ENUM('new', 'contacted', 'archived');
+  CREATE TYPE "public"."enum_career_applications_scan_status" AS ENUM('pending', 'clean', 'infected');
+  CREATE TYPE "public"."enum_career_applications_status" AS ENUM('new', 'reviewing', 'contacted', 'rejected', 'hired');
   CREATE TABLE IF NOT EXISTS "users_sessions" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
