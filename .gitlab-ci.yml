@@ -33,7 +33,10 @@ build:
     # to `npm ci` for faster, reproducible builds.
     - npm install --no-audit --no-fund
     - echo "Building Next.js + Payload admin..."
-    - PAYLOAD_SECRET="$PAYLOAD_SECRET_BUILD" DATABASE_URI="file:./payload.db" npm run build
+    # DATABASE_URI placeholder — Payload's postgres adapter only opens the pool on first query,
+    # so a syntactically valid URL is enough to satisfy build-time validation. Real DB connection
+    # comes from the App Service env at runtime.
+    - PAYLOAD_SECRET="$PAYLOAD_SECRET_BUILD" DATABASE_URI="postgresql://build:build@localhost:5432/build" npm run build
     - echo "Pruning dev dependencies..."
     - npm prune --omit=dev
     - echo "Creating deployment zip..."
