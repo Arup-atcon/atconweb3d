@@ -3,7 +3,7 @@ import { randomUUID } from "crypto";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import { azureConfigured, getCvContainer } from "@/lib/azure";
-import { getPg, postgresConfigured, sha256 } from "@/lib/postgres";
+import { sha256 } from "@/lib/postgres";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const ALLOWED_MIME = new Set([
@@ -64,38 +64,6 @@ export async function POST(req: Request) {
     const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
     const ipHash = ip ? await sha256(ip) : null;
 
-    let postgresId: string | undefined;
-    if (postgresConfigured()) {
-      const pg = getPg();
-      const insert = await pg.query(
-        `INSERT INTO applications
-          (id, full_name, email, phone, role, linkedin, cover_letter,
-           consent_stored, consent_at, blob_path, file_size, file_mime_type,
-           scan_status, status, ip_hash, submitted_at)
-         VALUES
-          ($1,$2,$3,$4,$5,$6,$7,true,$8,$9,$10,$11,'pending','new',$12,$8)
-         RETURNING id`,
-        [
-          id,
-          fields.fullName,
-          fields.email,
-          fields.phone ?? null,
-          fields.role ?? null,
-          fields.linkedin ?? null,
-          fields.coverLetter ?? null,
-          now.toISOString(),
-          blobPath,
-          cv.size,
-          cv.type,
-          ipHash,
-        ],
-      );
-      postgresId = insert.rows[0].id;
-    } else {
-      console.warn("[career] Postgres not configured; using Payload as source of truth");
-      postgresId = id;
-    }
-
     const payload = await getPayload({ config });
 
     // Upload the CV to Payload's Media collection so it's viewable/downloadable
@@ -137,16 +105,13 @@ export async function POST(req: Request) {
         scanStatus: "pending",
         status: "new",
         ipHash: ipHash ?? undefined,
-        postgresId,
+        postgresId: id,
         submittedAt: now.toISOString(),
       },
       overrideAccess: true,
     });
 
-    return NextResponse.json(
-      { id: postgresId, scanStatus: "pending" },
-      { status: 202 },
-    );
+    return NextResponse.json({ id, scanStatus: "pending" }, { status: 202 });
   } catch (err) {
     console.error("[career-form]", err);
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
