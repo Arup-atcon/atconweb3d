@@ -28,7 +28,10 @@ build:
     - apt-get update -qq && apt-get install -y -qq zip
   script:
     - echo "Installing dependencies..."
-    - npm ci
+    # Using `npm install` (not `npm ci`) because package-lock.json is out of sync
+    # with package.json. Once the developer commits a fresh lock file, switch back
+    # to `npm ci` for faster, reproducible builds.
+    - npm install --no-audit --no-fund
     - echo "Building Next.js + Payload admin..."
     - PAYLOAD_SECRET="$PAYLOAD_SECRET_BUILD" DATABASE_URI="file:./payload.db" npm run build
     - echo "Pruning dev dependencies..."
