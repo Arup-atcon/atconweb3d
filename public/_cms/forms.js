@@ -224,17 +224,13 @@
   }
 
   function init() {
-    try {
-      wireContactForm();
-    } catch (e) {
-      console.error("[atcon] contact init", e);
-    }
-    // Career form submission is now handled directly by a Framer-JS patch that
-    // POSTs FormData (name/email/cv) to /api/forms/career/. Keeping the legacy
-    // multi-strategy interceptor enabled would double-submit, so it is disabled.
-    // The fetch hook inside wireCareerForm() would also catch its own patched
-    // POST and fire submitNow again. If we ever need it back, gate it on a
-    // missing Framer patch (e.g. check for "[atcon career] POSTing" sentinel).
+    // Both forms are now wired through Framer-JS patches that POST directly to
+    // /api/forms/contact/ and /api/forms/career/. The legacy DOM-scraping
+    // interceptors below would double-submit (their fetch/click hooks would
+    // re-fire on the patched POST), so they are disabled. Kept in source as a
+    // fallback in case the Framer patches are ever lost on a re-export.
+    void wireContactForm;
+    void wireCareerForm;
   }
 
   if (document.readyState === "loading") {

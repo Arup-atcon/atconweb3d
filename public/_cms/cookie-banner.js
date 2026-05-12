@@ -105,9 +105,21 @@
 #atcon-cookie-banner .acb-accept { background: #0065ED; color: #ffffff; }
 #atcon-cookie-banner .acb-accept:hover { background: #0052C0; }
 @media (max-width: 560px) {
-  #atcon-cookie-banner { bottom: 12px; padding: 14px 16px; width: calc(100% - 24px); }
-  #atcon-cookie-banner .acb-inner { flex-direction: column; align-items: stretch; gap: 12px; }
-  #atcon-cookie-banner .acb-actions { justify-content: flex-end; }
+  #atcon-cookie-banner {
+    bottom: 10px;
+    padding: 12px 14px;
+    width: calc(100% - 20px);
+    border-radius: 12px;
+  }
+  #atcon-cookie-banner .acb-inner { flex-direction: column; align-items: stretch; gap: 10px; }
+  #atcon-cookie-banner .acb-text { font-size: 12.5px; line-height: 1.4; }
+  #atcon-cookie-banner .acb-title { font-size: 13px; margin-bottom: 1px; }
+  #atcon-cookie-banner .acb-actions { gap: 8px; }
+  #atcon-cookie-banner .acb-actions button {
+    flex: 1 1 0;
+    padding: 9px 14px;
+    font-size: 13px;
+  }
 }
 `;
 
