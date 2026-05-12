@@ -32,5 +32,8 @@ payload.db-*
 *.sqlite
 *.sqlite-*
 
+# Payload local media uploads (production uses Azure Blob via cv-uploads)
+media/
+
 # Payload generated types
 src/payload-types.ts

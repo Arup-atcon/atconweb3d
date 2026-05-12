@@ -11,6 +11,7 @@ import { Insights } from "./collections/Insights";
 import { FormSubmissions } from "./collections/FormSubmissions";
 import { CareerApplications } from "./collections/CareerApplications";
 import { Pages } from "./collections/Pages";
+import { SolutionInquiries } from "./collections/SolutionInquiries";
 import { SiteSettings } from "./globals/SiteSettings";
 
 const filename = fileURLToPath(import.meta.url);
@@ -34,7 +35,7 @@ export default buildConfig({
       actions: ["/components/ThemeToggle.tsx#ThemeToggle"],
     },
   },
-  collections: [Users, Media, Insights, FormSubmissions, CareerApplications, Pages],
+  collections: [Users, Media, Insights, FormSubmissions, CareerApplications, Pages, SolutionInquiries],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",
