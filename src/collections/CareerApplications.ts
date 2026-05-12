@@ -36,7 +36,7 @@ export const CareerApplications: CollectionConfig = {
     {
       name: "cvBlobPath",
       type: "text",
-      admin: { description: "Azure Blob path mirror: cvs/YYYY/MM/{uuid}-{filename}." },
+      admin: { description: "Azure Blob path mirror: cv-uploads/YYYY/MM/{uuid}-{filename}." },
     },
     { name: "cvFileSize", type: "number", admin: { description: "Bytes." } },
     { name: "cvMimeType", type: "text" },
