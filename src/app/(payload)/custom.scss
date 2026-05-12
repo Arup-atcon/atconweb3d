@@ -216,31 +216,44 @@ aside.nav,
 
 .nav-group__label,
 .nav-group__toggle {
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  font-size: 11px;
+  font-size: 10px;
   color: var(--atcon-muted);
+  padding-left: 4px;
+  margin-top: 6px;
 }
 
 .nav__link,
 .nav__link a {
+  position: relative;
   border-radius: var(--atcon-radius-s);
-  padding: 8px 12px;
+  padding: 9px 14px;
   font-weight: 500;
+  font-size: 14px;
   color: var(--atcon-ink);
-  transition: background-color 0.18s ease, color 0.18s ease;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 
 .nav__link:hover {
-  background: var(--atcon-canvas);
+  background: var(--atcon-blue-soft);
   color: var(--atcon-blue);
 }
 
+/* Active item: brand gradient + soft glow — the signature Atcon flourish. */
 .nav__link--active,
 .nav__link[aria-current="page"] {
-  background: var(--atcon-ink);
+  background: var(--atcon-gradient-cool);
   color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 6px 16px rgba(25, 108, 221, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.nav__link--active:hover,
+.nav__link[aria-current="page"]:hover {
+  background: var(--atcon-gradient-cool);
+  color: #ffffff;
+  filter: brightness(1.04);
 }
 
 [data-theme="dark"] .nav__link {
@@ -387,19 +400,112 @@ label,
   border-color: rgba(255, 255, 255, 0.06);
 }
 
-/* Headings on dashboard */
-.dashboard h1,
-.dashboard h2,
-.dashboard__group-label {
-  font-family: var(--font-body);
-  letter-spacing: -0.02em;
-  font-weight: 600;
-  color: var(--atcon-ink);
+/* Dashboard collection cards: lift + gradient border on hover. The signature
+   Atcon flourish — flat resting state, brand gradient that "wakes up" on hover. */
+.dashboard__card {
+  position: relative;
+  padding: 22px 24px !important;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
-[data-theme="dark"] .dashboard h1,
-[data-theme="dark"] .dashboard h2 {
+.dashboard__card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--atcon-gradient-cool);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+}
+.dashboard__card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--atcon-shadow-md);
+}
+.dashboard__card:hover::before {
+  opacity: 1;
+}
+.dashboard__card .card__title,
+.dashboard__card h3,
+.dashboard__card a {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--atcon-ink);
+  letter-spacing: -0.005em;
+}
+[data-theme="dark"] .dashboard__card .card__title,
+[data-theme="dark"] .dashboard__card h3 {
   color: #ffffff;
 }
+
+/* Headings on dashboard — refined, smaller, gradient-tinted */
+.dashboard h1 {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  color: var(--atcon-ink);
+  margin-bottom: 4px;
+}
+.dashboard h2 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--atcon-muted);
+  margin: 32px 0 14px;
+}
+.dashboard__group-label {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--atcon-muted);
+}
+[data-theme="dark"] .dashboard h1 { color: #ffffff; }
+[data-theme="dark"] .dashboard h2,
+[data-theme="dark"] .dashboard__group-label { color: rgba(255, 255, 255, 0.55); }
+
+/* "Home / Dashboard" breadcrumb pill — make it feel like a real navigable
+   chip, not a tiny disconnected square. */
+.step-nav {
+  padding: 14px 24px;
+  gap: 8px;
+}
+.step-nav a,
+.step-nav__last {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--atcon-canvas);
+  color: var(--atcon-ink);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+.step-nav a:hover {
+  background: var(--atcon-blue-soft);
+  color: var(--atcon-blue);
+}
+.step-nav__last {
+  background: var(--atcon-ink);
+  color: #ffffff;
+}
+.step-nav__separator {
+  color: var(--atcon-muted-2);
+  font-size: 13px;
+}
+[data-theme="dark"] .step-nav a,
+[data-theme="dark"] .step-nav__last { background: rgba(255, 255, 255, 0.06); color: rgba(255,255,255,0.9); }
+[data-theme="dark"] .step-nav__last { background: var(--atcon-blue); color: #ffffff; }
 
 /* ============== List rows ============== */
 

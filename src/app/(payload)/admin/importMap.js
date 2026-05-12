@@ -24,6 +24,7 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { Icon as Icon_46c943d6bd78a2388fa89be3d2e39c1a } from '../../../components/Icon.tsx'
 import { Logo as Logo_365037afd3f8b635f4f4e172deeb2f05 } from '../../../components/Logo.tsx'
 import { ThemeToggle as ThemeToggle_be8bff71869c77e6d220f88b46ac1592 } from '../../../components/ThemeToggle.tsx'
+import { NavBrand as NavBrand_de5f4986ee4d1697f9ebb79eddf589ec } from '../../../components/NavBrand.tsx'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -54,5 +55,6 @@ export const importMap = {
   "/components/Icon.tsx#Icon": Icon_46c943d6bd78a2388fa89be3d2e39c1a,
   "/components/Logo.tsx#Logo": Logo_365037afd3f8b635f4f4e172deeb2f05,
   "/components/ThemeToggle.tsx#ThemeToggle": ThemeToggle_be8bff71869c77e6d220f88b46ac1592,
+  "/components/NavBrand.tsx#NavBrand": NavBrand_de5f4986ee4d1697f9ebb79eddf589ec,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

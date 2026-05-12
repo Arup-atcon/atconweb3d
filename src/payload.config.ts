@@ -24,8 +24,11 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
     meta: {
-      titleSuffix: " — Atcon CMS",
-      description: "Atcon content management system",
+      titleSuffix: " — ATCON CMS",
+      description: "ATCON content management system",
+      icons: [
+        { rel: "icon", type: "image/svg+xml", url: "/favicon.svg" },
+      ],
     },
     components: {
       graphics: {
@@ -33,6 +36,7 @@ export default buildConfig({
         Icon: "/components/Icon.tsx#Icon",
       },
       actions: ["/components/ThemeToggle.tsx#ThemeToggle"],
+      beforeNavLinks: ["/components/NavBrand.tsx#NavBrand"],
     },
   },
   collections: [Users, Media, Insights, FormSubmissions, CareerApplications, Pages, SolutionInquiries],

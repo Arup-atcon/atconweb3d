@@ -4,8 +4,9 @@ export const SolutionInquiries: CollectionConfig = {
   slug: "solution-inquiries",
   admin: {
     useAsTitle: "email",
-    defaultColumns: ["name", "email", "company", "challenge", "status", "createdAt"],
+    defaultColumns: ["name", "email", "company", "challenge", "timeline", "budget", "status", "createdAt"],
     description: "Multi-step solution wizard submissions from the home page.",
+    group: "Submissions",
   },
   access: {
     read: ({ req: { user } }) => Boolean(user),

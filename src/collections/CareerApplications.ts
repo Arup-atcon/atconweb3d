@@ -6,6 +6,7 @@ export const CareerApplications: CollectionConfig = {
     useAsTitle: "email",
     defaultColumns: ["fullName", "email", "role", "scanStatus", "status", "submittedAt"],
     description: "Career applications submitted from /career. CVs live in Azure Blob; this collection mirrors metadata for review.",
+    group: "Submissions",
   },
   access: {
     read: ({ req: { user } }) => Boolean(user),

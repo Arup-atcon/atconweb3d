@@ -6,7 +6,9 @@ export const FormSubmissions: CollectionConfig = {
     useAsTitle: "email",
     defaultColumns: ["name", "email", "company", "status", "createdAt"],
     description: "Contact form submissions from /contact-us.",
+    group: "Submissions",
   },
+  labels: { singular: "Contact Inquiry", plural: "Contact Inquiries" },
   access: {
     read: ({ req: { user } }) => Boolean(user),
     create: () => true,

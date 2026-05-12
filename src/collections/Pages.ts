@@ -6,6 +6,7 @@ export const Pages: CollectionConfig = {
     useAsTitle: "title",
     defaultColumns: ["title", "slug", "published"],
     description: "Editable legal/info pages (privacy-policy, etc.). Static HTML still ships from public/; this is for future migration.",
+    group: "Marketing",
   },
   access: {
     read: () => true,

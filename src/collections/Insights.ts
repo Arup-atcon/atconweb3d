@@ -5,6 +5,7 @@ export const Insights: CollectionConfig = {
   admin: {
     useAsTitle: "title",
     defaultColumns: ["title", "category", "date", "published"],
+    group: "Marketing",
   },
   access: {
     read: () => true,
