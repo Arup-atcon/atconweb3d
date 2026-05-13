@@ -23,9 +23,8 @@ const HEIGHT = 460;
 // the shape of world-atlas/countries-110m.json at build time.
 const geo = feature(
   topology as unknown as Parameters<typeof feature>[0],
-  // @ts-expect-error world-atlas's topology object key is "countries"
-  topology.objects.countries,
-) as FeatureCollection<Geometry, { name: string }>;
+  (topology as unknown as { objects: { countries: Parameters<typeof feature>[1] } }).objects.countries,
+) as unknown as FeatureCollection<Geometry, { name: string }>;
 
 const projection = geoEqualEarth()
   .scale(178)
