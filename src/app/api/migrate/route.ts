@@ -16,7 +16,11 @@ const MIGRATIONS_TABLE = `
   )
 `;
 
-const UP_REGEX = /export async function up[\s\S]*?await db\.execute\(sql`([\s\S]*?)`\)/;
+// Capture every `await db.execute(sql`...`)` inside the up() function.
+// Earlier versions matched only the first occurrence, silently dropping
+// later SQL blocks in multi-statement migrations.
+const UP_FUNCTION_REGEX = /export async function up[^{]*\{([\s\S]*?)\n\}\s*\n/;
+const SQL_BLOCK_REGEX = /db\.execute\(sql`([\s\S]*?)`\)/g;
 
 export async function POST(req: Request) {
   const auth = req.headers.get("authorization");
@@ -84,11 +88,11 @@ export async function POST(req: Request) {
       }
 
       const content = await readFile(path.join(migrationsDir, file), "utf-8");
-      const match = content.match(UP_REGEX);
-      if (!match) {
+      const fnMatch = content.match(UP_FUNCTION_REGEX);
+      if (!fnMatch) {
         return NextResponse.json(
           {
-            error: `Could not extract SQL from ${file}`,
+            error: `Could not locate up() function in ${file}`,
             applied,
             skipped,
             droppedOnBootstrap,
@@ -97,11 +101,29 @@ export async function POST(req: Request) {
         );
       }
 
-      const sql = match[1];
+      const sqlBlocks = [...fnMatch[1].matchAll(SQL_BLOCK_REGEX)].map(
+        (m) => m[1],
+      );
+      if (sqlBlocks.length === 0) {
+        return NextResponse.json(
+          {
+            error: `No db.execute(sql\`...\`) blocks found in ${file}`,
+            applied,
+            skipped,
+            droppedOnBootstrap,
+          },
+          { status: 500 },
+        );
+      }
+
       const client = await pool.connect();
       try {
         await client.query("BEGIN");
-        await client.query(sql);
+        // Run every sql block from up() in order, inside a single transaction
+        // so a partial-apply leaves the DB unchanged on failure.
+        for (const block of sqlBlocks) {
+          await client.query(block);
+        }
         await client.query(
           "INSERT INTO payload_migrations (name, batch) VALUES ($1, 1)",
           [name],
