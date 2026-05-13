@@ -20,8 +20,9 @@
 (() => {
   "use strict";
 
-  const ENDPOINT =
-    "/api/testimonials/?where%5Bpublished%5D%5Bequals%5D=true&sort=order&depth=1&limit=50";
+  // Inlined endpoint returns each authorPhoto as a base64 data URI (sharp-resized
+  // to 144×144 WebP, ~5KB each). Single round trip, zero per-image network cost.
+  const ENDPOINT = "/api/testimonials-inline/";
 
   if (typeof window === "undefined" || typeof document === "undefined") return;
 
@@ -46,8 +47,8 @@
 }
 .atcon-testimonials-card {
   width: 100%;
-  max-width: 1237px;
-  min-height: 560px;
+  max-width: 1280px;
+  min-height: 670px;
   background: #e6eaef;
   border-radius: 48px;
   padding: 56px 88px;
@@ -387,24 +388,43 @@
     });
   }
 
+  function revealFramerFallback() {
+    const prehide = document.getElementById("atcon-testimonials-prehide");
+    if (prehide && prehide.parentNode) prehide.parentNode.removeChild(prehide);
+  }
+
   async function init() {
     let items = [];
     try {
       const res = await fetch(ENDPOINT, { credentials: "same-origin" });
       if (!res.ok) {
         console.warn("[atcon testimonials] fetch failed:", res.status);
+        revealFramerFallback();
         return;
       }
       const json = await res.json();
       items = Array.isArray(json.docs) ? json.docs : [];
     } catch (e) {
       console.warn("[atcon testimonials] fetch error:", e);
+      revealFramerFallback();
       return;
     }
     if (items.length === 0) {
       console.info("[atcon testimonials] no CMS rows, Framer fallback stays");
+      revealFramerFallback();
       return;
     }
+
+    // Preload every author photo into the browser cache so slide changes paint
+    // instantly instead of waiting for a network fetch on each click.
+    items.forEach((t) => {
+      const url = t && t.authorPhoto && t.authorPhoto.url;
+      if (url) {
+        const img = new Image();
+        img.decoding = "async";
+        img.src = url;
+      }
+    });
 
     // Wait for Framer's React to fully hydrate. If we insert during
     // hydration, React reconciliation removes our extra sibling.
@@ -426,6 +446,7 @@
     }
     if (originals.length === 0) {
       console.warn("[atcon testimonials] original section not found, aborting replacement");
+      revealFramerFallback();
       return;
     }
 
