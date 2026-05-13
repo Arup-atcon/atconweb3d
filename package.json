@@ -28,7 +28,6 @@
     "pg": "^8.20.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-simple-maps": "^3.0.0",
     "sharp": "^0.33.0",
     "topojson-client": "^3.1.0",
     "world-atlas": "^2.0.2"
@@ -39,7 +38,6 @@
     "@types/pg": "^8.20.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@types/react-simple-maps": "^3.0.6",
     "@types/topojson-client": "^3.1.5",
     "typescript": "^5.6.0"
   }
