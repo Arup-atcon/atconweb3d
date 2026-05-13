@@ -31,6 +31,11 @@ export const SolutionInquiries: CollectionConfig = {
       name: "status",
       type: "select",
       defaultValue: "new",
+      admin: {
+        components: {
+          Cell: "/components/cells/StatusCell.tsx#StatusCell",
+        },
+      },
       options: [
         { label: "New", value: "new" },
         { label: "Contacted", value: "contacted" },

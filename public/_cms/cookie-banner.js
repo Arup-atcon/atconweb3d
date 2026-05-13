@@ -16,6 +16,8 @@
   "use strict";
 
   const STORAGE_KEY = "atcon-cookie-consent";
+  const CONSENT_EVENT = "atcon:consent";
+  const SETTINGS_ENDPOINT = "/api/globals/site-settings";
   const POLICY_HREF = "/privacy-policy";
 
   if (typeof window === "undefined" || typeof document === "undefined") return;
@@ -37,6 +39,17 @@
 
   if (window.localStorage.getItem(STORAGE_KEY)) return;
   if (document.getElementById("atcon-cookie-banner")) return;
+
+  async function consentEnabledViaCMS() {
+    try {
+      const res = await fetch(SETTINGS_ENDPOINT, { credentials: "same-origin" });
+      if (!res.ok) return false;
+      const settings = await res.json();
+      return Boolean(settings && settings.analytics && settings.analytics.cookieConsentEnabled);
+    } catch {
+      return false;
+    }
+  }
 
   const STYLES = `
 #atcon-cookie-banner {
@@ -153,6 +166,7 @@
       const choice = target.getAttribute("data-choice");
       if (!choice) return;
       window.localStorage.setItem(STORAGE_KEY, choice);
+      window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: { choice } }));
       wrap.classList.remove("is-visible");
       window.setTimeout(() => wrap.remove(), 260);
     });
@@ -161,9 +175,14 @@
     requestAnimationFrame(() => wrap.classList.add("is-visible"));
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mount, { once: true });
-  } else {
+  async function maybeMount() {
+    if (!(await consentEnabledViaCMS())) return;
     mount();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", maybeMount, { once: true });
+  } else {
+    maybeMount();
   }
 })();

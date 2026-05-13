@@ -12,6 +12,8 @@ import { FormSubmissions } from "./collections/FormSubmissions";
 import { CareerApplications } from "./collections/CareerApplications";
 import { Pages } from "./collections/Pages";
 import { SolutionInquiries } from "./collections/SolutionInquiries";
+import { Testimonials } from "./collections/Testimonials";
+import { AnalyticsEvents } from "./collections/AnalyticsEvents";
 import { SiteSettings } from "./globals/SiteSettings";
 
 const filename = fileURLToPath(import.meta.url);
@@ -20,6 +22,7 @@ const dirname = path.dirname(filename);
 export default buildConfig({
   admin: {
     user: Users.slug,
+    theme: "light",
     importMap: {
       baseDir: path.resolve(dirname),
     },
@@ -35,11 +38,19 @@ export default buildConfig({
         Logo: "/components/Logo.tsx#Logo",
         Icon: "/components/Icon.tsx#Icon",
       },
-      actions: ["/components/ThemeToggle.tsx#ThemeToggle"],
-      beforeNavLinks: ["/components/NavBrand.tsx#NavBrand"],
+      beforeNavLinks: [
+        "/components/NavBrand.tsx#NavBrand",
+        "/components/DashboardNavLink.tsx#default",
+      ],
+      views: {
+        dashboard: {
+          Component: "/views/AnalyticsDashboard/index.tsx#default",
+          path: "/dashboard",
+        },
+      },
     },
   },
-  collections: [Users, Media, Insights, FormSubmissions, CareerApplications, Pages, SolutionInquiries],
+  collections: [Users, Media, Insights, FormSubmissions, CareerApplications, Pages, SolutionInquiries, Testimonials, AnalyticsEvents],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",

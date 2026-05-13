@@ -21,10 +21,12 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { StatusCell as StatusCell_e4d95e70c282eb36875a2c752acbd415 } from '../../../components/cells/StatusCell.tsx'
 import { Icon as Icon_46c943d6bd78a2388fa89be3d2e39c1a } from '../../../components/Icon.tsx'
 import { Logo as Logo_365037afd3f8b635f4f4e172deeb2f05 } from '../../../components/Logo.tsx'
-import { ThemeToggle as ThemeToggle_be8bff71869c77e6d220f88b46ac1592 } from '../../../components/ThemeToggle.tsx'
 import { NavBrand as NavBrand_de5f4986ee4d1697f9ebb79eddf589ec } from '../../../components/NavBrand.tsx'
+import { default as default_42e874cd503492628fb76590c9f30c01 } from '../../../components/DashboardNavLink.tsx'
+import { default as default_4a57e7e15ceba30684734291844936d6 } from '../../../views/AnalyticsDashboard/index.tsx'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -52,9 +54,11 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/cells/StatusCell.tsx#StatusCell": StatusCell_e4d95e70c282eb36875a2c752acbd415,
   "/components/Icon.tsx#Icon": Icon_46c943d6bd78a2388fa89be3d2e39c1a,
   "/components/Logo.tsx#Logo": Logo_365037afd3f8b635f4f4e172deeb2f05,
-  "/components/ThemeToggle.tsx#ThemeToggle": ThemeToggle_be8bff71869c77e6d220f88b46ac1592,
   "/components/NavBrand.tsx#NavBrand": NavBrand_de5f4986ee4d1697f9ebb79eddf589ec,
+  "/components/DashboardNavLink.tsx#default": default_42e874cd503492628fb76590c9f30c01,
+  "/views/AnalyticsDashboard/index.tsx#default": default_4a57e7e15ceba30684734291844936d6,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

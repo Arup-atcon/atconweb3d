@@ -1,0 +1,42 @@
+import type { CollectionConfig } from "payload";
+
+export const AnalyticsEvents: CollectionConfig = {
+  slug: "analytics-events",
+  admin: {
+    useAsTitle: "path",
+    defaultColumns: ["path", "browser", "os", "device", "country", "createdAt"],
+    description:
+      "Built-in pageview log. Each row is one visit, written by /api/track. View aggregated charts at /stats.",
+    group: "Analytics",
+  },
+  access: {
+    // Anonymous POST from the tracker script — must allow create without a user.
+    create: () => true,
+    read: ({ req: { user } }) => Boolean(user),
+    update: () => false,
+    delete: ({ req: { user } }) => Boolean(user),
+  },
+  fields: [
+    { name: "path", type: "text", required: true, index: true },
+    { name: "referrer", type: "text" },
+    {
+      name: "visitorHash",
+      type: "text",
+      index: true,
+      admin: {
+        description:
+          "Daily-rotating salted SHA-256 of (IP + User-Agent). Used to approximate unique visitors without storing PII. Resets every midnight UTC.",
+      },
+    },
+    { name: "browser", type: "text" },
+    { name: "os", type: "text" },
+    { name: "device", type: "text" },
+    { name: "country", type: "text" },
+    {
+      name: "userAgent",
+      type: "text",
+      admin: { description: "Raw User-Agent header. Useful for debugging unknown bots." },
+    },
+  ],
+  timestamps: true,
+};

@@ -19,24 +19,44 @@ export const NavBrand: React.FC = () => (
     }}
   >
     <svg
-      width="34"
-      height="34"
-      viewBox="0 0 36 36"
+      width="40"
+      height="40"
+      viewBox="0 0 90 90"
+      fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      style={{ borderRadius: 9, boxShadow: "0 4px 12px rgba(0, 16, 37, 0.18)", flexShrink: 0 }}
+      style={{
+        flexShrink: 0,
+        borderRadius: 10,
+        boxShadow: "0 4px 12px rgba(0, 16, 37, 0.18)",
+      }}
       aria-hidden
     >
-      <rect width="36" height="36" rx="8" fill="var(--atcon-ink, #001025)" />
-      <g transform="translate(6.5 7)">
+      <rect width="90" height="90" rx="14" fill="var(--atcon-ink, #00112A)" />
+      <g transform="translate(10 11)">
         <path
-          d="M22.733 21.6735C22.7345 21.6735 22.7355 21.6719 22.7349 21.6705L16.5946 7.69273C16.5266 7.53794 16.3073 7.53708 16.2381 7.69134L14.4154 11.7539C14.3928 11.8044 14.3927 11.8621 14.415 11.9126L18.68 21.5573C18.7112 21.6279 18.7812 21.6735 18.8584 21.6735H22.733Z"
+          d="M0.11866 67.1403C0.0628746 67.1403 0.0255736 67.0828 0.048264 67.0319L29.873 0.0457134C29.8854 0.0179107 29.913 0 29.9434 0L42.1032 0C42.1588 0 42.1961 0.0570831 42.1738 0.108001L12.8031 67.0942C12.7909 67.1222 12.7632 67.1403 12.7326 67.1403H0.11866Z"
           fill="#ffffff"
         />
         <path
-          d="M0 21.751L9.68477 0H13.6799L4.14089 21.7478H0V21.751Z"
-          fill="#ffffff"
+          d="M70.0876 66.9009C70.1432 66.9009 70.1805 66.8438 70.1581 66.7928L50.7697 22.6589C50.7428 22.5978 50.6562 22.5974 50.6288 22.6584L44.4503 36.4345C44.4235 36.4943 44.4233 36.5627 44.4499 36.6227L57.8255 66.855C57.8379 66.8829 57.8655 66.9009 57.896 66.9009H70.0876Z"
+          fill="url(#atcon-navbrand-grad)"
         />
       </g>
+      <defs>
+        <linearGradient
+          id="atcon-navbrand-grad"
+          x1="50.7046"
+          y1="22.5"
+          x2="70.2056"
+          y2="66.9009"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0.00480769" stopColor="#D3FFE4" />
+          <stop offset="0.3" stopColor="#EBFF39" />
+          <stop offset="0.7" stopColor="#0065ED" />
+          <stop offset="1" stopColor="#00112A" />
+        </linearGradient>
+      </defs>
     </svg>
     <div style={{ display: "inline-flex", alignItems: "baseline", gap: 8, lineHeight: 1 }}>
       <span
