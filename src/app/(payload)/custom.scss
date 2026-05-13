@@ -691,3 +691,113 @@ label,
 ::-webkit-scrollbar-thumb:hover {
   background: var(--atcon-muted-2);
 }
+
+/* ============== Atcon UX polish — light-mode buttons & chrome (2026-05) ============== */
+
+/* Primary buttons: gradient fill, soft shadow, 180ms ease-out lift on hover.
+   Targets Payload's stock .btn--style-primary across List, Edit, NotFound. */
+.btn--style-primary,
+.btn--style-primary:visited {
+  background: linear-gradient(135deg, var(--atcon-blue-2) 0%, var(--atcon-blue) 55%, #2b8aff 100%);
+  border: 0;
+  color: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(4, 3, 47, 0.16),
+    0 8px 24px rgba(25, 108, 221, 0.18);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              filter 180ms ease;
+}
+.btn--style-primary:hover,
+.btn--style-primary:focus-visible {
+  transform: translateY(-1px);
+  box-shadow:
+    0 2px 4px rgba(4, 3, 47, 0.2),
+    0 12px 28px rgba(25, 108, 221, 0.26);
+  filter: saturate(1.05);
+  color: #ffffff;
+}
+.btn--style-primary:active {
+  transform: translateY(0);
+  filter: saturate(0.95) brightness(0.97);
+}
+
+/* Secondary buttons get a subtle gradient border on hover so they pair visually. */
+.btn--style-secondary {
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+.btn--style-secondary:hover {
+  background: var(--atcon-blue-soft);
+  border-color: var(--atcon-blue-2);
+  color: var(--atcon-blue-deep);
+}
+
+/* Pill/chip refinement so headers and breadcrumbs feel consistent. */
+.pill,
+.step-nav .step-nav__pill {
+  transition: background 160ms ease, color 160ms ease;
+}
+
+/* Nav links: subtle accent on hover + active state with gradient bar. */
+.nav__link {
+  position: relative;
+  transition: background 160ms ease, color 160ms ease;
+}
+.nav__link:hover {
+  background: var(--atcon-blue-soft);
+  color: var(--atcon-blue-deep);
+}
+.nav__link--active,
+.nav__link[aria-current="page"] {
+  background: var(--atcon-blue-soft);
+  color: var(--atcon-blue-deep);
+  font-weight: 500;
+}
+.nav__link--active::before,
+.nav__link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--atcon-blue-2) 0%, var(--atcon-green) 100%);
+}
+
+/* List/table rows: subtle hover lift, easier scanning. */
+.row-hover-effect:hover,
+.list__cell:hover {
+  background: rgba(25, 108, 221, 0.04);
+}
+
+/* NotFound view: keep Payload's nice gradient button but give it our palette. */
+.not-found__button.btn--style-primary {
+  padding: 12px 24px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+/* Tabs in document views — smoother active underline. */
+.tabs-field__tab-button {
+  transition: color 160ms ease, border-color 160ms ease;
+}
+.tabs-field__tab-button--active {
+  border-color: var(--atcon-blue-2) !important;
+  color: var(--atcon-blue-deep) !important;
+}
+
+/* Inputs: focus ring uses Atcon blue, not Payload grey. */
+.field-type input:focus,
+.field-type textarea:focus,
+.field-type select:focus {
+  border-color: var(--atcon-blue-2);
+  box-shadow: 0 0 0 3px rgba(25, 108, 221, 0.18);
+  outline: none;
+}
+
+/* Toasts: soft drop shadow for credibility. */
+.payload-toast-item {
+  box-shadow: 0 8px 32px rgba(4, 3, 47, 0.18);
+  border-radius: 12px;
+}

@@ -43,7 +43,10 @@ export default buildConfig({
         "/components/DashboardNavLink.tsx#default",
       ],
       views: {
-        dashboard: {
+        // Distinct key from the built-in "dashboard" view so we don't override
+        // the /admin home AND register a custom route — that double-registration
+        // is what caused the duplicate sidebar bug.
+        analyticsDashboard: {
           Component: "/views/AnalyticsDashboard/index.tsx#default",
           path: "/dashboard",
         },
