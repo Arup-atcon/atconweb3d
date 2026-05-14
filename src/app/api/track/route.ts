@@ -1,5 +1,6 @@
 import { NextRequest, after } from "next/server";
 import crypto from "crypto";
+import geoip from "geoip-lite";
 import { getPayload } from "payload";
 import config from "@payload-config";
 
@@ -55,13 +56,18 @@ function clientIP(req: NextRequest): string {
   );
 }
 
-function clientCountry(req: NextRequest): string | null {
-  return (
+function clientCountry(req: NextRequest, ip: string): string | null {
+  const fromHeader =
     req.headers.get("x-vercel-ip-country") ||
     req.headers.get("cf-ipcountry") ||
-    req.headers.get("x-azure-ref-country") ||
-    null
-  );
+    req.headers.get("x-azure-ref-country");
+  if (fromHeader) return fromHeader.toUpperCase();
+
+  if (!ip) return null;
+  // Strip IPv6-mapped IPv4 prefix (e.g. ::ffff:1.2.3.4) so the bundled GeoLite2
+  // database can match. Private/loopback IPs return null from geoip.lookup.
+  const normalized = ip.startsWith("::ffff:") ? ip.slice(7) : ip;
+  return geoip.lookup(normalized)?.country ?? null;
 }
 
 export async function POST(req: NextRequest) {
@@ -83,7 +89,7 @@ export async function POST(req: NextRequest) {
   if (parsed.device === "bot") return new Response(null, { status: 204 });
 
   const ip = clientIP(req);
-  const country = clientCountry(req);
+  const country = clientCountry(req, ip);
 
   const eventData = {
     path: body.path.slice(0, 512),

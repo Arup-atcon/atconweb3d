@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import ChannelsChart from "./ChannelsChart";
 import { categorizeReferrer, type Channel } from "./channels";
 import DashboardStepNav from "./DashboardStepNav";
+import RefreshControl from "./RefreshControl";
 // Client component — Next code-splits it automatically; topology data ships
 // in the dashboard's client chunk only.
 import WorldMap from "./WorldMap";
@@ -306,21 +307,7 @@ export default async function AnalyticsDashboardView(props: AdminViewServerProps
           </div>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 8 }}>
             <RangePicker active={rangeKey} />
-            <span
-              style={{
-                fontSize: 11,
-                color: t.textTertiary,
-                fontVariantNumeric: "tabular-nums",
-              }}
-            >
-              Updated{" "}
-              {new Date(now).toLocaleTimeString("en-US", {
-                hour: "numeric",
-                minute: "2-digit",
-                hour12: true,
-                timeZoneName: "short",
-              })}
-            </span>
+            <RefreshControl renderedAt={now} />
           </div>
         </header>
 

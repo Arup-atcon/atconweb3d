@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
   typescript: { ignoreBuildErrors: false },
+  // geoip-lite reads its bundled .dat files from node_modules at runtime via
+  // fs; bundling would strip them out.
+  serverExternalPackages: ["geoip-lite"],
   async rewrites() {
     return [
       { source: "/", destination: "/index.html" },
