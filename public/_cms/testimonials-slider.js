@@ -496,18 +496,22 @@
     window.addEventListener("resize", syncLayoutFromAnchor, { passive: true });
 
     // Framer's React may still remove unexpected siblings on subsequent
-    // re-renders (resize, scroll-driven animations). Re-insert if it does.
+    // re-renders (resize, scroll-driven animations). Re-insert if it does —
+    // but ONLY next to a real testimonials anchor on the current page.
+    //
+    // Why: Framer uses SPA-style navigation between pages (the body is
+    // swapped in place). After navigating to a page without a testimonials
+    // section (e.g. /insights), our wrapper has been removed and there is
+    // no anchor. The previous fallback of `body.appendChild(wrapper)`
+    // pinned the slider to the end of the new page — below the footer.
     const observer = new MutationObserver(() => {
       if (wrapper.isConnected) return;
       const fresh = findOriginalSections().filter(
         (n) => !wrapper.contains(n) && n !== wrapper,
       );
-      if (fresh.length > 0) {
-        anchor = fresh[0];
-        anchor.parentNode.insertBefore(wrapper, anchor);
-      } else if (document.body) {
-        document.body.appendChild(wrapper);
-      }
+      if (fresh.length === 0) return;
+      anchor = fresh[0];
+      anchor.parentNode.insertBefore(wrapper, anchor);
       console.info("[atcon testimonials] re-inserted after removal");
     });
     observer.observe(document.body, { childList: true, subtree: true });

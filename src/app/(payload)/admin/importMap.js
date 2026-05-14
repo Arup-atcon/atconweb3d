@@ -22,6 +22,7 @@ import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997e
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { StatusCell as StatusCell_e4d95e70c282eb36875a2c752acbd415 } from '../../../components/cells/StatusCell.tsx'
+import { default as default_dd7e975099bbaa90680f8193c4b478ed } from '../../../components/CvPreview.tsx'
 import { Icon as Icon_46c943d6bd78a2388fa89be3d2e39c1a } from '../../../components/Icon.tsx'
 import { Logo as Logo_365037afd3f8b635f4f4e172deeb2f05 } from '../../../components/Logo.tsx'
 import { NavBrand as NavBrand_de5f4986ee4d1697f9ebb79eddf589ec } from '../../../components/NavBrand.tsx'
@@ -55,6 +56,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/cells/StatusCell.tsx#StatusCell": StatusCell_e4d95e70c282eb36875a2c752acbd415,
+  "/components/CvPreview.tsx#default": default_dd7e975099bbaa90680f8193c4b478ed,
   "/components/Icon.tsx#Icon": Icon_46c943d6bd78a2388fa89be3d2e39c1a,
   "/components/Logo.tsx#Logo": Logo_365037afd3f8b635f4f4e172deeb2f05,
   "/components/NavBrand.tsx#NavBrand": NavBrand_de5f4986ee4d1697f9ebb79eddf589ec,

@@ -6,8 +6,11 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   typescript: { ignoreBuildErrors: false },
   // geoip-lite reads its bundled .dat files from node_modules at runtime via
-  // fs; bundling would strip them out.
-  serverExternalPackages: ["geoip-lite"],
+  // fs; bundling would strip them out. pdf-parse + pdfjs-dist do the same
+  // with their worker bundle — when Next bundles them, pdfjs can't find its
+  // pdf.worker.mjs at runtime and CV scanning fails with "Setting up fake
+  // worker failed". mammoth pulls in optional jszip natives.
+  serverExternalPackages: ["geoip-lite", "pdf-parse", "pdfjs-dist", "mammoth"],
   async rewrites() {
     return [
       { source: "/", destination: "/index.html" },

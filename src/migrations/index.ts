@@ -6,6 +6,7 @@ import * as migration_20260513_115500_analytics_events from './20260513_115500_a
 import * as migration_20260513_120000_analytics_settings from './20260513_120000_analytics_settings';
 import * as migration_20260513_120500_analytics_events_rels from './20260513_120500_analytics_events_rels';
 import * as migration_20260513_180000_remediation from './20260513_180000_remediation';
+import * as migration_20260514_150000_career_cv_scan from './20260514_150000_career_cv_scan';
 
 export const migrations = [
   {
@@ -47,5 +48,10 @@ export const migrations = [
     up: migration_20260513_180000_remediation.up,
     down: migration_20260513_180000_remediation.down,
     name: '20260513_180000_remediation'
+  },
+  {
+    up: migration_20260514_150000_career_cv_scan.up,
+    down: migration_20260514_150000_career_cv_scan.down,
+    name: '20260514_150000_career_cv_scan'
   },
 ];

@@ -585,8 +585,11 @@ label,
   position: relative;
 }
 
-/* Soft gradient stripe at the top of the login card — brand signature */
-.template-minimal .template-minimal__wrap > *::before {
+/* Soft gradient stripe at the top of the login card — brand signature.
+   Scoped to the first child only: on /admin/forgot the wrapper also holds a
+   "Back to login" link as a direct child, and applying the stripe to it
+   produced a stray gradient bar extending past the card. */
+.template-minimal .template-minimal__wrap > :first-child::before {
   content: "";
   display: block;
   height: 4px;
