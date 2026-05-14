@@ -45,15 +45,34 @@ function parseUA(ua: string): { browser: string; os: string; device: string } {
   return { browser, os, device };
 }
 
+function stripPort(raw: string): string {
+  // Azure App Service forwards client IPs with the port appended:
+  //   IPv4 → "1.2.3.4:54321"
+  //   IPv6 → "[2401::1]:54321"
+  // Both forms break geoip.lookup, which expects a bare address.
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("[")) {
+    const close = trimmed.indexOf("]");
+    return close > 0 ? trimmed.slice(1, close) : trimmed;
+  }
+  // A bare IPv6 contains multiple colons — leave it alone. Only strip when
+  // we see exactly one colon (IPv4 + port).
+  if ((trimmed.match(/:/g) || []).length === 1) {
+    return trimmed.split(":")[0]!;
+  }
+  return trimmed;
+}
+
 function clientIP(req: NextRequest): string {
   const xff = req.headers.get("x-forwarded-for");
-  if (xff) return xff.split(",")[0]!.trim();
-  return (
-    req.headers.get("x-real-ip") ||
-    req.headers.get("cf-connecting-ip") ||
-    req.headers.get("x-azure-clientip") ||
-    ""
-  );
+  const raw = xff
+    ? xff.split(",")[0]!
+    : req.headers.get("x-real-ip") ||
+      req.headers.get("cf-connecting-ip") ||
+      req.headers.get("x-azure-clientip") ||
+      "";
+  return stripPort(raw);
 }
 
 function clientCountry(req: NextRequest, ip: string): string | null {
@@ -90,6 +109,17 @@ export async function POST(req: NextRequest) {
 
   const ip = clientIP(req);
   const country = clientCountry(req, ip);
+
+  // Temporary diagnostic: log once per event so we can verify geoip resolution
+  // from Azure log stream. Remove once the map is confirmed working.
+  if (!country) {
+    console.warn("[geoip] no country resolved", {
+      ip,
+      ipLen: ip.length,
+      hasIp: Boolean(ip),
+      xff: req.headers.get("x-forwarded-for"),
+    });
+  }
 
   const eventData = {
     path: body.path.slice(0, 512),
