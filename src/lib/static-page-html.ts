@@ -1,7 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { getPayload } from "payload";
-import config from "@payload-config";
+import { getPayloadSafe } from "@/lib/payload-safe";
 
 type CachedHtml = { mtimeMs: number; raw: string };
 const htmlCache = new Map<string, CachedHtml>();
@@ -112,7 +111,8 @@ export async function loadSiteSettings(): Promise<SiteSettingsSubstitutions> {
     },
   };
   try {
-    const payload = await getPayload({ config });
+    const payload = await getPayloadSafe();
+    if (!payload) return empty;
     const s = (await payload.findGlobal({
       slug: "site-settings",
       depth: 0,

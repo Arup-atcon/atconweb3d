@@ -1,6 +1,5 @@
 import { cache } from "react";
-import { getPayload } from "payload";
-import config from "@payload-config";
+import { getPayloadSafe } from "@/lib/payload-safe";
 
 export type InsightsCopy = {
   newsletter: {
@@ -40,7 +39,8 @@ function pick(v: unknown, fallback: string): string {
 
 export const getInsightsCopy = cache(async (): Promise<InsightsCopy> => {
   try {
-    const payload = await getPayload({ config });
+    const payload = await getPayloadSafe();
+    if (!payload) return DEFAULTS;
     const s = (await payload.findGlobal({
       slug: "site-settings",
       depth: 0,

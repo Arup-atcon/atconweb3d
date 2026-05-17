@@ -1,7 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { getPayload } from "payload";
-import config from "@payload-config";
+import { getPayloadSafe } from "@/lib/payload-safe";
 
 const BUNDLES_DIR = "public/framerusercontent.com/sites/1o2Ukhm1NsMrFAB3QVJ2Gv";
 
@@ -61,7 +60,8 @@ export async function readBundle(filename: string): Promise<string | null> {
 
 export async function loadSiteSettingsRaw(): Promise<Record<string, unknown> | null> {
   try {
-    const payload = await getPayload({ config });
+    const payload = await getPayloadSafe();
+    if (!payload) return null;
     return (await payload.findGlobal({
       slug: "site-settings",
       depth: 0,

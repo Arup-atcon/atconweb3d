@@ -1,5 +1,4 @@
-import { getPayload } from "payload";
-import config from "@payload-config";
+import { getPayloadSafe } from "@/lib/payload-safe";
 import type { Insight } from "@/payload-types";
 
 export type InsightCategory = NonNullable<Insight["category"]>;
@@ -39,7 +38,8 @@ export async function listInsights(opts?: {
   limit?: number;
 }): Promise<InsightListItem[]> {
   try {
-    const payload = await getPayload({ config });
+    const payload = await getPayloadSafe();
+    if (!payload) return [];
     const where: Record<string, unknown> = { published: { equals: true } };
     if (opts?.category) {
       where.category = { equals: opts.category };
@@ -60,7 +60,8 @@ export async function listInsights(opts?: {
 
 export async function getInsightBySlug(slug: string): Promise<Insight | null> {
   try {
-    const payload = await getPayload({ config });
+    const payload = await getPayloadSafe();
+    if (!payload) return null;
     const { docs } = await payload.find({
       collection: "insights",
       where: {
@@ -78,7 +79,8 @@ export async function getInsightBySlug(slug: string): Promise<Insight | null> {
 
 export async function listInsightSlugs(): Promise<string[]> {
   try {
-    const payload = await getPayload({ config });
+    const payload = await getPayloadSafe();
+    if (!payload) return [];
     const { docs } = await payload.find({
       collection: "insights",
       where: { published: { equals: true } },

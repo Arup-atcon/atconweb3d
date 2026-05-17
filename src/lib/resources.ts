@@ -1,5 +1,4 @@
-import { getPayload } from "payload";
-import config from "@payload-config";
+import { getPayloadSafe } from "@/lib/payload-safe";
 import type { Media } from "@/payload-types";
 
 export type ResourceItem = {
@@ -31,7 +30,8 @@ const FALLBACK_RESOURCES: ResourceItem[] = [
 
 export async function listResources(): Promise<ResourceItem[]> {
   try {
-    const payload = await getPayload({ config });
+    const payload = await getPayloadSafe();
+    if (!payload) return FALLBACK_RESOURCES;
     const res = await payload.find({
       collection: "resources",
       where: { published: { equals: true } },
