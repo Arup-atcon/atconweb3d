@@ -44,10 +44,13 @@ export async function listInsights(opts?: {
     if (opts?.category) {
       where.category = { equals: opts.category };
     }
+    // Manual `order` ascending wins (NULLs land last in Postgres by default
+    // on ASC), so anything with an explicit slot rises to the top; the rest
+    // falls back to newest-first by date.
     const { docs } = await payload.find({
       collection: "insights",
       where: where as never,
-      sort: "-date",
+      sort: ["order", "-date"] as never,
       limit: opts?.limit ?? 100,
       depth: 1,
     });
@@ -55,6 +58,38 @@ export async function listInsights(opts?: {
   } catch (err) {
     console.warn("[insights] listInsights failed:", (err as Error).message);
     return [];
+  }
+}
+
+export async function getFeaturedInsight(): Promise<InsightListItem | null> {
+  try {
+    const payload = await getPayloadSafe();
+    if (!payload) return null;
+    // Editor-pinned hero takes precedence; fall back to the newest article.
+    const pinned = await payload.find({
+      collection: "insights",
+      where: {
+        and: [
+          { published: { equals: true } },
+          { featuredOnInsights: { equals: true } },
+        ],
+      } as never,
+      sort: "-date",
+      limit: 1,
+      depth: 1,
+    });
+    if (pinned.docs[0]) return pinned.docs[0] as InsightListItem;
+    const latest = await payload.find({
+      collection: "insights",
+      where: { published: { equals: true } },
+      sort: "-date",
+      limit: 1,
+      depth: 1,
+    });
+    return (latest.docs[0] as InsightListItem) ?? null;
+  } catch (err) {
+    console.warn("[insights] getFeaturedInsight failed:", (err as Error).message);
+    return null;
   }
 }
 

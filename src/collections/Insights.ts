@@ -133,5 +133,23 @@ export const Insights: CollectionConfig = {
       defaultValue: false,
       index: true,
     },
+    {
+      name: "featuredOnInsights",
+      type: "checkbox",
+      defaultValue: false,
+      index: true,
+      admin: {
+        description:
+          "Show this article as the hero card on /insights. If none are flagged the newest published article is used.",
+      },
+    },
+    {
+      name: "order",
+      type: "number",
+      admin: {
+        description:
+          "Manual sort position in the insights grid (lower numbers first). Leave blank to fall back to newest-first by date.",
+      },
+    },
   ],
 };

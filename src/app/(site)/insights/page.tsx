@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 
-import { INSIGHT_CATEGORIES, listInsights, type InsightCategory } from "@/lib/insights";
+import {
+  INSIGHT_CATEGORIES,
+  getFeaturedInsight,
+  listInsights,
+  type InsightCategory,
+} from "@/lib/insights";
 
 import { InsightsHero } from "./_components/InsightsHero";
 import { CategoryFilter } from "./_components/CategoryFilter";
@@ -36,14 +41,13 @@ export default async function InsightsPage({
   const params = await searchParams;
   const activeCategory = parseCategory(params.category);
 
-  const [latestForFeatured, filteredInsights] = await Promise.all([
-    listInsights({ limit: 1 }),
+  const [featured, filteredInsights] = await Promise.all([
+    getFeaturedInsight(),
     listInsights(
       activeCategory ? { category: activeCategory, limit: 100 } : { limit: 100 },
     ),
   ]);
 
-  const featured = latestForFeatured[0] ?? null;
   const rest = featured
     ? filteredInsights.filter((i) => i.id !== featured.id)
     : filteredInsights;

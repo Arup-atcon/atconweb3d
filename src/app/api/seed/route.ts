@@ -435,9 +435,16 @@ async function uploadFile(
   }
 }
 
-export async function GET(req: Request) {
+async function run(req: Request) {
+  // Accept either `Authorization: Bearer ${SEED_SECRET}` (used by CI) or the
+  // legacy `?secret=seed-me` query param so the existing local/manual entry
+  // point keeps working. CI should always use the header.
   const url = new URL(req.url);
-  if (url.searchParams.get("secret") !== "seed-me") {
+  const auth = req.headers.get("authorization");
+  const expected = process.env.SEED_SECRET ? `Bearer ${process.env.SEED_SECRET}` : null;
+  const headerOk = !!expected && auth === expected;
+  const queryOk = url.searchParams.get("secret") === "seed-me";
+  if (!headerOk && !queryOk) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
@@ -581,3 +588,8 @@ export async function GET(req: Request) {
 
   return NextResponse.json({ ok: true, log });
 }
+
+// CI calls POST with Authorization Bearer so the secret never appears in URLs
+// or webserver logs. The same handler serves GET for the legacy manual flow.
+export async function GET(req: Request) { return run(req); }
+export async function POST(req: Request) { return run(req); }

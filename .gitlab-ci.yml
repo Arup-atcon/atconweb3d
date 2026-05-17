@@ -17,6 +17,7 @@ stages:
   - build
   - deploy
   - migrate
+  - seed
 
 variables:
   NODE_VERSION: "24"
@@ -118,6 +119,29 @@ migrate:
     - |
       RESP=$(curl -s -w "\n%{http_code}" -X POST "https://${APP_HOST}/api/migrate/" \
         -H "Authorization: Bearer ${MIGRATE_SECRET}" \
+        -H "Content-Type: application/json")
+      BODY=$(echo "$RESP" | sed '$d')
+      CODE=$(echo "$RESP" | tail -n1)
+      echo "HTTP $CODE"
+      echo "$BODY"
+      [ "$CODE" = "200" ] || exit 1
+  only:
+    - main
+
+# Populate the canonical insights articles after migrations. Idempotent:
+# /api/seed upserts by slug and patches missing cover images, so re-runs are
+# safe. Required env var: SEED_SECRET (GitLab CI/CD masked variable).
+seed:
+  stage: seed
+  image: curlimages/curl:latest
+  needs: [migrate]
+  variables:
+    APP_HOST: "atcon-website-app-akgrc8btg8g2g6dz.belgiumcentral-01.azurewebsites.net"
+  script:
+    - echo "Running /api/seed..."
+    - |
+      RESP=$(curl -s -w "\n%{http_code}" -X POST "https://${APP_HOST}/api/seed/" \
+        -H "Authorization: Bearer ${SEED_SECRET}" \
         -H "Content-Type: application/json")
       BODY=$(echo "$RESP" | sed '$d')
       CODE=$(echo "$RESP" | tail -n1)
