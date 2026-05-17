@@ -33,6 +33,11 @@ build:
     # with package.json. Once the developer commits a fresh lock file, switch back
     # to `npm ci` for faster, reproducible builds.
     - npm install --no-audit --no-fund
+    - echo "Generating Payload types (src/payload-types.ts is gitignored)..."
+    # Payload typegen is required before next build — @/payload-types is
+    # generated from payload.config.ts and excluded from git to avoid churn,
+    # so the CI regenerates it on each run.
+    - PAYLOAD_SECRET="$PAYLOAD_SECRET_BUILD" DATABASE_URI="postgresql://build:build@localhost:5432/build" npm run generate:types
     - echo "Building Next.js + Payload admin..."
     # DATABASE_URI placeholder — Payload's postgres adapter only opens the pool on first query,
     # so a syntactically valid URL is enough to satisfy build-time validation. Real DB connection
