@@ -553,6 +553,10 @@ export async function GET(req: Request) {
     const isShowcase = article.slug === "climate-ready-data-stack";
 
     try {
+      // Cast: buildShowcaseBody returns a hand-built Lexical tree typed
+      // loosely (children: unknown[]) for ergonomics; Payload's generated
+      // Insight["body"] type narrows children to a structured shape. The
+      // tree is valid at runtime — bypass the stricter compile-time check.
       const created = await payload.create({
         collection: "insights",
         data: {
@@ -560,7 +564,7 @@ export async function GET(req: Request) {
           ...(coverImageId ? { coverImage: coverImageId } : {}),
           ...(avatarId ? { authorAvatar: avatarId } : {}),
           ...(isShowcase ? { body: buildShowcaseBody(bodyImageId) } : {}),
-        },
+        } as never,
       });
       log.push({
         action: "created",

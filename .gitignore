@@ -40,3 +40,10 @@ src/payload-types.ts
 
 # TypeScript incremental build cache
 tsconfig.tsbuildinfo
+
+# Internal docs / dev-only artifacts (not for the deployed repo)
+CMS_UI_HANDOFF.md
+DESIGN.md
+PRODUCT.md
+README.md
+extract.py
