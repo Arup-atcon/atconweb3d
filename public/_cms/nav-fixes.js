@@ -77,6 +77,19 @@
   function onCapture(e) {
     const link = e.target && e.target.closest && e.target.closest("a");
     if (!link) return;
+
+    // /insights is now a Next.js route (not a Framer page). Framer's SPA
+    // router would otherwise try to swap it in-place and either flash the
+    // wrong content or show the old cached page. Force a full reload so
+    // the browser hits the Next.js handler cleanly.
+    const href = link.getAttribute("href") || "";
+    if (href === "/insights" || href === "/insights/" || href.startsWith("/insights/") || href.startsWith("/insights?")) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.location.assign(href);
+      return;
+    }
+
     const text = (link.textContent || "").trim().toLowerCase();
     for (const fix of FIXES) {
       if (text === fix.matchText || text.startsWith(fix.matchText)) {

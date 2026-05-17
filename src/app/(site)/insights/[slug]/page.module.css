@@ -1,0 +1,687 @@
+.article {
+  background: #f1f4f9;
+  color: #000c1c;
+  position: relative;
+  overflow-x: clip;
+}
+
+/* Lime glow blob — exact Figma asset (Group 73, node 1:5641).
+   Positioned to match figma: x=-480, y=1397 from page top, 1034×1794.
+   Bleeds in from the left edge behind the TOC. */
+.article::before {
+  content: "";
+  position: absolute;
+  left: -65%;
+  top: 900px;
+  width: 100%;
+  height: 2000px;
+  background: url("/assets/insights/lime-glow-fig.svg") no-repeat center right;
+  background-size: contain;
+  transform: rotate(15deg);
+  opacity: 1;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.article::after {
+  content: "";
+  position: absolute;
+  right: -300px;
+  top: 800px;
+  width: 800px;
+  height: 1600px;
+  background: radial-gradient(ellipse at center, rgba(0, 101, 237, 0.15) 0%, rgba(0, 101, 237, 0) 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+@media (max-width: 1100px) {
+  .article::before {
+    left: -380px;
+    top: 1000px;
+    width: 720px;
+    height: 1240px;
+  }
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  width: 100%;
+  min-height: 944px;
+  color: #ffffff;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+}
+
+.heroImage,
+.heroFallback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.heroFallback {
+  background: linear-gradient(160deg, #001025 0%, #0065ed 100%);
+}
+
+.image {
+  object-fit: cover;
+}
+
+.heroOverlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 40%, rgba(0, 16, 37, 0.6) 100%),
+    linear-gradient(180deg, rgba(0, 16, 37, 0.35) 0%, rgba(0, 16, 37, 0.55) 60%, rgba(0, 16, 37, 0.85) 100%),
+    rgba(0, 101, 237, 0.1);
+  z-index: 1;
+}
+
+.heroInner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  flex: 1;
+  max-width: 1442px;
+  margin: 0 auto;
+  padding: 154px 62px 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.heroBadge {
+  width: 56px;
+  height: 56px;
+  border-radius: 100px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.2s ease;
+}
+
+.heroBadge:hover {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.badgeStar {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  transform: rotate(-45deg);
+}
+
+.badgeVector {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badgeVectorRotate {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(45deg);
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 595px;
+}
+
+.heroEyebrow {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: #d9d9d9;
+  margin: 0;
+}
+
+.heroTitle {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 5.2vw, 64px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #ffffff;
+  margin: 0;
+}
+
+/* ---------- Meta strip (avatar + author + published + share) ---------- */
+.metaStrip {
+  background: transparent;
+  position: relative;
+  z-index: 1;
+  padding: 56px 0 24px;
+}
+
+.metaInner {
+  max-width: 1442px;
+  margin: 0 auto;
+  padding: 0 133px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 56px;
+}
+
+.author {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 29px;
+  width: 190px;
+}
+
+.avatar {
+  width: 156px;
+  height: 156px;
+  border-radius: 0 46px 0 46px;
+  overflow: hidden;
+  background: #e6ebf1;
+}
+
+.avatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.avatarFallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 56px;
+  color: #001025;
+  background: linear-gradient(135deg, #e6ebf1, #ffffff);
+}
+
+.metaRight {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+  width: 190px;
+  align-items: flex-start;
+}
+
+.metaBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.metaLabel {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: rgba(0, 12, 28, 0.55);
+}
+
+.metaValue {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.4px;
+  color: #000c1c;
+}
+
+.share {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.share a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: #ffffff;
+  border-radius: 50%;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.share a:hover {
+  opacity: 0.7;
+  transform: translateY(-2px);
+}
+
+.share img,
+.share svg {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+
+/* ---------- Body grid (TOC + content) ---------- */
+.body {
+  background: transparent;
+  position: relative;
+  z-index: 1;
+  padding: 56px 0 120px;
+}
+
+.bodyInner {
+  max-width: 1442px;
+  margin: 0 auto;
+  padding: 0 133px;
+  display: grid;
+  grid-template-columns: 285px 1fr;
+  gap: 100px;
+  align-items: start;
+}
+
+.tocWrap {
+  position: sticky;
+  top: 120px;
+  align-self: start;
+  width: 285px;
+}
+
+.toc {
+  display: block;
+}
+
+.tocList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tocList li {
+  padding: 24px 0;
+  border-bottom: 1px solid rgba(0, 16, 37, 0.08);
+}
+
+.tocList li:first-child {
+  padding-top: 0;
+}
+
+.tocList li:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.tocLink {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 1.4;
+  color: #718096;
+  opacity: 1;
+  text-decoration: none;
+  transition: color 0.25s ease, font-weight 0.25s ease;
+}
+
+.tocLink:hover {
+  color: #001025;
+}
+
+.tocActive .tocLink {
+  color: #001025;
+  font-weight: 500;
+}
+
+.tocDot {
+  margin-top: 11px;
+  width: 16px;
+  height: 5px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, #0065ED 0%, #EBFF39 50%, #00B84A 100%);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transform-origin: left center;
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tocDot[data-active="true"] {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.tocText {
+  display: inline-block;
+}
+
+/* ---------- Content column ---------- */
+.content {
+  max-width: 729px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.tagRow {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.tag {
+  background: #e6ebf1;
+  border-radius: 24px;
+  padding: 12px 16px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 19.685px;
+  color: #001025;
+}
+
+.divider {
+  border: none;
+  height: 1px;
+  background: rgba(0, 16, 37, 0.12);
+  width: 100%;
+  margin: 0;
+}
+
+.lead {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: rgba(0, 0, 0, 0.75);
+  margin: 0;
+}
+
+/* ---------- Rich text (lexical → JSX) ---------- */
+.richText {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.4;
+  color: rgba(0, 0, 0, 0.75);
+}
+
+.richText :global(h1),
+.richText :global(h2) {
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #000c1c;
+  margin: 24px 0 0;
+}
+
+.richText :global(h3) {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0;
+  color: #000c1c;
+  margin: 24px 0 0;
+}
+
+.richText :global(h4) {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #000c1c;
+  margin: 16px 0 0;
+}
+
+.richText :global(p) {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: rgba(0, 0, 0, 0.75);
+  margin: 0;
+}
+
+.richText :global(p strong) {
+  font-weight: 700;
+  color: #000c1c;
+}
+
+.richText :global(ul),
+.richText :global(ol) {
+  margin: 0;
+  padding-left: 27px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: rgba(0, 0, 0, 0.75);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.richText :global(li) {
+  padding-left: 4px;
+}
+
+.richText :global(a) {
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+  color: #001025;
+}
+
+.richText :global(blockquote) {
+  background: #001025;
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 32px 32px 32px 104px;
+  margin: 48px 0;
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.5;
+  position: relative;
+}
+
+.richText :global(blockquote::before) {
+  content: "";
+  position: absolute;
+  left: 32px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 50px;
+  height: 50px;
+  background: url('/assets/insights/quote-marks.svg') no-repeat center;
+  background-size: contain;
+}
+
+.richText :global(blockquote p) {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+  margin: 0;
+}
+
+.richText :global(figure) {
+  margin: 8px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.richText :global(figure img) {
+  width: 100%;
+  height: auto;
+  border-radius: 24px;
+  display: block;
+  object-fit: cover;
+}
+
+.richText :global(figcaption) {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #000c1c;
+  opacity: 0.5;
+  text-align: center;
+}
+
+.richText :global(hr) {
+  border: none;
+  height: 1px;
+  background: rgba(0, 16, 37, 0.12);
+  margin: 16px 0;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .heroInner {
+    padding: 140px 32px 140px;
+  }
+  .metaInner {
+    padding: 0 32px;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .author,
+  .metaRight {
+    width: 100%;
+  }
+  .metaRight {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 32px;
+  }
+  .bodyInner {
+    padding: 0 32px;
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+  .tocWrap {
+    position: static;
+    width: 100%;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero {
+    height: 960px;
+    min-height: auto;
+  }
+  .heroInner {
+    padding: 48px 32px 0;
+    justify-content: flex-start;
+    gap: 32px;
+  }
+  .heroBadge {
+    width: 40px;
+    height: 40px;
+  }
+  .heroBadge svg {
+    width: 20px;
+    height: 20px;
+  }
+  .heroTitle {
+    font-size: 40px;
+    line-height: 1.1;
+  }
+  .metaStrip {
+    margin-top: -465px;
+    padding: 0 32px;
+  }
+  .metaInner {
+    padding: 0;
+    gap: 40px;
+  }
+  .metaRight {
+    flex-direction: column;
+    order: -1;
+    gap: 40px;
+  }
+  .metaLabel {
+    color: rgba(255, 255, 255, 0.5);
+    font-family: var(--font-sans);
+    font-size: 14px;
+  }
+  .metaValue {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .share {
+    gap: 24px;
+  }
+  .share a {
+    width: 24px;
+    height: 24px;
+    border: none;
+    color: #ffffff;
+    padding: 0;
+    background: transparent;
+  }
+  .avatar {
+    width: 163px;
+    height: 156px;
+    border-radius: 46px 0 46px 0;
+  }
+  .author {
+    gap: 16px;
+  }
+  .tocWrap {
+    display: none;
+  }
+  .richText :global(h1),
+  .richText :global(h2) {
+    font-size: 36px;
+  }
+  .richText :global(h3) {
+    font-size: 22px;
+  }
+  .richText :global(blockquote) {
+    font-size: 18px;
+    padding: 32px 32px 32px 88px;
+  }
+  .richText :global(blockquote::before) {
+    width: 48px;
+    height: 48px;
+    left: 20px;
+  }
+}

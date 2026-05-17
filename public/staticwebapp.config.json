@@ -3,15 +3,7 @@
   "routes": [
     { "route": "/career", "rewrite": "/career.html" },
     { "route": "/contact-us", "rewrite": "/contact-us.html" },
-    { "route": "/insights", "rewrite": "/insights.html" },
-    { "route": "/privacy-policy", "rewrite": "/privacy-policy.html" },
-    { "route": "/insights/agentic-commerce", "rewrite": "/insights/agentic-commerce.html" },
-    { "route": "/insights/agentic-patient-journey", "rewrite": "/insights/agentic-patient-journey.html" },
-    { "route": "/insights/ai-native-cost", "rewrite": "/insights/ai-native-cost.html" },
-    { "route": "/insights/ai-roi-measurement", "rewrite": "/insights/ai-roi-measurement.html" },
-    { "route": "/insights/defending-against-ai-threats", "rewrite": "/insights/defending-against-ai-threats.html" },
-    { "route": "/insights/foundation-models-risk", "rewrite": "/insights/foundation-models-risk.html" },
-    { "route": "/insights/specialized-medical-ai", "rewrite": "/insights/specialized-medical-ai.html" }
+    { "route": "/privacy-policy", "rewrite": "/privacy-policy.html" }
   ],
   "navigationFallback": {
     "rewrite": "/index.html",

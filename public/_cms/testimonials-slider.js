@@ -47,7 +47,8 @@
 }
 .atcon-testimonials-card {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1280px
+  ;
   min-height: 670px;
   background: #e6eaef;
   border-radius: 48px;

@@ -5,44 +5,59 @@ import { usePathname } from "next/navigation";
 
 export default function DashboardNavLink() {
   const pathname = usePathname();
-  const active = pathname === "/admin/dashboard" || pathname?.startsWith("/admin/dashboard");
+  const active = pathname === "/admin";
 
   return (
-    <div
-      style={{
-        padding: "8px 12px 16px",
-        marginBottom: 4,
-        borderBottom: "1px solid var(--theme-elevation-100, oklch(0.93 0.01 255))",
-      }}
-    >
+    <div style={{ marginBottom: 4 }}>
       <Link
-        href="/admin/dashboard"
+        href="/admin"
         prefetch={false}
         style={{
           display: "flex",
           alignItems: "center",
           gap: 10,
-          padding: "9px 12px",
-          borderRadius: 8,
+          padding: "6px 8px",
+          borderRadius: 6,
           textDecoration: "none",
-          background: active
-            ? "var(--theme-elevation-100, oklch(0.97 0.03 255))"
-            : "transparent",
-          color: active
-            ? "var(--theme-text, oklch(0.22 0.03 255))"
-            : "var(--theme-elevation-800, oklch(0.4 0.02 255))",
-          fontSize: 14,
-          fontWeight: active ? 500 : 400,
-          transition: "background 160ms ease, color 160ms ease",
+          background: active ? "var(--atcon-blue-soft)" : "transparent",
+          color: active ? "var(--atcon-blue)" : "var(--atcon-muted)",
+          fontSize: "13px",
+          fontWeight: active ? 600 : 500,
+          transition: "all 0.15s cubic-bezier(0.4, 0, 0.2, 1)",
+          position: "relative",
+        }}
+        onMouseEnter={(e) => {
+          if (!active) {
+            e.currentTarget.style.background = "var(--atcon-canvas-2)";
+            e.currentTarget.style.color = "var(--atcon-ink)";
+          }
+        }}
+        onMouseLeave={(e) => {
+          if (!active) {
+            e.currentTarget.style.background = "transparent";
+            e.currentTarget.style.color = "var(--atcon-muted)";
+          }
         }}
       >
+        {active && (
+          <div
+            style={{
+              position: "absolute",
+              right: 12,
+              width: 5,
+              height: 5,
+              borderRadius: "50%",
+              backgroundColor: "var(--atcon-blue)",
+            }}
+          />
+        )}
         <svg
           width="16"
           height="16"
           viewBox="0 0 16 16"
           fill="none"
           aria-hidden
-          style={{ flexShrink: 0 }}
+          style={{ flexShrink: 0, opacity: 0.8 }}
         >
           <path
             d="M2 9.5L5 6.5L8 8.5L13.5 3"

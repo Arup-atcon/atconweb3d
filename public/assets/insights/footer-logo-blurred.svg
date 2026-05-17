@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="atcon-footer-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#196cdd" stop-opacity="0.18"/>
+      <stop offset="55%" stop-color="#84bc88" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+  <text
+    x="700"
+    y="220"
+    text-anchor="middle"
+    font-family="Sora, 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+    font-size="280"
+    font-weight="800"
+    letter-spacing="40"
+    fill="url(#atcon-footer-grad)"
+  >ATCON</text>
+</svg>

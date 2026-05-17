@@ -37,3 +37,6 @@ media/
 
 # Payload generated types
 src/payload-types.ts
+
+# TypeScript incremental build cache
+tsconfig.tsbuildinfo

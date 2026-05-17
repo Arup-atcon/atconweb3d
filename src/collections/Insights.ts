@@ -1,4 +1,32 @@
-import type { CollectionConfig } from "payload";
+import type {
+  CollectionAfterChangeHook,
+  CollectionAfterDeleteHook,
+  CollectionConfig,
+} from "payload";
+import { revalidatePath } from "next/cache";
+
+const revalidateOnChange: CollectionAfterChangeHook = ({ doc, previousDoc }) => {
+  try {
+    revalidatePath("/insights");
+    if (doc?.slug) revalidatePath(`/insights/${doc.slug}`);
+    if (previousDoc?.slug && previousDoc.slug !== doc?.slug) {
+      revalidatePath(`/insights/${previousDoc.slug}`);
+    }
+  } catch {
+    // Payload may call hooks outside a Next.js request (seed/migration/CLI).
+  }
+  return doc;
+};
+
+const revalidateOnDelete: CollectionAfterDeleteHook = ({ doc }) => {
+  try {
+    revalidatePath("/insights");
+    if (doc?.slug) revalidatePath(`/insights/${doc.slug}`);
+  } catch {
+    // Payload may call hooks outside a Next.js request.
+  }
+  return doc;
+};
 
 export const Insights: CollectionConfig = {
   slug: "insights",
@@ -9,6 +37,10 @@ export const Insights: CollectionConfig = {
   },
   access: {
     read: () => true,
+  },
+  hooks: {
+    afterChange: [revalidateOnChange],
+    afterDelete: [revalidateOnDelete],
   },
   fields: [
     {
@@ -39,6 +71,7 @@ export const Insights: CollectionConfig = {
       type: "select",
       required: true,
       options: [
+        { label: "AI", value: "ai" },
         { label: "Cybersecurity", value: "cybersecurity" },
         { label: "Finance", value: "finance" },
         { label: "Healthcare", value: "healthcare" },
@@ -81,6 +114,18 @@ export const Insights: CollectionConfig = {
     {
       name: "authorName",
       type: "text",
+      admin: { description: "Shown next to the avatar in the meta strip." },
+    },
+    {
+      name: "authorRole",
+      type: "text",
+      admin: { description: 'Optional role under the author name, e.g. "Strategy Director".' },
+    },
+    {
+      name: "authorAvatar",
+      type: "upload",
+      relationTo: "media",
+      admin: { description: "Square portrait. Rendered at 156px with corner-rounded frame." },
     },
     {
       name: "published",

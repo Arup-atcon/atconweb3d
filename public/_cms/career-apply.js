@@ -73,7 +73,7 @@
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.01em;
-  background: linear-gradient(90deg, #0065ed 0%, #84bc88 60%, #ebff39 100%);
+  background: linear-gradient(90deg, rgb(0, 101, 237) 0%, rgb(235, 255, 57) 144%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -272,16 +272,43 @@
     return (n / 1024 / 1024).toFixed(2) + " MB";
   }
 
-  // Walk up from an Apply Now element and return the nearest gradient-styled
-  // title text. The same gradient style is used on both the card titles and
-  // the More details modal heading, so this works for both contexts.
+  // Walk up from an Apply Now element and return the role title text.
+  //
+  // We previously walked all the way to <body> and took the first
+  // [data-text-fill="true"] in document order — once the walk reached an
+  // ancestor that contained both the card and the page hero, the hero's
+  // gradient title (e.g. "WHO WE ARE") sorted first and got picked instead
+  // of the actual role. Two narrower lookups before falling back fix that:
+  //
+  //   1. Prefer the gradient title inside the same job card identified by
+  //      `data-atcon-job-id` (set by hydrate-jobs.js on every rendered card).
+  //   2. Otherwise prefer the gradient title inside the job-details modal,
+  //      if the click happened from within it.
+  //   3. Last resort, fall back to a shallow upward walk that only accepts
+  //      an unambiguous subtree (exactly one gradient title under it).
   function detectRole(startEl) {
+    if (!startEl) return "";
+
+    const card = startEl.closest && startEl.closest("[data-atcon-job-id]");
+    if (card) {
+      const inCard = card.querySelector('[data-text-fill="true"]');
+      const text = (inCard && inCard.textContent || "").trim();
+      if (text && text.length < 120) return text;
+    }
+
+    const detailsModal = startEl.closest && startEl.closest(".atcon-jd-card");
+    if (detailsModal) {
+      const titleEl = detailsModal.querySelector(".atcon-jd-title");
+      const text = (titleEl && titleEl.textContent || "").trim();
+      if (text && text.length < 120) return text;
+    }
+
     let cur = startEl;
-    for (let depth = 0; depth < 25 && cur; depth++) {
+    for (let depth = 0; depth < 8 && cur; depth++) {
       if (cur.querySelector) {
         const candidates = cur.querySelectorAll('[data-text-fill="true"]');
-        for (const c of candidates) {
-          const text = (c.textContent || "").trim();
+        if (candidates.length === 1) {
+          const text = (candidates[0].textContent || "").trim();
           if (text && text.length < 120) return text;
         }
       }

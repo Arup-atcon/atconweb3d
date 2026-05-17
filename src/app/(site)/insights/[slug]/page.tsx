@@ -1,0 +1,213 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { RichText } from "@/lib/payload-richtext";
+import { buildToc } from "@/lib/insights-toc";
+import {
+  INSIGHT_CATEGORIES,
+  getInsightBySlug,
+  listInsightSlugs,
+} from "@/lib/insights";
+import type { Media } from "@/payload-types";
+
+import styles from "./page.module.css";
+import { StickyToc } from "./_components/StickyToc";
+
+export const revalidate = 60;
+
+type PageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+export async function generateStaticParams() {
+  const slugs = await listInsightSlugs();
+  return slugs.map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const insight = await getInsightBySlug(slug);
+  if (!insight) return { title: "Insight not found" };
+
+  const cover =
+    insight.coverImage && typeof insight.coverImage === "object"
+      ? (insight.coverImage as Media).url ?? undefined
+      : undefined;
+
+  return {
+    title: insight.title,
+    description: insight.excerpt ?? undefined,
+    openGraph: {
+      title: insight.title,
+      description: insight.excerpt ?? undefined,
+      type: "article",
+      publishedTime: insight.date,
+      images: cover ? [{ url: cover }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: insight.title,
+      description: insight.excerpt ?? undefined,
+      images: cover ? [cover] : undefined,
+    },
+  };
+}
+
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function categoryLabel(value: string): string {
+  return INSIGHT_CATEGORIES.find((c) => c.value === value)?.label ?? value;
+}
+
+const SOCIAL_ASSETS: Record<"linkedin" | "x" | "instagram" | "facebook", string> = {
+  linkedin: "/assets/insights/linkedin.svg",
+  x: "/assets/insights/x.svg",
+  instagram: "/assets/insights/instagram.svg",
+  facebook: "/assets/insights/facebook.svg",
+};
+
+function SocialIcon({ name }: { name: "linkedin" | "x" | "instagram" | "facebook" }) {
+  return (
+    <Image
+      src={SOCIAL_ASSETS[name]}
+      alt=""
+      width={32}
+      height={32}
+      aria-hidden="true"
+    />
+  );
+}
+
+export default async function InsightDetailPage({ params }: PageProps) {
+  const { slug } = await params;
+  const insight = await getInsightBySlug(slug);
+  if (!insight) notFound();
+
+  const cover =
+    insight.coverImage && typeof insight.coverImage === "object"
+      ? (insight.coverImage as Media)
+      : null;
+
+  const avatar =
+    insight.authorAvatar && typeof insight.authorAvatar === "object"
+      ? (insight.authorAvatar as Media)
+      : null;
+
+  const toc = buildToc(insight.body);
+  const tags = insight.tags ?? [];
+
+  return (
+    <article className={styles.article}>
+      <header className={styles.hero}>
+        {cover?.url ? (
+          <div className={styles.heroImage}>
+            <Image
+              src={cover.url}
+              alt={cover.alt || insight.title}
+              fill
+              priority
+              className={styles.image}
+              sizes="100vw"
+            />
+            <div className={styles.heroOverlay} aria-hidden="true" />
+          </div>
+        ) : (
+          <div className={styles.heroFallback} aria-hidden="true" />
+        )}
+        <div className={styles.heroInner}>
+          <Link href="/insights/" className={styles.heroBadge} aria-label="Back to insights">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+          </Link>
+          <div className={styles.heroText}>
+            <p className={`${styles.heroEyebrow} uppercase`}>
+              {insight.readTime ? `${insight.readTime} min read` : null}
+              {insight.readTime ? <span aria-hidden="true">  •  </span> : null}
+              {categoryLabel(insight.category)}
+            </p>
+            <h1 className={styles.heroTitle}>{insight.title}</h1>
+          </div>
+        </div>
+      </header>
+
+      <section className={styles.metaStrip}>
+        <div className={styles.metaInner}>
+          <div className={styles.author}>
+            <div className={styles.avatar}>
+              {avatar?.url ? (
+                <Image
+                  src={avatar.url}
+                  alt={avatar.alt || insight.authorName || "Author"}
+                  width={156}
+                  height={156}
+                  className={styles.avatarImg}
+                />
+              ) : (
+                <div className={styles.avatarFallback}>
+                  {(insight.authorName ?? "A").slice(0, 1).toUpperCase()}
+                </div>
+              )}
+            </div>
+            <div className={styles.metaBlock}>
+              <span className={styles.metaLabel}>{insight.authorName ?? "Atcon Team"}</span>
+              <span className={styles.metaValue}>{insight.authorRole ?? "Author"}</span>
+            </div>
+          </div>
+
+          <div className={styles.metaRight}>
+            <div className={styles.metaBlock}>
+              <span className={styles.metaLabel}>Published</span>
+              <span className={styles.metaValue}>{formatDate(insight.date)}</span>
+            </div>
+            <div className={styles.metaBlock}>
+              <span className={styles.metaLabel}>Share this on</span>
+              <div className={styles.share}>
+                <a aria-label="Share on LinkedIn" href="#"><SocialIcon name="linkedin" /></a>
+                <a aria-label="Share on X" href="#"><SocialIcon name="x" /></a>
+                <a aria-label="Share on Instagram" href="#"><SocialIcon name="instagram" /></a>
+                <a aria-label="Share on Facebook" href="#"><SocialIcon name="facebook" /></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className={styles.body}>
+        <div className={styles.bodyInner}>
+          {toc.length > 0 ? (
+            <StickyToc items={toc} />
+          ) : null}
+
+          <main className={styles.content}>
+            {tags.length > 0 ? (
+              <ul className={styles.tagRow}>
+                {tags.map((t, i) => (
+                  <li key={i} className={styles.tag}>{t.label}</li>
+                ))}
+              </ul>
+            ) : null}
+
+            {tags.length > 0 ? <hr className={styles.divider} /> : null}
+
+            {insight.excerpt ? (
+              <p className={styles.lead}>{insight.excerpt}</p>
+            ) : null}
+
+            <div className={styles.richText}>
+              <RichText body={insight.body} />
+            </div>
+          </main>
+        </div>
+      </div>
+    </article>
+  );
+}

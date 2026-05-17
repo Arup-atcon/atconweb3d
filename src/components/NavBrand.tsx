@@ -12,15 +12,15 @@ export const NavBrand: React.FC = () => (
     style={{
       display: "flex",
       alignItems: "center",
-      gap: 12,
-      padding: "18px 20px 22px",
+      gap: 8,
+      padding: "0 0 12px 0",
       marginBottom: 4,
-      borderBottom: "1px solid var(--theme-elevation-150, #eef2fa)",
+      borderBottom: "1px solid var(--atcon-border)",
     }}
   >
     <svg
-      width="40"
-      height="40"
+      width="32"
+      height="32"
       viewBox="0 0 90 90"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"

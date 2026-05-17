@@ -8,12 +8,15 @@ import sharp from "sharp";
 import { Users } from "./collections/Users";
 import { Media } from "./collections/Media";
 import { Insights } from "./collections/Insights";
+import { Jobs } from "./collections/Jobs";
 import { FormSubmissions } from "./collections/FormSubmissions";
 import { CareerApplications } from "./collections/CareerApplications";
 import { Pages } from "./collections/Pages";
 import { SolutionInquiries } from "./collections/SolutionInquiries";
 import { Testimonials } from "./collections/Testimonials";
 import { AnalyticsEvents } from "./collections/AnalyticsEvents";
+import { NewsletterSubscriptions } from "./collections/NewsletterSubscriptions";
+import { Resources } from "./collections/Resources";
 import { SiteSettings } from "./globals/SiteSettings";
 
 const filename = fileURLToPath(import.meta.url);
@@ -43,17 +46,14 @@ export default buildConfig({
         "/components/DashboardNavLink.tsx#default",
       ],
       views: {
-        // Distinct key from the built-in "dashboard" view so we don't override
-        // the /admin home AND register a custom route — that double-registration
-        // is what caused the duplicate sidebar bug.
-        analyticsDashboard: {
+        // Override the default /admin home
+        dashboard: {
           Component: "/views/AnalyticsDashboard/index.tsx#default",
-          path: "/dashboard",
         },
       },
     },
   },
-  collections: [Users, Media, Insights, FormSubmissions, CareerApplications, Pages, SolutionInquiries, Testimonials, AnalyticsEvents],
+  collections: [Users, Media, Insights, Jobs, FormSubmissions, CareerApplications, Pages, SolutionInquiries, Testimonials, NewsletterSubscriptions, Resources, AnalyticsEvents],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",

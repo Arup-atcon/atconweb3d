@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4a3866"/>
+      <stop offset="100%" stop-color="#ffb259"/>
+    </linearGradient>
+    <radialGradient id="r" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.18)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#g)"/>
+  <circle cx="180" cy="170" r="160" fill="url(#r)"/>
+  <circle cx="640" cy="430" r="220" fill="url(#r)" opacity="0.7"/>
+  <text x="48" y="500" font-family="Sora, DM Sans, sans-serif" font-size="34" font-weight="700" fill="rgba(255,255,255,0.86)" letter-spacing="-0.5">Systems Thinking</text>
+</svg>

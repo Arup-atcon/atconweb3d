@@ -1,0 +1,133 @@
+/* Easing inherited from the original Framer build — used for every
+   transition and animation on the page. */
+:root {
+  /* Local fallback in case the global var hasn't loaded yet. */
+  --hero-ease: cubic-bezier(0.44, 0, 0.56, 1);
+}
+
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 200px 24px 200px;
+  text-align: center;
+  color: #ffffff;
+  overflow: hidden;
+  isolation: isolate;
+  background: #001029;
+}
+
+.bgVideo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 84%;
+  z-index: 0;
+  width: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  pointer-events: none;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+
+
+/* Top: transparent so the blurred video shows.
+   Middle: soft dark-blue tint that flows directly into bright blue —
+   no solid #001029 stop, so there's no dark band between video and blue.
+   Bottom: original bright blue → page bg fade. */
+.fade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 17, 42, 0) 0%,
+    #0065ed 50.22%,
+    var(--color-bg) 100%
+  );
+}
+
+.inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1000px;
+  width: 100%;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5.2vw, 64px);
+  line-height: 1;
+  letter-spacing: 0;
+  font-weight: 400;
+  margin: 0 auto 28px;
+  max-width: 880px;
+  color: #ffffff;
+}
+
+.subtitle {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.78);
+  margin: 0 auto;
+  max-width: 540px;
+}
+
+.word {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(14px);
+  transform: translateY(18px);
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(
+    var(--word-base, 0ms) + var(--word-i, 0) * var(--word-step, 60ms)
+  );
+  will-change: opacity, filter, transform;
+}
+
+[data-hero="insights"][data-ready="true"] .word {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    padding: 180px 24px 160px;
+    min-height: 80vh;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding: 140px 20px 120px;
+    min-height: 70vh;
+  }
+  .title {
+    font-size: 36px;
+  }
+  .subtitle {
+    font-size: 16px;
+    max-width: 380px;
+  }
+}

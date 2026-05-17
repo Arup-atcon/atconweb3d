@@ -1,0 +1,263 @@
+.featured {
+  grid-column: 1 / -1;
+  background: #ffffff;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 16, 37, 0.04), 0 4px 16px rgba(0, 16, 37, 0.05);
+  width: 105%;
+  margin-left: -2.5%;
+}
+
+.featuredLink {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  text-decoration: none;
+  color: inherit;
+  align-items: stretch;
+  min-height: 554px;
+}
+
+.featuredText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+  padding: 56px 48px;
+  justify-content: center;
+}
+
+.featuredBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #e8eefa;
+  color: #0065ed;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.featuredTitle {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 3.3vw, 48px);
+  line-height: 1.1;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: #0a0a0a;
+  margin: 0;
+}
+
+.featuredMeta {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: #555a64;
+}
+
+/* Featured card uses the same chip/arrow size as the grid cards now. */
+.featuredChip {
+  /* kept as a hook in case we ever need to override per-context */
+}
+.featuredArrow {
+  /* hook only */
+}
+
+.featuredMedia {
+  position: relative;
+  padding: 24px 24px 24px 0;
+  display: flex;
+  align-items: stretch;
+}
+
+.featuredMediaInner {
+  position: relative;
+  width: 100%;
+  min-height: 480px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #e8eefa;
+  align-self: stretch;
+}
+
+.featuredImage {
+  object-fit: cover;
+}
+
+.featuredFallback {
+  width: 50%;
+  height: 50%;
+  margin: auto;
+}
+
+/* ---------- regular card (Framer .framer-7v13pd specs) ---------- */
+.card {
+  display: flex;
+  border-radius: 32px;
+}
+
+.cardLink {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  text-decoration: none;
+  color: inherit;
+  will-change: transform;
+  transition: transform 0.3s cubic-bezier(0.44, 0, 0.56, 1) 0s;
+}
+
+.cardLink:hover {
+  transform: translateY(-4px);
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 390 / 225;
+  width: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #e7ecf6;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.mediaFallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #c4d0e7 0%, #e7ecf6 100%);
+}
+
+.mediaFallback span {
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: 700;
+  color: #ffffff;
+  opacity: 0.6;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.date {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 400;
+  color: rgba(0, 16, 37, 0.55);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: #0a0a0a;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+/* ---------- shared bits ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 48px;
+  background: transparent;
+  border: 1px solid rgba(0, 16, 37, 0.18);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+  text-transform: none;
+  background-image: linear-gradient(90deg, rgb(132, 188, 136) 0%, rgb(25, 108, 221) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.arrowBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgba(0, 101, 237, 0.11);
+  border: none;
+  flex-shrink: 0;
+  transition: all 0.3s cubic-bezier(0.44, 0, 0.56, 1) 0s;
+}
+
+.arrowBtn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.cardLink:hover .arrowBtn,
+.featuredLink:hover .arrowBtn {
+  background: #0065ed;
+  transform: translateY(-1px);
+}
+
+.cardLink:hover .arrowBtn svg path,
+.featuredLink:hover .arrowBtn svg path {
+  stroke: #ffffff;
+}
+
+@media (max-width: 900px) {
+  .featuredLink {
+    grid-template-columns: 1fr;
+    gap: 0;
+    min-height: auto;
+  }
+  .featuredText {
+    padding: 36px 32px;
+  }
+  .featuredMedia {
+    padding: 0 24px 24px;
+    min-height: 220px;
+  }
+  .featuredMediaInner {
+    min-height: 220px;
+  }
+}
+
+@media (max-width: 560px) {
+  .featuredText {
+    padding: 28px 24px;
+  }
+  .featured {
+    border-radius: 20px;
+  }
+  .featuredTitle {
+    font-size: 26px;
+  }
+}

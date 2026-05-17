@@ -136,7 +136,7 @@ export default async function AnalyticsDashboardView(props: AdminViewServerProps
   const { user, payload, i18n } = req;
 
   if (!user) {
-    redirect("/admin/login?redirect=" + encodeURIComponent("/admin/dashboard"));
+    redirect("/admin/login?redirect=" + encodeURIComponent("/admin"));
   }
 
   const resolvedParams = params ?? {};
@@ -229,16 +229,7 @@ export default async function AnalyticsDashboardView(props: AdminViewServerProps
   const topDevices = groupCount(events, "device", 4);
 
   return (
-    <DefaultTemplate
-      i18n={i18n}
-      locale={locale}
-      params={resolvedParams}
-      payload={payload}
-      permissions={permissions}
-      searchParams={resolvedSearch}
-      user={user}
-      visibleEntities={visibleEntities}
-    >
+    <>
       <DashboardStepNav />
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <main
@@ -422,7 +413,7 @@ export default async function AnalyticsDashboardView(props: AdminViewServerProps
           </a>
         </footer>
       </main>
-    </DefaultTemplate>
+    </>
   );
 }
 
@@ -444,7 +435,7 @@ function RangePicker({ active }: { active: RangeKey }) {
         return (
           <a
             key={k}
-            href={`/admin/dashboard?range=${k}`}
+            href={`/admin?range=${k}`}
             style={{
               padding: "6px 14px",
               borderRadius: 7,

@@ -46,6 +46,7 @@
 
   --font-body: "Geist", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --nav-width: 230px;
 }
 
 /* ---- Light theme: Atcon's primary mode ---- */
@@ -199,13 +200,16 @@ body {
   letter-spacing: -0.01em;
 }
 
-/* Sidebar nav — feels like a quiet, considered panel */
+/* Sidebar nav — sleek, minimalist panel with precise alignment */
 .nav,
 aside.nav,
 .template-default__nav,
 .nav-wrap {
   background: var(--atcon-surface);
   border-right: 1px solid var(--atcon-border);
+  padding: 12px 8px !important;
+  width: var(--nav-width) !important;
+  min-width: var(--nav-width) !important;
 }
 
 [data-theme="dark"] .nav,
@@ -216,56 +220,141 @@ aside.nav,
 
 .nav-group__label,
 .nav-group__toggle {
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   font-size: 10px;
-  color: var(--atcon-muted);
-  padding-left: 4px;
-  margin-top: 6px;
+  color: var(--atcon-muted-2);
+  padding-left: 8px;
+  margin-top: 12px;
+  margin-bottom: 2px;
+  opacity: 0.8;
 }
 
 .nav__link,
 .nav__link a {
   position: relative;
-  border-radius: var(--atcon-radius-s);
-  padding: 9px 14px;
+  border-radius: 6px;
+  padding: 6px 8px;
   font-weight: 500;
-  font-size: 14px;
+  font-size: 13px;
+  color: var(--atcon-muted);
+  display: flex;
+  align-items: center;
+  transition: all 0.1s ease;
+  margin-bottom: 1px;
+  border: none !important;
+}
+
+/* Hide Payload's default active indicator div */
+.nav__link .nav__link-indicator,
+.nav__link a > div:first-child:not([class]) {
+  display: none !important;
+}
+
+/* Icon masks for nav links */
+.nav__link::before,
+.nav__link a::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 10px;
+  background-color: currentColor;
+  vertical-align: middle;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  opacity: 0.8;
+  flex-shrink: 0;
+}
+
+/* Default icon if no match */
+.nav__link::before,
+.nav__link a::before {
+  -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>');
+}
+
+/* Specific icons per collection/path */
+.nav__link[href*="/collections/users"]::before,
+.nav__link a[href*="/collections/users"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>'); }
+
+.nav__link[href*="/collections/media"]::before,
+.nav__link a[href*="/collections/media"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>'); }
+
+.nav__link[href*="/globals/site-settings"]::before,
+.nav__link a[href*="/globals/site-settings"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>'); }
+
+.nav__link[href*="/collections/insights"]::before,
+.nav__link a[href*="/collections/insights"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>'); }
+
+.nav__link[href*="/collections/jobs"]::before,
+.nav__link a[href*="/collections/jobs"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>'); }
+
+.nav__link[href*="/collections/pages"]::before,
+.nav__link a[href*="/collections/pages"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>'); }
+
+.nav__link[href*="/collections/testimonials"]::before,
+.nav__link a[href*="/collections/testimonials"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>'); }
+
+.nav__link[href*="/collections/resources"]::before,
+.nav__link a[href*="/collections/resources"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>'); }
+
+.nav__link[href*="/collections/form-submissions"]::before,
+.nav__link a[href*="/collections/form-submissions"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>'); }
+
+.nav__link[href*="/collections/career-applications"]::before,
+.nav__link a[href*="/collections/career-applications"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>'); }
+
+.nav__link[href*="/collections/solution-inquiries"]::before,
+.nav__link a[href*="/collections/solution-inquiries"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="18" x2="15" y2="18"></line><line x1="10" y1="22" x2="14" y2="22"></line><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path></svg>'); }
+
+
+.nav__link:hover,
+.nav__link a:hover {
+  background: var(--atcon-canvas-2);
   color: var(--atcon-ink);
-  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 
-.nav__link:hover {
-  background: var(--atcon-blue-soft);
-  color: var(--atcon-blue);
-}
-
-/* Active item: brand gradient + soft glow — the signature Atcon flourish. */
 .nav__link--active,
-.nav__link[aria-current="page"] {
-  background: var(--atcon-gradient-cool);
-  color: #ffffff;
-  font-weight: 600;
-  box-shadow: 0 6px 16px rgba(25, 108, 221, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-}
-.nav__link--active:hover,
-.nav__link[aria-current="page"]:hover {
-  background: var(--atcon-gradient-cool);
-  color: #ffffff;
-  filter: brightness(1.04);
+.nav__link[aria-current="page"],
+.nav__link a[aria-current="page"] {
+  background: var(--atcon-blue-soft) !important;
+  color: var(--atcon-blue) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  border-left: none !important;
 }
 
-[data-theme="dark"] .nav__link {
-  color: rgba(255, 255, 255, 0.85);
+.nav__link--active::after,
+.nav__link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--atcon-blue);
 }
-[data-theme="dark"] .nav__link:hover {
+
+[data-theme="dark"] .nav__link,
+[data-theme="dark"] .nav__link a {
+  color: rgba(255, 255, 255, 0.65);
+}
+[data-theme="dark"] .nav__link:hover,
+[data-theme="dark"] .nav__link a:hover {
   background: rgba(255, 255, 255, 0.05);
   color: #ffffff;
 }
-[data-theme="dark"] .nav__link--active {
-  background: var(--atcon-blue);
-  color: #ffffff;
+[data-theme="dark"] .nav__link--active,
+[data-theme="dark"] .nav__link[aria-current="page"],
+[data-theme="dark"] .nav__link a[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
 }
 
 /* ============== Buttons ==============
@@ -275,16 +364,12 @@ aside.nav,
 .btn--style-primary,
 .btn--style-secondary {
   font-family: var(--font-body);
-  font-weight: 500;
-  letter-spacing: 0;
-  border-radius: 999px;
-  transition:
-    background-position 0.35s ease,
-    background-color 0.18s ease,
-    color 0.18s ease,
-    border-color 0.18s ease,
-    transform 0.12s ease,
-    box-shadow 0.2s ease;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  border-radius: 12px;
+  padding: 10px 20px;
+  font-size: 14px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .btn--style-primary:active,
@@ -292,29 +377,29 @@ aside.nav,
   transform: translateY(1px);
 }
 
-/* Primary action: brand gradient (blue → green) — the signature Atcon move. */
 .btn--style-primary {
-  background: var(--atcon-gradient-cool);
-  background-size: 200% 100%;
-  background-position: 0% 50%;
-  color: #ffffff;
-  border: 0;
-  box-shadow: 0 6px 16px rgba(25, 108, 221, 0.22);
-}
-.btn--style-primary:hover {
-  background-position: 100% 50%;
-  box-shadow: 0 8px 22px rgba(132, 188, 136, 0.28);
+  background: var(--atcon-ink) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 2px 4px rgba(0, 16, 37, 0.1);
 }
 
-/* Secondary: white surface with navy text + subtle border */
-.btn--style-secondary {
-  background: var(--atcon-surface);
-  color: var(--atcon-ink);
-  border: 1px solid var(--atcon-border);
+.btn--style-primary:hover {
+  background: #1a2535 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 16, 37, 0.15);
 }
+
+.btn--style-secondary {
+  background: var(--atcon-surface) !important;
+  color: var(--atcon-ink) !important;
+  border: 1px solid var(--atcon-border) !important;
+}
+
 .btn--style-secondary:hover {
-  border-color: var(--atcon-ink);
-  background: var(--atcon-surface);
+  background: var(--atcon-surface-2) !important;
+  border-color: var(--atcon-border-2) !important;
+  transform: translateY(-1px);
 }
 
 /* ============== Inputs & fields ============== */
@@ -442,41 +527,54 @@ label,
   color: #ffffff;
 }
 
-/* Headings on dashboard — refined, smaller, gradient-tinted */
-.dashboard h1 {
+/* Headings — refined, spacious, and modern */
+h1, .dashboard h1 {
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 28px;
-  letter-spacing: -0.02em;
+  font-size: 32px;
+  letter-spacing: -0.03em;
   color: var(--atcon-ink);
-  margin-bottom: 4px;
+  margin-bottom: 8px;
 }
-.dashboard h2 {
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 13px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--atcon-muted);
-  margin: 32px 0 14px;
-}
+.dashboard h2,
 .dashboard__group-label {
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 13px;
-  letter-spacing: 0.18em;
+  font-size: 11px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--atcon-muted);
+  margin: 40px 0 12px;
 }
+[data-theme="dark"] h1,
 [data-theme="dark"] .dashboard h1 { color: #ffffff; }
 [data-theme="dark"] .dashboard h2,
 [data-theme="dark"] .dashboard__group-label { color: rgba(255, 255, 255, 0.55); }
 
-/* "Home / Dashboard" breadcrumb pill — make it feel like a real navigable
-   chip, not a tiny disconnected square. */
+/* "Home / Dashboard" breadcrumb pill — integrated and minimal */
 .step-nav {
-  padding: 14px 24px;
+  padding: 16px 24px;
   gap: 8px;
+  background: transparent;
+  border-bottom: 1px solid var(--atcon-border);
+}
+
+.step-nav__home,
+.step-nav__pill,
+.step-nav__last {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--atcon-muted);
+}
+
+.step-nav__last {
+  color: var(--atcon-ink);
+  font-weight: 600;
+}
+
+.step-nav__separator {
+  color: var(--atcon-muted-2);
+  opacity: 0.5;
 }
 .step-nav a,
 .step-nav__last {
@@ -741,32 +839,6 @@ label,
   transition: background 160ms ease, color 160ms ease;
 }
 
-/* Nav links: subtle accent on hover + active state with gradient bar. */
-.nav__link {
-  position: relative;
-  transition: background 160ms ease, color 160ms ease;
-}
-.nav__link:hover {
-  background: var(--atcon-blue-soft);
-  color: var(--atcon-blue-deep);
-}
-.nav__link--active,
-.nav__link[aria-current="page"] {
-  background: var(--atcon-blue-soft);
-  color: var(--atcon-blue-deep);
-  font-weight: 500;
-}
-.nav__link--active::before,
-.nav__link[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 8px;
-  bottom: 8px;
-  width: 3px;
-  border-radius: 2px;
-  background: linear-gradient(180deg, var(--atcon-blue-2) 0%, var(--atcon-green) 100%);
-}
 
 /* List/table rows: subtle hover lift, easier scanning. */
 .row-hover-effect:hover,
