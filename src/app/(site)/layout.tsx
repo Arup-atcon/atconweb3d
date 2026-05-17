@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import { HeaderScroll } from "@/components/HeaderScroll";
+import { MobileMenu } from "@/components/MobileMenu";
 import { loadSiteSettings } from "@/lib/static-page-html";
 
 import "../globals.css";
@@ -97,6 +98,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
             <Link href="/contact-us/" className="site-header__cta">
               {headerCta}
             </Link>
+            <MobileMenu />
           </div>
         </header>
 

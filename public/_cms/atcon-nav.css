@@ -143,11 +143,19 @@
 }
 
 @media (max-width: 768px) {
+  #atcon-nav {
+    height: 70px;
+  }
   .atcon-nav__links {
     display: none;
   }
   .atcon-nav__inner {
+    height: 70px;
     padding: 8px 8px 8px 20px;
+    background: #050d22;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .atcon-nav__brand img {
     height: 18px;
