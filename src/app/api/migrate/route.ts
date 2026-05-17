@@ -104,6 +104,23 @@ export async function POST(req: Request) {
       const sqlBlocks = [...fnMatch[1].matchAll(SQL_BLOCK_REGEX)].map(
         (m) => m[1],
       );
+      // This route runs the raw text between sql`...` backticks as a single
+      // Postgres query. It cannot evaluate JS template-literal interpolations,
+      // so a block containing ${...} will reach Postgres as `$` followed by
+      // `{` and fail with `syntax error at or near "$"`. Reject loudly here
+      // so the failure points at the migration file, not the Postgres parser.
+      const interpolated = sqlBlocks.find((b) => /\$\{/.test(b));
+      if (interpolated) {
+        return NextResponse.json(
+          {
+            error: `Migration ${file} contains a template-literal interpolation \${...} inside sql\`...\`. The custom migrate route only supports literal SQL — inline the value as an escaped SQL literal instead.`,
+            applied,
+            skipped,
+            droppedOnBootstrap,
+          },
+          { status: 500 },
+        );
+      }
       if (sqlBlocks.length === 0) {
         return NextResponse.json(
           {

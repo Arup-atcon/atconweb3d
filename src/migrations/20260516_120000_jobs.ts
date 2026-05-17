@@ -1,37 +1,11 @@
 import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
-const lexicalParagraph = (text: string) =>
-  JSON.stringify({
-    root: {
-      type: 'root',
-      format: '',
-      indent: 0,
-      version: 1,
-      direction: 'ltr',
-      children: [
-        {
-          type: 'paragraph',
-          format: '',
-          indent: 0,
-          version: 1,
-          direction: 'ltr',
-          textFormat: 0,
-          textStyle: '',
-          children: [
-            {
-              type: 'text',
-              format: 0,
-              style: '',
-              mode: 'normal',
-              text,
-              detail: 0,
-              version: 1,
-            },
-          ],
-        },
-      ],
-    },
-  })
+// Seed inserts are written as literal SQL (no template-literal interpolations)
+// so the custom /api/migrate route — which extracts the raw text between
+// db.execute(sql`...`) backticks and runs it as a single query — sees only
+// valid Postgres. Interpolations like `${value}` are NOT supported by that
+// runner; Postgres parses them as `$` followed by `{` and fails with
+// `syntax error at or near "$"` (code 42601).
 
 export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
@@ -69,60 +43,31 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
 
     CREATE INDEX IF NOT EXISTS "payload_locked_documents_rels_jobs_id_idx"
       ON "payload_locked_documents_rels" USING btree ("jobs_id");
+
+    INSERT INTO "jobs"
+      ("title", "subtitle", "experience", "department", "location", "more_details", "order", "published")
+    SELECT
+      'Business Analyst', NULL, '2-5 years', 'Engineering – AI', 'Remote',
+      '{"root":{"type":"root","format":"","indent":0,"version":1,"direction":"ltr","children":[{"type":"paragraph","format":"","indent":0,"version":1,"direction":"ltr","textFormat":0,"textStyle":"","children":[{"type":"text","format":0,"style":"","mode":"normal","text":"Translate business problems into AI-ready requirements. Partner with engineering and stakeholders to scope, validate, and ship measurable outcomes.","detail":0,"version":1}]}]}}'::jsonb,
+      10, true
+    WHERE NOT EXISTS (SELECT 1 FROM "jobs" WHERE "title" = 'Business Analyst');
+
+    INSERT INTO "jobs"
+      ("title", "subtitle", "experience", "department", "location", "more_details", "order", "published")
+    SELECT
+      'Solution Architect', NULL, '4-6 years', 'Engineering', 'Remote',
+      '{"root":{"type":"root","format":"","indent":0,"version":1,"direction":"ltr","children":[{"type":"paragraph","format":"","indent":0,"version":1,"direction":"ltr","textFormat":0,"textStyle":"","children":[{"type":"text","format":0,"style":"","mode":"normal","text":"Design end-to-end architectures across cloud, data, and AI. Lead technical discovery, set patterns, and guide delivery teams from idea to production.","detail":0,"version":1}]}]}}'::jsonb,
+      20, true
+    WHERE NOT EXISTS (SELECT 1 FROM "jobs" WHERE "title" = 'Solution Architect');
+
+    INSERT INTO "jobs"
+      ("title", "subtitle", "experience", "department", "location", "more_details", "order", "published")
+    SELECT
+      'Senior Developer', '(Full-stack / Data / AI)', '4-6 years', 'Engineering', 'Remote',
+      '{"root":{"type":"root","format":"","indent":0,"version":1,"direction":"ltr","children":[{"type":"paragraph","format":"","indent":0,"version":1,"direction":"ltr","textFormat":0,"textStyle":"","children":[{"type":"text","format":0,"style":"","mode":"normal","text":"Build production systems across the stack — APIs, data pipelines, and AI features. Own quality, mentor peers, and ship pragmatically.","detail":0,"version":1}]}]}}'::jsonb,
+      30, true
+    WHERE NOT EXISTS (SELECT 1 FROM "jobs" WHERE "title" = 'Senior Developer');
   `)
-
-  // Seed the three current roles so the page renders identically out of the box.
-  const seeds: Array<{
-    title: string
-    subtitle: string | null
-    experience: string
-    department: string
-    location: string
-    moreDetails: string
-    order: number
-  }> = [
-    {
-      title: 'Business Analyst',
-      subtitle: null,
-      experience: '2-5 years',
-      department: 'Engineering – AI',
-      location: 'Remote',
-      order: 10,
-      moreDetails:
-        'Translate business problems into AI-ready requirements. Partner with engineering and stakeholders to scope, validate, and ship measurable outcomes.',
-    },
-    {
-      title: 'Solution Architect',
-      subtitle: null,
-      experience: '4-6 years',
-      department: 'Engineering',
-      location: 'Remote',
-      order: 20,
-      moreDetails:
-        'Design end-to-end architectures across cloud, data, and AI. Lead technical discovery, set patterns, and guide delivery teams from idea to production.',
-    },
-    {
-      title: 'Senior Developer',
-      subtitle: '(Full-stack / Data / AI)',
-      experience: '4-6 years',
-      department: 'Engineering',
-      location: 'Remote',
-      order: 30,
-      moreDetails:
-        'Build production systems across the stack — APIs, data pipelines, and AI features. Own quality, mentor peers, and ship pragmatically.',
-    },
-  ]
-
-  for (const s of seeds) {
-    await db.execute(sql`
-      INSERT INTO "jobs"
-        ("title", "subtitle", "experience", "department", "location", "more_details", "order", "published")
-      SELECT
-        ${s.title}, ${s.subtitle}, ${s.experience}, ${s.department}, ${s.location},
-        ${lexicalParagraph(s.moreDetails)}::jsonb, ${s.order}, true
-      WHERE NOT EXISTS (SELECT 1 FROM "jobs" WHERE "title" = ${s.title});
-    `)
-  }
 }
 
 export async function down({ db }: MigrateDownArgs): Promise<void> {
