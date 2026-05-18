@@ -20,6 +20,8 @@ import * as migration_20260516_200000_site_settings_all_pages from './20260516_2
 import * as migration_20260516_210000_site_settings_home_content from './20260516_210000_site_settings_home_content';
 import * as migration_20260516_220000_site_settings_home_stats from './20260516_220000_site_settings_home_stats';
 import * as migration_20260517_230000_site_settings_tailored_solution from './20260517_230000_site_settings_tailored_solution';
+import * as migration_20260518_120000_insights_order_featured from './20260518_120000_insights_order_featured';
+import * as migration_20260518_140000_insights_body_blocks from './20260518_140000_insights_body_blocks';
 
 export const migrations = [
   {
@@ -131,5 +133,15 @@ export const migrations = [
     up: migration_20260517_230000_site_settings_tailored_solution.up,
     down: migration_20260517_230000_site_settings_tailored_solution.down,
     name: '20260517_230000_site_settings_tailored_solution',
+  },
+  {
+    up: migration_20260518_120000_insights_order_featured.up,
+    down: migration_20260518_120000_insights_order_featured.down,
+    name: '20260518_120000_insights_order_featured',
+  },
+  {
+    up: migration_20260518_140000_insights_body_blocks.up,
+    down: migration_20260518_140000_insights_body_blocks.down,
+    name: '20260518_140000_insights_body_blocks',
   },
 ];

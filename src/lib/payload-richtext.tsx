@@ -49,59 +49,24 @@ function renderText(node: TextNode, key: string | number): ReactNode {
   return <span key={key}>{out}</span>;
 }
 
-function renderChildren(
-  children: LexicalNode[] | undefined,
-  ctx: { h2Ids: string[]; h2Index: { v: number } },
-): ReactNode {
+function renderChildren(children: LexicalNode[] | undefined): ReactNode {
   if (!children) return null;
-  return children.map((child, i) => renderNode(child, i, ctx));
+  return children.map((child, i) => renderInline(child, i));
 }
 
-function renderNode(
-  node: LexicalNode,
-  key: string | number,
-  ctx: { h2Ids: string[]; h2Index: { v: number } },
-): ReactNode {
+// Renders a Lexical node nested *inside* a block's richText field (paragraph
+// text, list item text). Heading/list nesting at the top level is handled by
+// blocks themselves; this only deals with inline content + simple blocks
+// inside a single paragraph's tree.
+function renderInline(node: LexicalNode, key: string | number): ReactNode {
   if (!node || typeof node !== "object") return null;
   const t = node.type;
 
   if (t === "text") return renderText(node as TextNode, key);
   if (t === "linebreak") return <br key={key} />;
-  if (t === "horizontalrule") return <hr key={key} />;
 
   if (t === "paragraph") {
-    return <p key={key}>{renderChildren(node.children, ctx)}</p>;
-  }
-
-  if (t === "heading") {
-    const tag = (node.tag as string) || "h2";
-    const kids = renderChildren(node.children, ctx);
-    const id = tag === "h2" ? ctx.h2Ids[ctx.h2Index.v++] : undefined;
-
-    switch (tag) {
-      case "h1": return <h1 key={key} id={id}>{kids}</h1>;
-      case "h3": return <h3 key={key} id={id}>{kids}</h3>;
-      case "h4": return <h4 key={key} id={id}>{kids}</h4>;
-      case "h5": return <h5 key={key} id={id}>{kids}</h5>;
-      case "h6": return <h6 key={key} id={id}>{kids}</h6>;
-      default:   return <h2 key={key} id={id}>{kids}</h2>;
-    }
-  }
-
-  if (t === "quote") {
-    return <blockquote key={key}>{renderChildren(node.children, ctx)}</blockquote>;
-  }
-
-  if (t === "list") {
-    const listType = node.listType as string | undefined;
-    if (listType === "number") {
-      return <ol key={key}>{renderChildren(node.children, ctx)}</ol>;
-    }
-    return <ul key={key}>{renderChildren(node.children, ctx)}</ul>;
-  }
-
-  if (t === "listitem") {
-    return <li key={key}>{renderChildren(node.children, ctx)}</li>;
+    return <span key={key}>{renderChildren(node.children)}</span>;
   }
 
   if (t === "link" || t === "autolink") {
@@ -117,48 +82,124 @@ function renderNode(
           target={newTab ? "_blank" : undefined}
           rel={newTab ? "noopener noreferrer" : undefined}
         >
-          {renderChildren(node.children, ctx)}
+          {renderChildren(node.children)}
         </a>
       );
     }
     return (
       <Link key={key} href={url}>
-        {renderChildren(node.children, ctx)}
+        {renderChildren(node.children)}
       </Link>
     );
   }
 
-  if (t === "upload") {
-    const value = node.value as unknown;
-    if (isMedia(value) && value.url) {
-      const width = value.width ?? 1200;
-      const height = value.height ?? 800;
+  return renderChildren(node.children);
+}
+
+// Top-level Lexical (a richText field on a block). Walks the root and flattens
+// paragraph wrappers — each block already supplies its own outer element.
+function renderRichTextInline(body: unknown): ReactNode {
+  const root = (body as { root?: { children?: unknown[] } })?.root;
+  if (!root || !Array.isArray(root.children)) return null;
+  const flat: LexicalNode[] = [];
+  for (const child of root.children) {
+    const c = child as LexicalNode;
+    if (c?.type === "paragraph" && Array.isArray(c.children)) {
+      flat.push(...c.children);
+    } else if (c) {
+      flat.push(c);
+    }
+  }
+  return flat.map((n, i) => renderInline(n, i));
+}
+
+// ── Block types (mirror the schema in src/collections/Insights.ts) ────────
+type BlockBase = { id?: string; blockType: string };
+type HeadingB = BlockBase & { blockType: "heading"; level: "h2" | "h3"; text: string };
+type ParagraphB = BlockBase & { blockType: "paragraph"; text: unknown };
+type QuoteB = BlockBase & { blockType: "quote"; text: string; attribution?: string };
+type ListB = BlockBase & {
+  blockType: "list";
+  style: "bullet" | "number";
+  items?: { text: unknown }[];
+};
+type ImageB = BlockBase & {
+  blockType: "image";
+  image: number | Media;
+  caption?: string;
+};
+type AnyBlock = HeadingB | ParagraphB | QuoteB | ListB | ImageB | BlockBase;
+
+function renderBlock(
+  block: AnyBlock,
+  key: string | number,
+  ctx: { h2Ids: string[]; h2Index: { v: number } },
+): ReactNode {
+  switch (block.blockType) {
+    case "heading": {
+      const b = block as HeadingB;
+      const id = b.level === "h2" ? ctx.h2Ids[ctx.h2Index.v++] : undefined;
+      return b.level === "h3" ? (
+        <h3 key={key} id={id}>{b.text}</h3>
+      ) : (
+        <h2 key={key} id={id}>{b.text}</h2>
+      );
+    }
+    case "paragraph": {
+      const b = block as ParagraphB;
+      return <p key={key}>{renderRichTextInline(b.text)}</p>;
+    }
+    case "quote": {
+      const b = block as QuoteB;
+      return (
+        <blockquote key={key}>
+          <p>{b.text}</p>
+          {b.attribution ? <cite>{b.attribution}</cite> : null}
+        </blockquote>
+      );
+    }
+    case "list": {
+      const b = block as ListB;
+      const items = b.items ?? [];
+      const children = items.map((it, i) => (
+        <li key={i}>{renderRichTextInline(it.text)}</li>
+      ));
+      return b.style === "number" ? (
+        <ol key={key}>{children}</ol>
+      ) : (
+        <ul key={key}>{children}</ul>
+      );
+    }
+    case "image": {
+      const b = block as ImageB;
+      if (!isMedia(b.image) || !b.image.url) return null;
+      const width = b.image.width ?? 1200;
+      const height = b.image.height ?? 800;
       return (
         <figure key={key} className="prose-figure">
           <Image
-            src={value.url}
-            alt={value.alt || ""}
+            src={b.image.url}
+            alt={b.image.alt || ""}
             width={width}
             height={height}
             sizes="(min-width: 900px) 760px, 100vw"
           />
-          {value.alt ? <figcaption>{value.alt}</figcaption> : null}
+          {b.caption ? <figcaption>{b.caption}</figcaption> : null}
         </figure>
       );
     }
-    return null;
+    default:
+      return null;
   }
-
-  return renderChildren(node.children, ctx);
 }
 
 export function RichText({ body }: { body: Insight["body"] }) {
-  if (!body || !body.root || !Array.isArray(body.root.children)) return null;
+  if (!Array.isArray(body)) return null;
   const ctx = {
     h2Ids: buildToc(body).map((t) => t.id),
     h2Index: { v: 0 },
   };
   return (
-    <>{body.root.children.map((node, i) => renderNode(node as LexicalNode, i, ctx))}</>
+    <>{body.map((block, i) => renderBlock(block as AnyBlock, i, ctx))}</>
   );
 }

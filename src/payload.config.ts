@@ -1,5 +1,6 @@
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { azureStorage } from "@payloadcms/storage-azure";
 import path from "path";
 import { buildConfig } from "payload";
 import { fileURLToPath } from "url";
@@ -67,5 +68,25 @@ export default buildConfig({
     push: false,
   }),
   sharp,
-  plugins: [],
+  plugins: [
+    // Persist media uploads in Azure Blob storage. Required because App Service's
+    // local disk is wiped on restart/redeploy, so anything written via Payload's
+    // default disk adapter disappears. Falls back to local disk when the env vars
+    // aren't set (local dev without Azure creds).
+    ...(process.env.AZURE_STORAGE_CONNECTION_STRING &&
+    process.env.AZURE_STORAGE_MEDIA_CONTAINER
+      ? [
+          azureStorage({
+            enabled: true,
+            allowContainerCreate: true,
+            connectionString: process.env.AZURE_STORAGE_CONNECTION_STRING,
+            containerName: process.env.AZURE_STORAGE_MEDIA_CONTAINER,
+            baseURL: process.env.AZURE_STORAGE_MEDIA_BASE_URL ?? "",
+            collections: {
+              media: true,
+            },
+          }),
+        ]
+      : []),
+  ],
 });

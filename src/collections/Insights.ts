@@ -1,9 +1,98 @@
 import type {
+  Block,
   CollectionAfterChangeHook,
   CollectionAfterDeleteHook,
   CollectionConfig,
 } from "payload";
 import { revalidatePath } from "next/cache";
+
+// Block vocabulary for the Insights body. Editors stack these freely to match
+// the Figma showcase layout — every section type the design uses is here, so
+// any article can be reproduced and any new article can be authored without
+// touching code.
+
+const HeadingBlock: Block = {
+  slug: "heading",
+  labels: { singular: "Heading", plural: "Headings" },
+  fields: [
+    {
+      name: "level",
+      type: "select",
+      required: true,
+      defaultValue: "h2",
+      options: [
+        { label: "H2", value: "h2" },
+        { label: "H3", value: "h3" },
+      ],
+    },
+    { name: "text", type: "text", required: true },
+  ],
+};
+
+const ParagraphBlock: Block = {
+  slug: "paragraph",
+  labels: { singular: "Paragraph", plural: "Paragraphs" },
+  fields: [
+    { name: "text", type: "richText", required: true },
+  ],
+};
+
+const QuoteBlock: Block = {
+  slug: "quote",
+  labels: { singular: "Quote", plural: "Quotes" },
+  fields: [
+    { name: "text", type: "textarea", required: true },
+    {
+      name: "attribution",
+      type: "text",
+      admin: { description: "Optional — shown under the quote." },
+    },
+  ],
+};
+
+const ListBlock: Block = {
+  slug: "list",
+  labels: { singular: "List", plural: "Lists" },
+  fields: [
+    {
+      name: "style",
+      type: "select",
+      required: true,
+      defaultValue: "bullet",
+      options: [
+        { label: "Bullet", value: "bullet" },
+        { label: "Numbered", value: "number" },
+      ],
+    },
+    {
+      name: "items",
+      type: "array",
+      minRows: 1,
+      labels: { singular: "Item", plural: "Items" },
+      fields: [
+        { name: "text", type: "richText", required: true },
+      ],
+    },
+  ],
+};
+
+const ImageBlock: Block = {
+  slug: "image",
+  labels: { singular: "Image", plural: "Images" },
+  fields: [
+    {
+      name: "image",
+      type: "upload",
+      relationTo: "media",
+      required: true,
+    },
+    {
+      name: "caption",
+      type: "text",
+      admin: { description: "Optional caption under the image." },
+    },
+  ],
+};
 
 const revalidateOnChange: CollectionAfterChangeHook = ({ doc, previousDoc }) => {
   try {
@@ -34,6 +123,9 @@ export const Insights: CollectionConfig = {
     useAsTitle: "title",
     defaultColumns: ["title", "category", "date", "published"],
     group: "Marketing",
+    components: {
+      beforeListTable: ["/components/InsightsAdminTools.tsx#default"],
+    },
   },
   access: {
     read: () => true,
@@ -104,7 +196,12 @@ export const Insights: CollectionConfig = {
     },
     {
       name: "body",
-      type: "richText",
+      type: "blocks",
+      blocks: [HeadingBlock, ParagraphBlock, QuoteBlock, ListBlock, ImageBlock],
+      admin: {
+        description:
+          "Stack blocks in any order to build the article. All blocks are repeatable.",
+      },
     },
     {
       name: "readTime",

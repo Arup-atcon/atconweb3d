@@ -1,5 +1,4 @@
-type LexicalRoot = { root?: { children?: unknown[] } };
-type HeadingNode = { type?: string; tag?: string; children?: { text?: string }[] };
+type HeadingBlock = { blockType?: string; level?: string; text?: string };
 
 function slugifyText(text: string): string {
   return text
@@ -8,29 +7,21 @@ function slugifyText(text: string): string {
     .replace(/^-|-$/g, "");
 }
 
-function headingText(node: HeadingNode): string {
-  return (node.children ?? [])
-    .map((c) => c?.text ?? "")
-    .join("")
-    .trim();
-}
-
 export type TocItem = { id: string; text: string };
 
-/** Walks the lexical body in document order and produces the ordered list of
+/** Walks the blocks body in document order and produces the ordered list of
  *  h2 TOC items with deduplicated ids (`foo`, `foo-2`, `foo-3`, ...). Used by
  *  both the page renderer (to assign `id` attributes) and the StickyToc (to
  *  set up scroll-spy targets) so the two stay in sync. */
 export function buildToc(body: unknown): TocItem[] {
-  const root = (body as LexicalRoot)?.root;
-  if (!root || !Array.isArray(root.children)) return [];
+  if (!Array.isArray(body)) return [];
   const seen = new Map<string, number>();
   const out: TocItem[] = [];
-  for (const child of root.children) {
-    if (!child || typeof child !== "object") continue;
-    const c = child as HeadingNode;
-    if (c.type !== "heading" || c.tag !== "h2") continue;
-    const text = headingText(c);
+  for (const block of body) {
+    if (!block || typeof block !== "object") continue;
+    const b = block as HeadingBlock;
+    if (b.blockType !== "heading" || b.level !== "h2") continue;
+    const text = (b.text ?? "").trim();
     if (!text) continue;
     const base = slugifyText(text);
     const n = (seen.get(base) ?? 0) + 1;
