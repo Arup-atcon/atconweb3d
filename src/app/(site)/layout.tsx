@@ -32,6 +32,12 @@ export const metadata: Metadata = {
   },
   description:
     "Atcon partners with ambitious businesses to remove complexity, automate intelligently, and build scalable digital systems for long-term growth.",
+  // Match the favicon hardcoded into the static Framer HTML files in public/
+  // (index.html, career.html, contact-us.html, privacy-policy.html) so every
+  // route — static and Next-rendered — shows the same tab icon.
+  icons: {
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+  },
   openGraph: {
     type: "website",
     title: "Atcon",
@@ -60,7 +66,6 @@ const FOOTER_LINKS: { href: string; label: string }[] = [
 ];
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {
-  const year = new Date().getFullYear();
   const subs = await loadSiteSettings();
   const headerCta = subs.headerCta ?? "Let’s talk";
   const footerEyebrow = subs.footerEyebrow ?? "Let’s BUILD Your Digital Future";
