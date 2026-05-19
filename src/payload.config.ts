@@ -71,22 +71,25 @@ export default buildConfig({
   plugins: [
     // Persist media uploads in Azure Blob storage. Required because App Service's
     // local disk is wiped on restart/redeploy, so anything written via Payload's
-    // default disk adapter disappears. Falls back to local disk when the env vars
-    // aren't set (local dev without Azure creds).
-    ...(process.env.AZURE_STORAGE_CONNECTION_STRING &&
-    process.env.AZURE_STORAGE_MEDIA_CONTAINER
-      ? [
-          azureStorage({
-            enabled: true,
-            allowContainerCreate: true,
-            connectionString: process.env.AZURE_STORAGE_CONNECTION_STRING,
-            containerName: process.env.AZURE_STORAGE_MEDIA_CONTAINER,
-            baseURL: process.env.AZURE_STORAGE_MEDIA_BASE_URL ?? "",
-            collections: {
-              media: true,
-            },
-          }),
-        ]
-      : []),
+    // default disk adapter disappears.
+    //
+    // The plugin is always included so its client components (e.g.
+    // AzureClientUploadHandler) get registered in importMap.js at
+    // `payload generate:importmap` time, even when dev runs without Azure
+    // creds. Functionality is gated via `enabled` instead — falls back to
+    // local disk when the env vars aren't set.
+    azureStorage({
+      enabled: Boolean(
+        process.env.AZURE_STORAGE_CONNECTION_STRING &&
+          process.env.AZURE_STORAGE_MEDIA_CONTAINER,
+      ),
+      allowContainerCreate: true,
+      connectionString: process.env.AZURE_STORAGE_CONNECTION_STRING ?? "",
+      containerName: process.env.AZURE_STORAGE_MEDIA_CONTAINER ?? "",
+      baseURL: process.env.AZURE_STORAGE_MEDIA_BASE_URL ?? "",
+      collections: {
+        media: true,
+      },
+    }),
   ],
 });

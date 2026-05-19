@@ -32,10 +32,7 @@ build:
     - apt-get update -qq && apt-get install -y -qq zip
   script:
     - echo "Installing dependencies..."
-    # Using `npm install` (not `npm ci`) because package-lock.json is out of sync
-    # with package.json. Once the developer commits a fresh lock file, switch back
-    # to `npm ci` for faster, reproducible builds.
-    - npm install --no-audit --no-fund
+    - npm ci --no-audit --no-fund
     - echo "Generating Payload types (src/payload-types.ts is gitignored)..."
     # Payload typegen is required before next build — @/payload-types is
     # generated from payload.config.ts and excluded from git to avoid churn,

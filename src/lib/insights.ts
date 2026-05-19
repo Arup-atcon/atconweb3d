@@ -17,6 +17,17 @@ export type InsightListItem = Pick<
   | "authorName"
 >;
 
+// Card-only placeholder shown while the CMS is still empty. Lives in its own
+// file (insights-fallback.ts) so it's easy to delete once an editor reseeds.
+import { FALLBACK_INSIGHTS } from "@/lib/insights-fallback";
+
+function filterFallback(category?: InsightCategory, limit?: number): InsightListItem[] {
+  const filtered = category
+    ? FALLBACK_INSIGHTS.filter((i) => i.category === category)
+    : FALLBACK_INSIGHTS;
+  return typeof limit === "number" ? filtered.slice(0, limit) : filtered;
+}
+
 export const INSIGHT_CATEGORIES: { value: InsightCategory; label: string }[] = [
   { value: "ai", label: "AI" },
   { value: "cybersecurity", label: "Cybersecurity" },
@@ -54,10 +65,11 @@ export async function listInsights(opts?: {
       limit: opts?.limit ?? 100,
       depth: 1,
     });
+    if (docs.length === 0) return filterFallback(opts?.category, opts?.limit);
     return docs as InsightListItem[];
   } catch (err) {
     console.warn("[insights] listInsights failed:", (err as Error).message);
-    return [];
+    return filterFallback(opts?.category, opts?.limit);
   }
 }
 
@@ -86,10 +98,10 @@ export async function getFeaturedInsight(): Promise<InsightListItem | null> {
       limit: 1,
       depth: 1,
     });
-    return (latest.docs[0] as InsightListItem) ?? null;
+    return (latest.docs[0] as InsightListItem) ?? FALLBACK_INSIGHTS[0] ?? null;
   } catch (err) {
     console.warn("[insights] getFeaturedInsight failed:", (err as Error).message);
-    return null;
+    return FALLBACK_INSIGHTS[0] ?? null;
   }
 }
 

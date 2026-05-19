@@ -28,6 +28,7 @@ import { Icon as Icon_46c943d6bd78a2388fa89be3d2e39c1a } from '../../../componen
 import { Logo as Logo_365037afd3f8b635f4f4e172deeb2f05 } from '../../../components/Logo.tsx'
 import { NavBrand as NavBrand_de5f4986ee4d1697f9ebb79eddf589ec } from '../../../components/NavBrand.tsx'
 import { default as default_42e874cd503492628fb76590c9f30c01 } from '../../../components/DashboardNavLink.tsx'
+import { AzureClientUploadHandler as AzureClientUploadHandler_635fb302eaf52f6baca4f9f8ad9ce104 } from '@payloadcms/storage-azure/client'
 import { default as default_4a57e7e15ceba30684734291844936d6 } from '../../../views/AnalyticsDashboard/index.tsx'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -63,6 +64,7 @@ export const importMap = {
   "/components/Logo.tsx#Logo": Logo_365037afd3f8b635f4f4e172deeb2f05,
   "/components/NavBrand.tsx#NavBrand": NavBrand_de5f4986ee4d1697f9ebb79eddf589ec,
   "/components/DashboardNavLink.tsx#default": default_42e874cd503492628fb76590c9f30c01,
+  "@payloadcms/storage-azure/client#AzureClientUploadHandler": AzureClientUploadHandler_635fb302eaf52f6baca4f9f8ad9ce104,
   "/views/AnalyticsDashboard/index.tsx#default": default_4a57e7e15ceba30684734291844936d6,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }
