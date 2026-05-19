@@ -32,7 +32,10 @@ build:
     - apt-get update -qq && apt-get install -y -qq zip
   script:
     - echo "Installing dependencies..."
-    - npm ci --no-audit --no-fund
+    # Keep `npm install` (not `npm ci`) — CI's Node 24 npm rejects the
+    # lockfile shape even though `npm ci --dry-run` passes locally. Lockfile
+    # is still consulted, install just isn't strict.
+    - npm install --no-audit --no-fund
     - echo "Generating Payload types (src/payload-types.ts is gitignored)..."
     # Payload typegen is required before next build — @/payload-types is
     # generated from payload.config.ts and excluded from git to avoid churn,
