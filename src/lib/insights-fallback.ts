@@ -1,14 +1,14 @@
-import type { Media } from "@/payload-types";
+import type { Insight, Media } from "@/payload-types";
 import type { InsightListItem } from "@/lib/insights";
 
-// Temporary card fallback used until the CMS is reseeded in prod (the seed
-// route uploads cover images to Azure Blob, which requires the storage env
-// vars to be set first). Once an editor runs Reset & Reseed from /admin,
-// listInsights() returns real CMS docs and these fallback entries stop
-// being shown — so this file becomes dead weight, safe to delete then.
+// Temporary content fallback used until the CMS is reseeded in prod (the
+// seed route uploads cover images to Azure Blob, which requires the storage
+// env vars to be set first). Once an editor runs Reset & Reseed from /admin,
+// real CMS docs override these entries and this file becomes dead weight —
+// safe to delete then.
 //
-// Detail pages (/insights/[slug]) intentionally remain DB-only: clicking a
-// fallback card lands on 404 until the real article exists in the CMS.
+// Both list cards and detail pages are covered: list shows the cards,
+// clicking a card lands on a minimal article rendered from FALLBACK_BODY.
 
 function fakeMedia(filename: string): Media {
   return {
@@ -23,6 +23,72 @@ function fakeMedia(filename: string): Media {
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
   };
+}
+
+// Minimal Lexical paragraph for the fallback body. Real articles use the
+// CMS-managed blocks; this just makes the detail page render readable text.
+function lexParagraph(text: string): unknown {
+  return {
+    blockType: "paragraph",
+    text: {
+      root: {
+        type: "root",
+        children: [
+          {
+            type: "paragraph",
+            version: 1,
+            children: [
+              {
+                type: "text",
+                text,
+                format: 0,
+                detail: 0,
+                mode: "normal",
+                style: "",
+                version: 1,
+              },
+            ],
+            direction: "ltr",
+            format: "",
+            indent: 0,
+            textFormat: 0,
+          },
+        ],
+        direction: "ltr",
+        format: "",
+        indent: 0,
+        version: 1,
+      },
+    },
+  };
+}
+
+function lexHeading(text: string, level: "h2" | "h3" = "h2"): unknown {
+  return { blockType: "heading", level, text };
+}
+
+// Build a minimal detail-page article from a fallback list item.
+export function buildFallbackArticle(slug: string): Insight | null {
+  const item = FALLBACK_INSIGHTS.find((i) => i.slug === slug);
+  if (!item) return null;
+  const body = [
+    lexParagraph(item.excerpt ?? ""),
+    lexHeading("Coming soon"),
+    lexParagraph(
+      "This article is still being written. Check back shortly — or browse the rest of the index for what we've already published.",
+    ),
+  ];
+  return {
+    ...item,
+    body,
+    authorRole: "Author",
+    authorAvatar: null,
+    featuredOnInsights: false,
+    order: null,
+    published: true,
+    updatedAt: "2026-01-01T00:00:00.000Z",
+    createdAt: "2026-01-01T00:00:00.000Z",
+  } as unknown as Insight;
 }
 
 export const FALLBACK_INSIGHTS: InsightListItem[] = [

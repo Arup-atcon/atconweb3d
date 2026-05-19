@@ -19,7 +19,10 @@ export type InsightListItem = Pick<
 
 // Card-only placeholder shown while the CMS is still empty. Lives in its own
 // file (insights-fallback.ts) so it's easy to delete once an editor reseeds.
-import { FALLBACK_INSIGHTS } from "@/lib/insights-fallback";
+import {
+  FALLBACK_INSIGHTS,
+  buildFallbackArticle,
+} from "@/lib/insights-fallback";
 
 function filterFallback(category?: InsightCategory, limit?: number): InsightListItem[] {
   const filtered = category
@@ -108,7 +111,7 @@ export async function getFeaturedInsight(): Promise<InsightListItem | null> {
 export async function getInsightBySlug(slug: string): Promise<Insight | null> {
   try {
     const payload = await getPayloadSafe();
-    if (!payload) return null;
+    if (!payload) return buildFallbackArticle(slug);
     const { docs } = await payload.find({
       collection: "insights",
       where: {
@@ -117,17 +120,18 @@ export async function getInsightBySlug(slug: string): Promise<Insight | null> {
       limit: 1,
       depth: 2,
     });
-    return docs[0] ?? null;
+    return docs[0] ?? buildFallbackArticle(slug);
   } catch (err) {
     console.warn("[insights] getInsightBySlug failed:", (err as Error).message);
-    return null;
+    return buildFallbackArticle(slug);
   }
 }
 
 export async function listInsightSlugs(): Promise<string[]> {
+  const fallbackSlugs = FALLBACK_INSIGHTS.map((i) => i.slug);
   try {
     const payload = await getPayloadSafe();
-    if (!payload) return [];
+    if (!payload) return fallbackSlugs;
     const { docs } = await payload.find({
       collection: "insights",
       where: { published: { equals: true } },
@@ -135,9 +139,13 @@ export async function listInsightSlugs(): Promise<string[]> {
       depth: 0,
       pagination: false,
     });
-    return docs.map((d) => d.slug);
+    const dbSlugs = docs.map((d) => d.slug);
+    // Union DB + fallback so detail routes exist for both real articles and
+    // the placeholder ones surfaced on /insights when the CMS is sparse.
+    const seen = new Set(dbSlugs);
+    return [...dbSlugs, ...fallbackSlugs.filter((s) => !seen.has(s))];
   } catch (err) {
     console.warn("[insights] listInsightSlugs failed:", (err as Error).message);
-    return [];
+    return fallbackSlugs;
   }
 }
