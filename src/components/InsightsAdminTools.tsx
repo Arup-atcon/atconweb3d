@@ -55,60 +55,26 @@ export default function InsightsAdminTools() {
   };
 
   return (
-    <div
-      style={{
-        display: "flex",
-        gap: 12,
-        alignItems: "center",
-        padding: "12px 16px",
-        margin: "0 0 16px",
-        background: "var(--theme-elevation-50, #f3f4f6)",
-        border: "1px solid var(--theme-elevation-100, #e5e7eb)",
-        borderRadius: 6,
-        flexWrap: "wrap",
-      }}
-    >
-      <strong style={{ fontSize: 13 }}>Seed tools:</strong>
+    <div className="atcon-seed">
+      <span className="atcon-seed__label">Seed tools</span>
       <button
         type="button"
         onClick={confirmReseed}
         disabled={busy !== null}
-        style={{
-          padding: "6px 12px",
-          borderRadius: 4,
-          border: "1px solid #1f6feb",
-          background: "#1f6feb",
-          color: "white",
-          cursor: busy ? "wait" : "pointer",
-          fontSize: 13,
-        }}
+        className="atcon-seed__btn atcon-seed__btn--primary"
       >
-        {busy === "reseed" ? "Reseeding…" : "Reset & Reseed"}
+        {busy === "reseed" ? "Reseeding…" : "Reset & reseed"}
       </button>
       <button
         type="button"
         onClick={confirmWipe}
         disabled={busy !== null}
-        style={{
-          padding: "6px 12px",
-          borderRadius: 4,
-          border: "1px solid #b91c1c",
-          background: "white",
-          color: "#b91c1c",
-          cursor: busy ? "wait" : "pointer",
-          fontSize: 13,
-        }}
+        className="atcon-seed__btn atcon-seed__btn--danger"
       >
-        {busy === "wipe" ? "Wiping…" : "Wipe All"}
+        {busy === "wipe" ? "Wiping…" : "Wipe all"}
       </button>
       {result ? (
-        <span
-          style={{
-            fontSize: 12,
-            color: result.ok ? "#15803d" : "#b91c1c",
-            marginLeft: "auto",
-          }}
-        >
+        <span className={`atcon-seed__status${result.ok ? " is-ok" : " is-err"}`}>
           {result.ok ? "Done — reloading…" : result.error ?? "Failed"}
         </span>
       ) : null}

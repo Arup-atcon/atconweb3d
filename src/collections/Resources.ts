@@ -31,6 +31,9 @@ export const Resources: CollectionConfig = {
     description:
       "Downloadable guides shown in the 'Explore Our Resources' section on /insights. Published items are sorted by `order` ascending.",
     group: "Marketing",
+    components: {
+      views: { list: { Component: "/views/lists/ResourcesList.tsx#default" } },
+    },
   },
   access: {
     read: () => true,

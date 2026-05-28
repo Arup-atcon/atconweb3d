@@ -16,6 +16,7 @@
     "payload": "payload"
   },
   "dependencies": {
+    "@atconglobal/platform-ui": "file:../atcon-platform-ui",
     "@azure/storage-blob": "^12.31.0",
     "@payloadcms/db-postgres": "^3.84.1",
     "@payloadcms/next": "^3.0.0",

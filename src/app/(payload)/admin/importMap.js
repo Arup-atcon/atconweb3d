@@ -1,3 +1,5 @@
+import { default as default_0823eee6adf2aa7ea8beaa91fe4b2518 } from '../../../views/lists/UsersList.tsx'
+import { default as default_dd7855a626d9fd044792a7b17bf62dab } from '../../../views/lists/MediaList.tsx'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -21,19 +23,30 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
-import { default as default_78ba0958aa3cdd81f20909b61b53c874 } from '../../../components/InsightsAdminTools.tsx'
+import { default as default_84a34f84afef877f7ee5f60d94ed6a90 } from '../../../views/InsightsList/index.tsx'
+import { default as default_c9ae8033014b3b80ce847e07650de345 } from '../../../views/lists/JobsList.tsx'
 import { StatusCell as StatusCell_e4d95e70c282eb36875a2c752acbd415 } from '../../../components/cells/StatusCell.tsx'
+import { default as default_6969937a056e232bec26e2727961926d } from '../../../views/lists/FormSubmissionsList.tsx'
 import { default as default_dd7e975099bbaa90680f8193c4b478ed } from '../../../components/CvPreview.tsx'
+import { default as default_9593cede46e71055181311ac410f8237 } from '../../../views/lists/CareerApplicationsList.tsx'
+import { default as default_d110fe37f0de1bebf1929b35abc1bf4a } from '../../../views/lists/PagesList.tsx'
+import { default as default_e822361f43f34a22d7319e231b8aa14c } from '../../../views/lists/SolutionInquiriesList.tsx'
+import { default as default_5aeee2e56a17c51e1a3607109771a2ea } from '../../../views/lists/TestimonialsList.tsx'
+import { default as default_2f990f04fa2328303f20b51d3e05a845 } from '../../../views/lists/NewsletterSubscriptionsList.tsx'
+import { default as default_43fcd076c476fccb4a14298996b30cb4 } from '../../../views/lists/ResourcesList.tsx'
+import { default as default_2f1b33f7c36d3324d84ac5f007bce51a } from '../../../views/lists/AnalyticsEventsList.tsx'
+import { default as default_c1e8cda92c336972a885a96acb424f8c } from '../../../components/AdminNav.tsx'
 import { Icon as Icon_46c943d6bd78a2388fa89be3d2e39c1a } from '../../../components/Icon.tsx'
 import { Logo as Logo_365037afd3f8b635f4f4e172deeb2f05 } from '../../../components/Logo.tsx'
-import { NavBrand as NavBrand_de5f4986ee4d1697f9ebb79eddf589ec } from '../../../components/NavBrand.tsx'
-import { default as default_42e874cd503492628fb76590c9f30c01 } from '../../../components/DashboardNavLink.tsx'
+import { default as default_bda53c74c78de386ef20aeed5fbe1a14 } from '../../../components/AdminEnhancements.tsx'
 import { AzureClientUploadHandler as AzureClientUploadHandler_635fb302eaf52f6baca4f9f8ad9ce104 } from '@payloadcms/storage-azure/client'
 import { default as default_4a57e7e15ceba30684734291844936d6 } from '../../../views/AnalyticsDashboard/index.tsx'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/views/lists/UsersList.tsx#default": default_0823eee6adf2aa7ea8beaa91fe4b2518,
+  "/views/lists/MediaList.tsx#default": default_dd7855a626d9fd044792a7b17bf62dab,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -57,13 +70,22 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
-  "/components/InsightsAdminTools.tsx#default": default_78ba0958aa3cdd81f20909b61b53c874,
+  "/views/InsightsList/index.tsx#default": default_84a34f84afef877f7ee5f60d94ed6a90,
+  "/views/lists/JobsList.tsx#default": default_c9ae8033014b3b80ce847e07650de345,
   "/components/cells/StatusCell.tsx#StatusCell": StatusCell_e4d95e70c282eb36875a2c752acbd415,
+  "/views/lists/FormSubmissionsList.tsx#default": default_6969937a056e232bec26e2727961926d,
   "/components/CvPreview.tsx#default": default_dd7e975099bbaa90680f8193c4b478ed,
+  "/views/lists/CareerApplicationsList.tsx#default": default_9593cede46e71055181311ac410f8237,
+  "/views/lists/PagesList.tsx#default": default_d110fe37f0de1bebf1929b35abc1bf4a,
+  "/views/lists/SolutionInquiriesList.tsx#default": default_e822361f43f34a22d7319e231b8aa14c,
+  "/views/lists/TestimonialsList.tsx#default": default_5aeee2e56a17c51e1a3607109771a2ea,
+  "/views/lists/NewsletterSubscriptionsList.tsx#default": default_2f990f04fa2328303f20b51d3e05a845,
+  "/views/lists/ResourcesList.tsx#default": default_43fcd076c476fccb4a14298996b30cb4,
+  "/views/lists/AnalyticsEventsList.tsx#default": default_2f1b33f7c36d3324d84ac5f007bce51a,
+  "/components/AdminNav.tsx#default": default_c1e8cda92c336972a885a96acb424f8c,
   "/components/Icon.tsx#Icon": Icon_46c943d6bd78a2388fa89be3d2e39c1a,
   "/components/Logo.tsx#Logo": Logo_365037afd3f8b635f4f4e172deeb2f05,
-  "/components/NavBrand.tsx#NavBrand": NavBrand_de5f4986ee4d1697f9ebb79eddf589ec,
-  "/components/DashboardNavLink.tsx#default": default_42e874cd503492628fb76590c9f30c01,
+  "/components/AdminEnhancements.tsx#default": default_bda53c74c78de386ef20aeed5fbe1a14,
   "@payloadcms/storage-azure/client#AzureClientUploadHandler": AzureClientUploadHandler_635fb302eaf52f6baca4f9f8ad9ce104,
   "/views/AnalyticsDashboard/index.tsx#default": default_4a57e7e15ceba30684734291844936d6,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1

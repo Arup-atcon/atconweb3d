@@ -8,6 +8,9 @@ export const AnalyticsEvents: CollectionConfig = {
     description:
       "Built-in pageview log. Each row is one visit, written by /api/track. View aggregated charts at /stats.",
     group: "Analytics",
+    components: {
+      views: { list: { Component: "/views/lists/AnalyticsEventsList.tsx#default" } },
+    },
   },
   access: {
     // Anonymous POST from the tracker script — must allow create without a user.

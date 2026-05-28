@@ -42,9 +42,14 @@ export default buildConfig({
         Logo: "/components/Logo.tsx#Logo",
         Icon: "/components/Icon.tsx#Icon",
       },
-      beforeNavLinks: [
-        "/components/NavBrand.tsx#NavBrand",
-        "/components/DashboardNavLink.tsx#default",
+      // Full Nav override — our icon-rail + hover-expand. Replaces Payload's
+      // default sidebar entirely. NavBrand + DashboardNavLink are absorbed.
+      Nav: "/components/AdminNav.tsx#default",
+      // Global UX enhancements: password eye toggle, mobile nav drawer,
+      // friendlier copy on auto-generated fields. Mounted on every admin
+      // page including login/forgot screens.
+      providers: [
+        "/components/AdminEnhancements.tsx#default",
       ],
       views: {
         // Override the default /admin home

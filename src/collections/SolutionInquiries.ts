@@ -7,6 +7,9 @@ export const SolutionInquiries: CollectionConfig = {
     defaultColumns: ["name", "email", "company", "challenge", "timeline", "budget", "status", "createdAt"],
     description: "Multi-step solution wizard submissions from the home page.",
     group: "Submissions",
+    components: {
+      views: { list: { Component: "/views/lists/SolutionInquiriesList.tsx#default" } },
+    },
   },
   access: {
     read: ({ req: { user } }) => Boolean(user),

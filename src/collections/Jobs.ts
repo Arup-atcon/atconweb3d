@@ -31,6 +31,9 @@ export const Jobs: CollectionConfig = {
     description:
       "Open roles shown on the /career page. Published jobs are sorted by `order` ascending. Add or delete entries here and the website's career section updates automatically.",
     group: "Marketing",
+    components: {
+      views: { list: { Component: "/views/lists/JobsList.tsx#default" } },
+    },
   },
   access: {
     read: () => true,

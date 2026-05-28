@@ -7,6 +7,9 @@ export const NewsletterSubscriptions: CollectionConfig = {
     defaultColumns: ["email", "status", "source", "createdAt"],
     description: "Newsletter sign-ups from the /insights page.",
     group: "Submissions",
+    components: {
+      views: { list: { Component: "/views/lists/NewsletterSubscriptionsList.tsx#default" } },
+    },
   },
   labels: { singular: "Newsletter Subscriber", plural: "Newsletter Subscribers" },
   access: {

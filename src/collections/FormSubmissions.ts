@@ -7,6 +7,9 @@ export const FormSubmissions: CollectionConfig = {
     defaultColumns: ["name", "email", "company", "status", "createdAt"],
     description: "Contact form submissions from /contact-us.",
     group: "Submissions",
+    components: {
+      views: { list: { Component: "/views/lists/FormSubmissionsList.tsx#default" } },
+    },
   },
   labels: { singular: "Contact Inquiry", plural: "Contact Inquiries" },
   access: {

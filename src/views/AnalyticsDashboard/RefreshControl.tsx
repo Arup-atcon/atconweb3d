@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { Button } from "@atconglobal/platform-ui";
 
 const AUTO_REFRESH_MS = 30_000;
 
@@ -51,26 +52,12 @@ export default function RefreshControl({ renderedAt }: { renderedAt: number }) {
       }}
     >
       <span>Updated {relative(now - renderedAt)}</span>
-      <button
-        type="button"
+      <Button
+        variant="outline"
+        size="sm"
         onClick={onClick}
         disabled={pending}
         aria-label="Refresh dashboard"
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 4,
-          padding: "3px 8px",
-          borderRadius: 6,
-          border: "1px solid oklch(0.93 0.01 255)",
-          background: "oklch(1 0 0)",
-          color: "oklch(0.22 0.03 255)",
-          fontSize: 11,
-          fontWeight: 500,
-          cursor: pending ? "wait" : "pointer",
-          opacity: pending ? 0.6 : 1,
-          transition: "background 140ms ease, transform 140ms ease",
-        }}
       >
         <span
           aria-hidden
@@ -84,7 +71,7 @@ export default function RefreshControl({ renderedAt }: { renderedAt: number }) {
           ↻
         </span>
         <span>{pending ? "Refreshing" : "Refresh"}</span>
-      </button>
+      </Button>
       <style>{`
         @keyframes atcon-spin { to { transform: rotate(360deg); } }
       `}</style>

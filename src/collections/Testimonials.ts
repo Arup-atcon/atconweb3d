@@ -8,6 +8,9 @@ export const Testimonials: CollectionConfig = {
     description:
       "Client quotes shown in the home page 'What people have to say' slider. Published items are sorted by `order` ascending; the counter and slider auto-adjust as you add or remove rows.",
     group: "Marketing",
+    components: {
+      views: { list: { Component: "/views/lists/TestimonialsList.tsx#default" } },
+    },
   },
   access: {
     read: () => true,

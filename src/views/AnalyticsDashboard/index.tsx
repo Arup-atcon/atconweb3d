@@ -9,6 +9,7 @@ import RefreshControl from "./RefreshControl";
 // Client component — Next code-splits it automatically; topology data ships
 // in the dashboard's client chunk only.
 import WorldMap from "./WorldMap";
+import { Badge } from "@atconglobal/platform-ui";
 
 type Event = {
   id: number;
@@ -253,34 +254,21 @@ export default async function AnalyticsDashboardView(props: AdminViewServerProps
           }}
         >
           <div>
-            <div
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 10,
-                padding: "5px 12px",
-                borderRadius: 999,
-                background: t.accentSoft,
-                color: t.accent,
-                fontSize: 12,
-                fontWeight: 500,
-                letterSpacing: "0.02em",
-              }}
-            >
+            <Badge tone="brand" style={{ gap: 8 }}>
               <span
                 className="atcon-pulse"
                 style={{
                   width: 7,
                   height: 7,
                   borderRadius: "50%",
-                  background: t.accent,
+                  background: "currentColor",
                   display: "inline-block",
                 }}
               />
               {live24h > 0
                 ? `${fmt.format(live24h)} visit${live24h === 1 ? "" : "s"} in last 24h`
                 : "Atcon built-in analytics"}
-            </div>
+            </Badge>
             <h1
               style={{
                 fontSize: 24,

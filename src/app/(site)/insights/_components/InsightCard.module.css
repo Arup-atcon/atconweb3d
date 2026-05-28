@@ -122,11 +122,34 @@
   width: 100%;
   border-radius: 24px;
   overflow: hidden;
-  background: #e7ecf6;
+  background: linear-gradient(135deg, #c4d0e7 0%, #e7ecf6 100%);
+}
+
+/* Soft fallback glyph sits behind the image. If the image src is broken,
+   the user sees this instead of the browser's broken-image icon. */
+.media::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 0 50%;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(0,101,237,0.18), rgba(132,188,136,0.18));
+  z-index: 0;
 }
 
 .image {
   object-fit: cover;
+  position: relative;
+  z-index: 1;
+}
+
+/* Suppress the browser's default broken-image icon by hiding alt text +
+   icon glyph when an <img> fails to load — the bg fallback shows through. */
+.media img {
+  font-size: 0;
+  color: transparent;
 }
 
 .mediaFallback {

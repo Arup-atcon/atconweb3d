@@ -1,408 +1,1528 @@
-/* =========================================================================
-   Atcon admin theme
-   Mirrors the marketing site's design language: off-white canvas, white cards,
-   deep-navy ink, branded blue primary, generous rounding, Geist typography.
-   ========================================================================= */
+/* =============================================================================
+   ATCON Admin theme — mirrors /Users/arup/Atcon-cms/RAG-chatbot/admin design.
+   Fonts: Geist + Geist Mono. Color tokens converted 1:1 from RAG globals.css.
+   Surface language: .data-card (clean white tile + brand-tinted hairline +
+   soft drop shadow + hover lift). No neumorphic shadows anywhere.
+   ============================================================================= */
 
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap");
 
-/* ---- Brand tokens (canonical Atcon palette pulled from the static site) ---- */
+/* -------------------------------------------------------------------------
+   1. Tokens — straight from RAG globals.css (HSL → flat vars)
+   ------------------------------------------------------------------------- */
 :root {
-  --atcon-ink:       #001025;
-  --atcon-canvas:    #eef2fa;   /* lavender-pale, matches site offering section */
-  --atcon-canvas-2:  #e7ecf6;   /* slightly deeper edge tint */
-  --atcon-surface:   #ffffff;
-  --atcon-surface-2: #f6f8fc;   /* faint surface for nested zones */
-  --atcon-blue:      #196cdd;
-  --atcon-blue-2:    #0065ed;
-  --atcon-blue-deep: #04032f;
-  --atcon-blue-soft: #e8eefa;   /* arrow-button background tint from site */
-  --atcon-green:     #84bc88;
-  --atcon-green-2:   #aaffcc;
-  --atcon-yellow:    #ebff39;
-  --atcon-border:    #dee5ef;   /* soft lavender border */
-  --atcon-border-2:  #cdd6e2;
-  --atcon-muted:     #4a5565;
-  --atcon-muted-2:   #98aed6;
+  /* Surfaces */
+  --bg:           hsl(215, 60%, 97%);   /* #F1F4F9 */
+  --surface:      hsl(215, 60%, 97%);
+  --surface-card: hsl(214, 100%, 97%);  /* #F2F7FE */
+  --card:         hsl(0, 0%, 100%);     /* #FFFFFF */
 
-  /* The signature Atcon gradients — used on icons, primary buttons, chips. */
-  --atcon-gradient-cool:  linear-gradient(135deg, #196cdd 0%, #84bc88 100%);
-  --atcon-gradient-cool-v:linear-gradient(180deg, #196cdd 0%, #84bc88 100%);
-  --atcon-gradient-warm:  linear-gradient(90deg,  #ebff39 0%, #84bc88 100%);
-  --atcon-gradient-deep:  linear-gradient(180deg, #04032f 0%, #196cdd 50%, #84bc88 100%);
-  --atcon-gradient-hero:  radial-gradient(60% 80% at 50% 0%, rgba(25, 108, 221, 0.10) 0%, transparent 55%),
-                          linear-gradient(180deg, #eef2fa 0%, #e7ecf6 100%);
+  /* Ink */
+  --fg:        hsl(214, 100%, 5%);      /* #000C1C */
+  --fg-soft:   hsl(213, 100%, 7%);      /* #001025 */
+  --muted:     hsl(215, 40%, 92%);      /* #E3E9F4 */
+  --muted-fg:  hsl(218, 8%, 41%);       /* #616772 */
 
-  --atcon-radius-s: 10px;
-  --atcon-radius-m: 14px;
-  --atcon-radius-l: 18px;
-  --atcon-radius-xl: 28px;
+  /* Lines */
+  --border: hsl(214, 100%, 88%);        /* #C0DBFF brand-tinted */
+  --line:   hsl(215, 40%, 92%);         /* #E3E9F4 ultra light */
 
-  --atcon-shadow-sm: 0 1px 2px rgba(0, 16, 37, 0.04);
-  --atcon-shadow-md: 0 4px 14px rgba(0, 16, 37, 0.05);
-  --atcon-shadow-lg: 0 16px 40px rgba(0, 16, 37, 0.08);
+  /* Brand */
+  --accent:      hsl(214, 100%, 46%);   /* #0065ED */
+  --accent-deep: hsl(214, 75%, 48%);    /* #196CDD */
+  --accent-fg:   hsl(0, 0%, 100%);
+  --lime:        hsl(66, 100%, 61%);    /* #EBFF39 */
+  --brand-green: hsl(124, 30%, 63%);    /* #84BC88 */
 
-  --atcon-focus-ring: 0 0 0 3px rgba(25, 108, 221, 0.18);
+  /* Status */
+  --danger:  hsl(0, 72%, 51%);
+  --success: hsl(152, 69%, 40%);
+  --warning: hsl(38, 92%, 50%);
+  --info:    hsl(214, 100%, 46%);
 
-  --font-body: "Geist", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --nav-width: 230px;
+  /* Type */
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Layout — RAG widths: 64 collapsed, 220 expanded */
+  --nav-rail: 64px;
+  --nav-open: 220px;
+  --shell-pad-x: 32px;
+
+  /* Radii */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-card: 22px;     /* .data-card */
+  --r-brand: 20px;    /* .card-tinted (1.25rem) */
+  --r-pill: 9999px;
+
+  /* Shadows */
+  --shadow-soft: 0 1px 2px 0 rgba(0,12,28,0.04);
+  --shadow-card: 0 1px 3px 0 rgba(0,12,28,0.05), 0 1px 2px -1px rgba(0,12,28,0.04);
+  --shadow-data:
+    0 1px 0 rgba(255,255,255,0.6) inset,
+    0 12px 28px -16px rgba(20,35,65,0.16),
+    0 2px 6px -2px rgba(20,35,65,0.05);
+  --shadow-data-hover:
+    0 1px 0 rgba(255,255,255,0.7) inset,
+    0 20px 40px -18px rgba(20,35,65,0.22),
+    0 4px 10px -3px rgba(20,35,65,0.07);
+  --brand-glow:   0 12px 32px -16px rgba(0,101,237,0.45);
+  --brand-ring:   0 0 0 4px rgba(0,101,237,0.12);
+
+  /* Gradients */
+  --grad-brand:        linear-gradient(135deg, #0065ed 0%, #84bc88 60%, #ebff39 100%);
+  --grad-brand-soft:   linear-gradient(135deg, rgba(0,101,237,0.12) 0%, rgba(132,188,136,0.10) 60%, rgba(235,255,57,0.18) 100%);
+  --grad-brand-text:   linear-gradient(90deg, #84bc88 0%, #196cdd 100%);
+  --grad-brand-bar:    linear-gradient(180deg, #196cdd 0%, #84bc88 50%, #ebff39 100%);
+
+  /* Easing */
+  --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* ---- Light theme: Atcon's primary mode ---- */
+/* Map Payload tokens onto ours so its built-in components also recolor */
 [data-theme="light"] {
-  --theme-bg:            var(--atcon-canvas);
-  --theme-elevation-0:   var(--atcon-canvas);
-  --theme-elevation-50:  var(--atcon-surface);
-  --theme-elevation-100: var(--atcon-surface);
-  --theme-elevation-150: #f8fafc;
-  --theme-elevation-200: var(--atcon-border);
-  --theme-elevation-250: var(--atcon-border-2);
-  --theme-elevation-300: #c1c7d0;
-  --theme-elevation-400: var(--atcon-muted-2);
-  --theme-elevation-500: var(--atcon-muted);
+  --theme-bg:            var(--bg);
+  --theme-elevation-0:   var(--bg);
+  --theme-elevation-50:  var(--card);
+  --theme-elevation-100: var(--card);
+  --theme-elevation-150: var(--surface-card);
+  --theme-elevation-200: var(--border);
+  --theme-elevation-250: hsl(214, 100%, 80%);
+  --theme-elevation-300: hsl(214, 60%, 70%);
+  --theme-elevation-400: var(--muted-fg);
+  --theme-elevation-500: var(--muted-fg);
   --theme-elevation-600: #2c3a4f;
   --theme-elevation-700: #1a2535;
   --theme-elevation-800: #0c1a2c;
   --theme-elevation-900: #051428;
-  --theme-elevation-1000: var(--atcon-ink);
-
-  --theme-text:         var(--atcon-ink);
-  --theme-input-bg:     var(--atcon-surface);
-  --theme-border-color: var(--atcon-border);
-
-  --color-base-0:       var(--atcon-canvas);
-  --color-base-50:      var(--atcon-surface);
-  --color-base-100:     #f8fafc;
-  --color-base-200:     var(--atcon-border);
-  --color-base-300:     var(--atcon-border-2);
-  --color-base-500:     var(--atcon-muted);
-  --color-base-700:     #2c3a4f;
-  --color-base-1000:    var(--atcon-ink);
-
-  --color-success-500:  var(--atcon-green);
-  --color-success-600:  #6ea872;
-  --color-warning-500:  var(--atcon-yellow);
-  --color-error-500:    #ef4444;
-
-  --style-radius-s: var(--atcon-radius-s);
-  --style-radius-m: var(--atcon-radius-m);
-  --style-radius-l: var(--atcon-radius-l);
+  --theme-elevation-1000: var(--fg);
+  --theme-text:           var(--fg);
+  --theme-input-bg:       var(--card);
+  --theme-border-color:   var(--border);
+  --color-base-0:    var(--bg);
+  --color-base-50:   var(--card);
+  --color-base-100:  var(--surface-card);
+  --color-base-200:  var(--border);
+  --color-base-300:  var(--line);
+  --color-base-500:  var(--muted-fg);
+  --color-base-700:  #2c3a4f;
+  --color-base-1000: var(--fg);
+  --color-success-500: var(--success);
+  --color-warning-500: var(--warning);
+  --color-error-500:   var(--danger);
+  --style-radius-s: var(--r-sm);
+  --style-radius-m: var(--r-md);
+  --style-radius-l: var(--r-lg);
 }
 
-/* ---- Dark theme: deep navy reading of the same Atcon identity ---- */
+/* Dark — keep RAG-leaning but with a darker base */
 [data-theme="dark"] {
-  --theme-bg:            var(--atcon-ink);
-  --theme-elevation-0:   var(--atcon-ink);
-  --theme-elevation-50:  #0a1a32;
-  --theme-elevation-100: #0e2138;
-  --theme-elevation-150: #122742;
-  --theme-elevation-200: rgba(255, 255, 255, 0.10);
-  --theme-elevation-250: rgba(255, 255, 255, 0.14);
-  --theme-elevation-300: rgba(255, 255, 255, 0.20);
-  --theme-elevation-400: var(--atcon-muted-2);
-  --theme-elevation-500: #b4c5e6;
-  --theme-elevation-600: #d4ddee;
-  --theme-elevation-700: #e4eaf3;
-  --theme-elevation-800: #eef2f8;
-  --theme-elevation-900: #f5f8fb;
-  --theme-elevation-1000: #ffffff;
+  --bg:           hsl(214, 50%, 6%);
+  --surface:      hsl(214, 50%, 6%);
+  --surface-card: hsl(214, 50%, 9%);
+  --card:         hsl(214, 50%, 9%);
+  --fg:           hsl(0, 0%, 100%);
+  --fg-soft:      hsl(0, 0%, 96%);
+  --muted:        rgba(255,255,255,0.08);
+  --muted-fg:     hsl(218, 20%, 70%);
+  --border:       rgba(255,255,255,0.08);
+  --line:         rgba(255,255,255,0.06);
 
-  --theme-text:         #ffffff;
-  --theme-input-bg:     #0e2138;
-  --theme-border-color: rgba(255, 255, 255, 0.1);
-
-  --color-base-0:    var(--atcon-ink);
-  --color-base-50:   #0a1a32;
-  --color-base-100:  #0e2138;
-  --color-base-200:  rgba(255, 255, 255, 0.10);
-  --color-base-300:  rgba(255, 255, 255, 0.18);
-  --color-base-500:  #b4c5e6;
-  --color-base-1000: #ffffff;
-
-  --color-success-500: var(--atcon-green);
-  --color-warning-500: var(--atcon-yellow);
-  --color-error-500:   #ff5470;
-
-  --style-radius-s: var(--atcon-radius-s);
-  --style-radius-m: var(--atcon-radius-m);
-  --style-radius-l: var(--atcon-radius-l);
+  --theme-bg:            var(--bg);
+  --theme-elevation-0:   var(--bg);
+  --theme-elevation-50:  var(--card);
+  --theme-elevation-100: var(--surface-card);
+  --theme-elevation-200: var(--border);
+  --theme-text:          #fff;
+  --theme-input-bg:      var(--card);
 }
 
-/* Dark-mode top bar + cards mirror the light layout but on deep navy */
-[data-theme="dark"] body {
-  background:
-    radial-gradient(70% 50% at 100% 0%, rgba(25, 108, 221, 0.14) 0%, transparent 55%),
-    radial-gradient(70% 50% at 0% 100%, rgba(132, 188, 136, 0.08) 0%, transparent 55%),
-    var(--atcon-ink);
+/* -------------------------------------------------------------------------
+   2. Base
+   ------------------------------------------------------------------------- */
+
+html, body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: rgba(0,101,237,0.15);
+  color: var(--accent-deep);
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(97,103,114,0.4); }
+
+@keyframes atcon-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes atcon-stagger {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes atcon-pulse-dot {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   3. App shell — flatten Payload's grid so our fixed icon-rail can float
+   over the main content cleanly.
+   ------------------------------------------------------------------------- */
+
+.template-default,
+.payload__app { min-height: 100vh; background: var(--bg); }
+
+/* Kill Payload's CSS Grid layout — it reserves a column for the original
+   nav (using --nav-width) which gets ADDED to our margin-left, creating
+   the huge left gap. Force block layout so only our margin-left counts. */
+.template-default,
+.template-default--nav-open,
+.template-default--nav-animate,
+.template-default--nav-hydrated {
+  display: block !important;
+  grid-template-columns: none !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+
+/* Neutralize Payload's nav-width variable so any leftover grid references
+   collapse to zero. Our own --nav-rail / --nav-open drives the layout. */
+.payload__app,
+.template-default,
+[data-theme] { --nav-width: 0px; }
+
+/* The actual content wrapper — pushed right to clear the fixed icon rail. */
+.template-default__wrap {
+  display: block !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  flex-grow: 0 !important;
+  margin-left: var(--nav-rail) !important;
+  margin-right: 0 !important;
+  padding-left: 0 !important;
+  overflow-x: hidden;
+  transition: margin-left 240ms var(--ease-snap);
+}
+
+/* When nav is expanded (click-toggle), the main area shifts right */
+body[data-atcon-nav-expanded="true"] .template-default__wrap {
+  margin-left: var(--nav-open) !important;
+}
+
+/* Payload's NavHamburger button (rendered absolutely at top-left of the
+   shell) — we have our own collapse button, hide theirs. */
+.template-default__nav-toggler-wrapper,
+.template-default__nav-toggler-container,
+.template-default__nav-toggler { display: none !important; }
+
+.template-default__doc {
+  width: auto !important;
+  max-width: 1400px !important;
+  margin: 0 !important;
+  padding: 28px var(--shell-pad-x) 80px;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  animation: atcon-stagger 0.5s var(--ease-snap) both;
+}
+
+@media (max-width: 1100px) { :root { --shell-pad-x: 24px; } }
+@media (max-width: 900px) {
+  :root { --shell-pad-x: 16px; }
+  /* On mobile, content uses full width and nav collapses to icon-only */
+  .template-default__wrap { margin-left: var(--nav-rail) !important; }
+  body[data-atcon-nav-expanded="true"] .template-default__wrap { margin-left: var(--nav-open) !important; }
+  .template-default__doc { padding: 24px 16px 96px; }
+}
+
+/* Hide Payload's default nav (we provide our own) — collapse its column */
+.template-default__nav,
+aside.nav:not(.atcon-nav) {
+  display: none !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  flex: 0 0 0 !important;
+}
+
+/* -------------------------------------------------------------------------
+   4. AdminNav — refined rail with proper presence
+   ------------------------------------------------------------------------- */
+
+.atcon-nav {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: var(--nav-rail);
+  z-index: 50;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  transition: width 240ms var(--ease-snap);
+  overflow: visible; /* so tooltips can escape */
+}
+.atcon-nav[data-expanded="true"] { width: var(--nav-open); }
+
+[data-theme="dark"] .atcon-nav {
+  background: var(--card);
+  border-right-color: var(--border);
+}
+
+@media (max-width: 900px) {
+  .atcon-nav {
+    width: min(86vw, 320px) !important;
+    transform: translateX(-101%);
+    transition: transform 280ms var(--ease-snap);
+    box-shadow: 0 24px 60px -16px rgba(0,12,28,0.22);
+  }
+  body[data-atcon-nav-open="true"] .atcon-nav { transform: translateX(0); }
+  body[data-atcon-nav-open="true"]::after {
+    content: "";
+    position: fixed; inset: 0;
+    background: rgba(0,12,28,0.45);
+    backdrop-filter: blur(2px);
+    z-index: 49;
+    animation: atcon-fade-in 200ms ease both;
+  }
+  .atcon-nav .atcon-nav__label,
+  .atcon-nav .atcon-nav__wordmark,
+  .atcon-nav .atcon-nav__group-label { opacity: 1 !important; transform: none !important; }
+}
+
+/* Brand block — 68px tall, LogoMark always visible, wordmark fades in.
+   No gap between A mark and TCON wordmark — they read as one ATCON lockup. */
+.atcon-nav__brand {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 68px;
+  flex-shrink: 0;
+  padding: 0;
+  text-decoration: none !important;
+  color: inherit;
+  transition: padding 240ms var(--ease-snap), justify-content 240ms var(--ease-snap);
+  justify-content: center;
+}
+.atcon-nav[data-expanded="true"] .atcon-nav__brand {
+  justify-content: flex-start;
+  padding: 0 14px;
+}
+.atcon-nav__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg);
+  flex-shrink: 0;
+}
+.atcon-nav__mark svg { display: block; }
+
+.atcon-nav__wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.1;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  margin-left: 0;
+  transition: max-width 240ms var(--ease-snap), opacity 240ms var(--ease-snap), margin-left 240ms var(--ease-snap);
+  white-space: nowrap;
+}
+.atcon-nav[data-expanded="true"] .atcon-nav__wordmark {
+  max-width: 160px;
+  opacity: 1;
+  margin-left: 8px; /* RAG-matched: ml-2 between A mark and TCON wordmark */
+}
+.atcon-nav__wordmark-name {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+/* The "A" mark + "TCON" wordmark form the ATCON lockup. */
+.atcon-nav__wordmark-svg {
+  display: inline-flex;
+  align-items: center;
+  color: var(--fg);
+  line-height: 0;
+}
+.atcon-nav__wordmark-svg svg { display: block; }
+.atcon-nav__wordmark-sub {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted-fg);
+  margin-top: 2px;
+}
+
+/* Scroll area */
+.atcon-nav__scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: visible;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+}
+.atcon-nav[data-expanded="true"] .atcon-nav__scroll { padding: 8px 12px; }
+
+/* Group */
+.atcon-nav__group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.atcon-nav__divider {
+  height: 1px;
+  background: var(--line);
+  margin: 10px 4px 6px;
+}
+.atcon-nav:not([data-expanded="true"]) .atcon-nav__divider {
+  width: 24px;
+  margin: 10px auto 6px;
+}
+
+.atcon-nav__group-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted-fg);
+  padding: 0 12px 4px;
+  height: 18px;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: opacity 200ms 40ms var(--ease-snap), height 240ms var(--ease-snap), padding 240ms var(--ease-snap);
+}
+.atcon-nav[data-expanded="true"] .atcon-nav__group-label { opacity: 1; }
+.atcon-nav:not([data-expanded="true"]) .atcon-nav__group-label {
+  height: 0;
+  padding: 0;
+}
+
+.atcon-nav__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Nav item — RAG pattern: 40px tall, accent-bg on active expanded,
+   3px accent bar on left, green pulse dot on collapsed active */
+.atcon-nav__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 12px;
+  gap: 12px;
+  border-radius: var(--r-sm);
+  text-decoration: none;
+  color: var(--muted-fg);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: background 140ms ease, color 140ms ease, transform 120ms ease;
+}
+.atcon-nav__item:hover {
+  background: rgba(0,12,28,0.04);
+  color: var(--fg);
+}
+.atcon-nav__item:active { transform: scale(0.98); }
+[data-theme="dark"] .atcon-nav__item:hover {
+  background: rgba(255,255,255,0.06);
+  color: #fff;
+}
+
+/* Collapsed state — centered icon button with proper bg pill on hover/active */
+.atcon-nav:not([data-expanded="true"]) .atcon-nav__item {
+  justify-content: center;
+  padding: 0;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto;
+  border-radius: 12px;
+}
+.atcon-nav:not([data-expanded="true"]) .atcon-nav__item:hover {
+  color: var(--fg);
+  background: rgba(0,12,28,0.05);
+}
+.atcon-nav:not([data-expanded="true"]) .atcon-nav__item.is-active {
+  background: rgba(0,101,237,0.10);
+  color: var(--accent);
+}
+.atcon-nav:not([data-expanded="true"]) .atcon-nav__item.is-active .atcon-nav__icon {
+  color: var(--accent);
+}
+
+.atcon-nav__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: currentColor;
+}
+.atcon-nav__icon svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.75;
+}
+.atcon-nav:not([data-expanded="true"]) .atcon-nav__icon svg { width: 19px; height: 19px; }
+
+.atcon-nav__label {
+  flex: 1 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 180ms var(--ease-snap), transform 180ms var(--ease-snap);
+}
+.atcon-nav[data-expanded="true"] .atcon-nav__label { opacity: 1; transform: none; }
+
+/* Active — expanded gets accent-tinted bg + bold + left accent bar */
+.atcon-nav[data-expanded="true"] .atcon-nav__item.is-active {
+  background: rgba(0,101,237,0.10);
+  color: var(--fg);
+  font-weight: 600;
+}
+.atcon-nav[data-expanded="true"] .atcon-nav__item.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 8px; bottom: 8px;
+  width: 3px;
+  border-radius: 0 999px 999px 0;
+  background: var(--accent);
+}
+.atcon-nav[data-expanded="true"] .atcon-nav__item.is-active .atcon-nav__icon {
+  color: var(--accent);
+}
+
+/* Active — collapsed gets just colored icon + tiny green pulse dot */
+.atcon-nav:not([data-expanded="true"]) .atcon-nav__item.is-active {
+  color: var(--accent);
+}
+.atcon-nav:not([data-expanded="true"]) .atcon-nav__item.is-active .atcon-nav__icon {
+  color: var(--accent);
+}
+.atcon-nav__active-dot {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981; /* emerald */
+  box-shadow: 0 0 0 2px var(--card);
+  opacity: 0;
+  animation: atcon-pulse-dot 1.5s ease-in-out infinite;
+}
+.atcon-nav:not([data-expanded="true"]) .atcon-nav__item.is-active .atcon-nav__active-dot { opacity: 1; }
+.atcon-nav[data-expanded="true"] .atcon-nav__item.is-active .atcon-nav__active-dot { display: none; }
+
+/* Tooltip on collapsed hover — must escape ANY parent overflow */
+.atcon-nav,
+.atcon-nav__scroll,
+.atcon-nav__foot,
+.atcon-nav__group,
+.atcon-nav__list,
+.atcon-nav__list li { overflow: visible; }
+
+.atcon-nav:not([data-expanded="true"]) .atcon-nav__item:hover::after,
+.atcon-nav:not([data-expanded="true"]) .atcon-nav__toggle:hover::after,
+.atcon-nav:not([data-expanded="true"]) .atcon-nav__profile:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 7px 11px;
+  background: var(--fg);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  border-radius: 8px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 200;
+  box-shadow: 0 12px 28px -8px rgba(0,12,28,0.32), 0 2px 4px rgba(0,12,28,0.18);
+  animation: atcon-fade-in 140ms ease both;
+}
+/* Little arrow on the tooltip pointing back at the icon */
+.atcon-nav:not([data-expanded="true"]) .atcon-nav__item:hover::before,
+.atcon-nav:not([data-expanded="true"]) .atcon-nav__profile:hover::before {
+  content: "";
+  position: absolute;
+  left: calc(100% + 4px);
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  width: 8px;
+  height: 8px;
+  background: var(--fg);
+  z-index: 199;
+  pointer-events: none;
+  animation: atcon-fade-in 140ms ease both;
+}
+
+/* Footer — toggle, profile, logout */
+.atcon-nav__foot {
+  flex-shrink: 0;
+  padding: 8px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+}
+.atcon-nav[data-expanded="true"] .atcon-nav__foot { padding: 10px 12px 14px; }
+.atcon-nav__foot::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 12px; right: 12px;
+  height: 1px;
+  background: var(--line);
+}
+.atcon-nav:not([data-expanded="true"]) .atcon-nav__foot::before {
+  left: 50%; right: auto; width: 24px; margin-left: -12px;
+}
+
+/* Toggle button — same shape as nav items */
+.atcon-nav__toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  background: transparent;
+  border: 0;
+  color: var(--muted-fg);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: background 140ms ease, color 140ms ease, transform 120ms ease;
+}
+.atcon-nav__toggle:hover { background: rgba(0,12,28,0.05); color: var(--fg); }
+.atcon-nav__toggle:active { transform: scale(0.98); }
+.atcon-nav:not([data-expanded="true"]) .atcon-nav__toggle {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto;
+  padding: 0;
+  justify-content: center;
+}
+
+/* Profile — avatar with live dot */
+.atcon-nav__profile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px;
+  border-radius: var(--r-sm);
+  text-decoration: none !important;
+  color: var(--fg);
+  transition: background 140ms ease;
+}
+.atcon-nav__profile:hover { background: rgba(0,12,28,0.05); }
+.atcon-nav:not([data-expanded="true"]) .atcon-nav__profile {
+  justify-content: center;
+  padding: 0;
+  width: 40px;
+  height: 40px;
+  margin: 2px auto;
+}
+.atcon-nav__avatar {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--fg);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 12.5px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px -4px rgba(0,12,28,0.35);
+}
+.atcon-nav__live {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: hsl(152, 69%, 45%);
+  box-shadow: 0 0 0 2px var(--bg);
+  animation: atcon-pulse-dot 2.2s ease-in-out infinite;
+}
+.atcon-nav__profile-meta {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.15;
+  overflow: hidden;
+  max-width: 0;
+  opacity: 0;
+  transition: max-width 240ms var(--ease-snap), opacity 240ms var(--ease-snap);
+  white-space: nowrap;
+}
+.atcon-nav[data-expanded="true"] .atcon-nav__profile-meta {
+  max-width: 140px;
+  opacity: 1;
+}
+.atcon-nav__profile-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fg);
+}
+.atcon-nav__profile-sub {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--muted-fg);
+  margin-top: 2px;
+}
+
+/* Logout — slimmer */
+.atcon-nav__item--logout {
+  color: var(--muted-fg);
+  font-size: 12.5px;
+  height: 36px;
+}
+.atcon-nav__item--logout:hover {
+  color: var(--danger);
+  background: rgba(229,72,77,0.06);
+}
+
+/* -------------------------------------------------------------------------
+   5. Mobile hamburger trigger (from AdminEnhancements)
+   ------------------------------------------------------------------------- */
+
+.atcon-mobile-trigger {
+  display: none;
+  position: fixed;
+  top: 14px; left: 14px;
+  z-index: 70;
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--card);
+  box-shadow: var(--shadow-soft);
+  color: var(--fg);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  transition: background 140ms ease, transform 140ms ease;
+}
+.atcon-mobile-trigger:active { transform: scale(0.95); }
+@media (max-width: 900px) {
+  .atcon-mobile-trigger { display: inline-flex; }
+  .app-header { padding-left: 72px !important; }
+}
+
+/* -------------------------------------------------------------------------
+   6. App header + step-nav (breadcrumb)
+   ------------------------------------------------------------------------- */
+
+.app-header {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 20px var(--shell-pad-x) 4px !important;
+}
+
+.step-nav {
+  padding: 0;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.step-nav__home,
+.step-nav__pill,
+.step-nav__last,
+.step-nav a {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  color: var(--muted-fg);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.step-nav a:hover {
+  background: rgba(0,101,237,0.06);
+  border-color: var(--accent);
+  color: var(--accent-deep);
+  transform: translateY(-1px);
+}
+.step-nav__last {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: #fff;
+  font-weight: 600;
+}
+.step-nav__separator { color: var(--muted-fg); opacity: 0.5; font-size: 12px; }
+
+/* =============================================================================
+   GLOBALS / DOC EDIT — settings pages with tabs (Site Settings etc.)
+   ============================================================================= */
+
+/* Hide the entire doc-tabs strip — Edit/API tabs aren't useful.
+   The page title + breadcrumb already tell you where you are; the API
+   "tab" is dev-only; and Edit is where you already are. */
+.doc-tabs,
+.doc-tabs__tabs-container,
+.doc-tabs__tabs,
+[class*="doc-tabs"] { display: none !important; }
+
+/* Refine the doc-tabs underline — thin accent line, not a thick band */
+.doc-tabs__tab--active::after {
+  height: 2px !important;
+  background: var(--accent) !important;
+  border-radius: 2px !important;
+  bottom: -1px !important;
+  left: 14px !important;
+  right: 14px !important;
+}
+
+/* Remove nested card-in-card look — group fields inside the form panel
+   shouldn't have their own container styling */
+.group-field,
+.group-field-with-collapsible,
+.collapsible-field,
+.tabs-field__content-wrap > .field-type {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  margin: 24px 0 0 !important;
+}
+
+/* Group / collapsible section labels — eyebrow + hairline above.
+   Only the HEADER gets the eyebrow treatment; descriptions stay readable. */
+.group-field,
+.collapsible-field {
+  margin-top: 32px !important;
+  padding-top: 20px !important;
+  position: relative;
+}
+.group-field::before,
+.collapsible-field::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: var(--line);
+}
+/* Scope the eyebrow ONLY to the header element (not descendants that
+   happen to inherit one of the listed classes). */
+.group-field > .group-field__header,
+.collapsible-field > .collapsible-field__header,
+.field-type > .field-type__group-label {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+  margin: 0 0 14px;
+  padding: 0;
+}
+/* Description sitting inside the group: regular sans, sentence case */
+.group-field__description,
+.collapsible-field__description,
+.group-field > .field-description,
+.collapsible-field > .field-description {
+  font-family: var(--font-sans) !important;
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--muted-fg) !important;
+  margin: 0 0 14px !important;
+  max-width: 640px;
+  line-height: 1.55;
+}
+
+.group-field__description,
+.collapsible-field__description {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--muted-fg);
+  margin: 0 0 12px;
+  max-width: 640px;
+}
+
+/* Save bar — toolbar layout, Save right-aligned */
+.doc-controls__content,
+.doc-controls__header {
+  width: 100%;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.doc-controls__controls { margin-left: auto; }
+.doc-controls__autosave-status,
+.doc-controls__last-saved {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted-fg);
+  letter-spacing: 0.04em;
+}
+
+/* Sub-tabs inside doc views (General / SEO / Insights page / etc.) —
+   refined underline-tabs layout: full-width, sticky, with active accent. */
+.tabs-field { margin: 0 0 28px; }
+.tabs-field__tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 0 0 2px;
+  margin: 0 -36px 24px !important; /* bleed to the form-panel edges */
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-left: 36px;
+}
+.tabs-field__tabs::-webkit-scrollbar { display: none; }
+.tabs-field__tab-button {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 16px;
+  border: 0 !important;
+  background: transparent !important;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--muted-fg) !important;
+  cursor: pointer;
+  transition: color 140ms ease;
+  margin-bottom: -1px;
+}
+.tabs-field__tab-button::after {
+  content: "";
+  position: absolute;
+  left: 16px; right: 16px; bottom: 0;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px 2px 0 0;
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition: opacity 160ms ease, transform 200ms var(--ease-snap);
+}
+.tabs-field__tab-button:hover {
+  color: var(--fg) !important;
+}
+.tabs-field__tab-button:hover::after {
+  opacity: 0.3;
+  transform: scaleX(1);
+}
+.tabs-field__tab-button--active {
+  color: var(--fg) !important;
+  font-weight: 600 !important;
+}
+.tabs-field__tab-button--active::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+.tabs-field__content { padding-top: 0 !important; }
+
+/* -------------------------------------------------------------------------
+   7. Hide redundant chrome (API / locale / auto-generated noise)
+   ------------------------------------------------------------------------- */
+
+.doc-controls__api-url,
+.doc-controls__list-item--api-url,
+.copy-api-url,
+.copy-api-url__button,
+.api-url,
+button[aria-label*="API URL" i],
+.doc-controls__list-item--copy-locale-data,
+.copy-locale-data__button,
+.copy-locale-data,
+.doc-tabs__tab[href*="/api"],
+.doc-tabs__tab--api {
+  display: none !important;
+}
+.field-description--auto-generated { display: none !important; }
+
+/* -------------------------------------------------------------------------
+   8. Typography — Geist all the way down (no italics, no serif)
+   ------------------------------------------------------------------------- */
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-sans);
+  color: var(--fg);
+  letter-spacing: -0.02em;
+  margin: 0 0 8px;
+}
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3 { color: #fff; }
+
+/* RAG display style — Geist *Regular* at large sizes */
+h1, .dashboard h1, .doc-header h1 {
+  font-weight: 400;
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+h2 { font-weight: 600; font-size: 18px; letter-spacing: -0.015em; }
+h3 { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+
+/* Eyebrow + mono-label — RAG signature small caps */
+.dashboard__group-label,
+.dashboard h2 {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-fg);
+  margin: 32px 0 12px;
+}
+
+/* Brand gradient text helper */
+.text-gradient,
+.brand-gradient-text {
+  background-image: linear-gradient(90deg, #0046A8 0%, #196cdd 55%, #2F7A52 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* -------------------------------------------------------------------------
+   9. Cards / surfaces — RAG data-card language
+   ------------------------------------------------------------------------- */
+
+.dashboard__card,
+.collection-list,
+.list-controls,
+.doc-controls {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-data);
 }
 
 [data-theme="dark"] .dashboard__card,
 [data-theme="dark"] .collection-list,
 [data-theme="dark"] .list-controls,
-[data-theme="dark"] .doc-controls,
-[data-theme="dark"] .template-default__doc {
-  background: rgba(10, 26, 50, 0.7);
-  backdrop-filter: blur(8px);
-  border-color: rgba(255, 255, 255, 0.08);
+[data-theme="dark"] .doc-controls {
+  background: var(--card);
+  border-color: var(--border);
 }
 
-[data-theme="dark"] .table thead th {
-  color: #98aed6;
-  border-bottom-color: rgba(255, 255, 255, 0.08);
+/* Dashboard cards: hover lift */
+.dashboard__card {
+  padding: 22px 24px !important;
+  transition: transform 200ms var(--ease-snap), box-shadow 200ms var(--ease-snap);
+}
+.dashboard__card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-data-hover);
 }
 
-[data-theme="dark"] .nav__link {
-  color: rgba(255, 255, 255, 0.82);
+.dashboard__card .card__title,
+.dashboard__card h3,
+.dashboard__card a {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--fg);
+  text-decoration: none;
 }
 
-[data-theme="dark"] .nav__link--active,
-[data-theme="dark"] .nav__link[aria-current="page"] {
-  background: var(--atcon-gradient-cool);
-  color: #ffffff;
+/* Document panels — soft, breathing */
+.collection-list,
+.list-controls,
+.doc-controls {
+  padding: 22px 24px;
 }
 
-[data-theme="dark"] .btn--style-secondary {
-  background: rgba(255, 255, 255, 0.04);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.14);
-}
+/* =============================================================================
+   EDIT VIEW — polish Payload's default doc form
+   ============================================================================= */
 
-[data-theme="dark"] .btn--style-secondary:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.24);
-}
-
-[data-theme="dark"] .btn--icon-style-without-border:not(.btn--style-primary):not(.btn--style-secondary) {
-  background: rgba(25, 108, 221, 0.18);
-  color: #ffffff;
-}
-
-[data-theme="dark"] .pill,
-[data-theme="dark"] .badge,
-[data-theme="dark"] .pill__label {
-  background: rgba(25, 108, 221, 0.18);
-  color: #ffffff;
-}
-
-[data-theme="dark"] ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: var(--atcon-ink);
-}
-
-/* ============== Layout chrome ============== */
-
-html,
-body {
-  font-family: var(--font-body);
-  background: var(--theme-bg);
-  -webkit-font-smoothing: antialiased;
-  letter-spacing: -0.01em;
-}
-
-/* Sidebar nav — sleek, minimalist panel with precise alignment */
-.nav,
-aside.nav,
-.template-default__nav,
-.nav-wrap {
-  background: var(--atcon-surface);
-  border-right: 1px solid var(--atcon-border);
-  padding: 12px 8px !important;
-  width: var(--nav-width) !important;
-  min-width: var(--nav-width) !important;
-}
-
-[data-theme="dark"] .nav,
-[data-theme="dark"] .template-default__nav {
-  background: #0a1a32;
-  border-right-color: rgba(255, 255, 255, 0.06);
-}
-
-.nav-group__label,
-.nav-group__toggle {
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  font-size: 10px;
-  color: var(--atcon-muted-2);
-  padding-left: 8px;
-  margin-top: 12px;
-  margin-bottom: 2px;
-  opacity: 0.8;
-}
-
-.nav__link,
-.nav__link a {
+/* Doc header — title + "Creating new ..." breadcrumb */
+.doc-header {
+  margin: 0 0 24px;
+  padding: 12px 0 16px;
+  border-bottom: 1px solid var(--line);
   position: relative;
-  border-radius: 6px;
-  padding: 6px 8px;
-  font-weight: 500;
-  font-size: 13px;
-  color: var(--atcon-muted);
-  display: flex;
-  align-items: center;
-  transition: all 0.1s ease;
-  margin-bottom: 1px;
-  border: none !important;
+  padding-left: 18px;
 }
-
-/* Hide Payload's default active indicator div */
-.nav__link .nav__link-indicator,
-.nav__link a > div:first-child:not([class]) {
-  display: none !important;
-}
-
-/* Icon masks for nav links */
-.nav__link::before,
-.nav__link a::before {
-  content: "";
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  margin-right: 10px;
-  background-color: currentColor;
-  vertical-align: middle;
-  mask-size: contain;
-  mask-repeat: no-repeat;
-  mask-position: center;
-  -webkit-mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  opacity: 0.8;
-  flex-shrink: 0;
-}
-
-/* Default icon if no match */
-.nav__link::before,
-.nav__link a::before {
-  -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>');
-}
-
-/* Specific icons per collection/path */
-.nav__link[href*="/collections/users"]::before,
-.nav__link a[href*="/collections/users"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>'); }
-
-.nav__link[href*="/collections/media"]::before,
-.nav__link a[href*="/collections/media"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>'); }
-
-.nav__link[href*="/globals/site-settings"]::before,
-.nav__link a[href*="/globals/site-settings"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>'); }
-
-.nav__link[href*="/collections/insights"]::before,
-.nav__link a[href*="/collections/insights"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>'); }
-
-.nav__link[href*="/collections/jobs"]::before,
-.nav__link a[href*="/collections/jobs"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>'); }
-
-.nav__link[href*="/collections/pages"]::before,
-.nav__link a[href*="/collections/pages"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>'); }
-
-.nav__link[href*="/collections/testimonials"]::before,
-.nav__link a[href*="/collections/testimonials"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>'); }
-
-.nav__link[href*="/collections/resources"]::before,
-.nav__link a[href*="/collections/resources"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>'); }
-
-.nav__link[href*="/collections/form-submissions"]::before,
-.nav__link a[href*="/collections/form-submissions"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>'); }
-
-.nav__link[href*="/collections/career-applications"]::before,
-.nav__link a[href*="/collections/career-applications"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>'); }
-
-.nav__link[href*="/collections/solution-inquiries"]::before,
-.nav__link a[href*="/collections/solution-inquiries"]::before { -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="18" x2="15" y2="18"></line><line x1="10" y1="22" x2="14" y2="22"></line><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path></svg>'); }
-
-
-.nav__link:hover,
-.nav__link a:hover {
-  background: var(--atcon-canvas-2);
-  color: var(--atcon-ink);
-}
-
-.nav__link--active,
-.nav__link[aria-current="page"],
-.nav__link a[aria-current="page"] {
-  background: var(--atcon-blue-soft) !important;
-  color: var(--atcon-blue) !important;
-  font-weight: 600 !important;
-  box-shadow: none !important;
-  border-left: none !important;
-}
-
-.nav__link--active::after,
-.nav__link[aria-current="page"]::after {
+.doc-header::before {
   content: "";
   position: absolute;
-  right: 12px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--atcon-blue);
+  left: 0;
+  top: 16px;
+  bottom: 16px;
+  width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent) 0%, var(--brand-green) 55%, var(--lime) 100%);
+}
+.doc-header__title {
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+  font-size: clamp(22px, 2.4vw, 30px) !important;
+  letter-spacing: -0.022em !important;
+  color: var(--fg);
+  margin: 0 !important;
+  line-height: 1.1 !important;
 }
 
-[data-theme="dark"] .nav__link,
-[data-theme="dark"] .nav__link a {
-  color: rgba(255, 255, 255, 0.65);
+/* The "Creating new ..." subtitle if present */
+.doc-header__subtitle,
+.doc-header > p {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--muted-fg);
+  margin-top: 4px;
 }
-[data-theme="dark"] .nav__link:hover,
-[data-theme="dark"] .nav__link a:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: #ffffff;
-}
-[data-theme="dark"] .nav__link--active,
-[data-theme="dark"] .nav__link[aria-current="page"],
-[data-theme="dark"] .nav__link a[aria-current="page"] {
-  background: rgba(255, 255, 255, 0.1) !important;
-  color: #ffffff !important;
+
+/* Save bar — transparent strip, Save button floats right.
+   No styled pills (Payload's __content + __header would each render as one,
+   creating a huge empty capsule next to the button). The Save button itself
+   already has the .btn--style-primary capsule styling. */
+.doc-controls {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 0 18px !important;
+  position: sticky !important;
+  top: 12px;
+  z-index: 14;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.doc-controls__content,
+.doc-controls__header {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 10px;
+  width: auto !important;
+  flex: 0 0 auto !important;
+}
+/* Hide the empty/path label that Payload renders next to the Save button —
+   it's just the doc path, redundant with the page title above. */
+.doc-controls__content > *:empty,
+.doc-controls__header-content:empty { display: none !important; }
+.doc-controls__content,
+.doc-controls__header {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: 100%;
 }
 
-/* ============== Buttons ==============
-   Only Payload's .btn--style-* classes get re-themed — bare <button> elements
-   (used by dashboard cards, popovers, etc.) keep Payload's default layout. */
+/* Fields container — use the full available width so the form doesn't sit
+   in a narrow column with empty space on the right. */
+.doc-fields,
+.collection-edit__fields,
+.render-fields {
+  background: var(--card);
+  border: 0 !important;
+  border-radius: var(--r-card);
+  padding: 28px 36px !important;
+  box-shadow:
+    0 1px 0 var(--border) inset,
+    0 1px 2px rgba(0,12,28,0.04),
+    0 12px 28px -20px rgba(0,12,28,0.10);
+  max-width: 1240px;
+}
+
+/* Let individual fields stretch to use horizontal space */
+.field-type {
+  max-width: 900px;
+}
+.doc-fields input,
+.doc-fields textarea,
+.doc-fields select,
+.doc-fields .rs__control,
+.render-fields input,
+.render-fields textarea,
+.render-fields select,
+.render-fields .rs__control,
+.field-type input,
+.field-type textarea,
+.field-type select,
+.field-type .rs__control {
+  max-width: 760px !important;
+}
+
+@media (max-width: 700px) {
+  .doc-fields,
+  .collection-edit__fields,
+  .render-fields { padding: 20px 18px !important; }
+  .doc-header { padding-left: 14px; }
+}
+
+/* Field row — vertical layout, NO container box (Payload's default styles
+   render each field as a card; we kill that so fields just flow inline). */
+.field-type,
+.field-type__wrap,
+.field-type--has-error {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+.field-type {
+  margin-bottom: 22px !important;
+  max-width: 720px;
+}
+.field-type:last-child { margin-bottom: 0 !important; }
+
+/* Field labels — quieter, with the asterisk in accent blue */
+.field-type__label,
+.field-label {
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+  font-size: 12.5px !important;
+  letter-spacing: 0.005em !important;
+  color: var(--fg) !important;
+  margin-bottom: 6px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.field-type__label .required,
+.required { color: var(--accent) !important; }
+
+/* Inputs — slim border, soft focus, narrower max-width */
+.doc-fields input[type="text"],
+.doc-fields input[type="email"],
+.doc-fields input[type="password"],
+.doc-fields input[type="number"],
+.doc-fields input[type="tel"],
+.doc-fields input[type="url"],
+.doc-fields input[type="search"],
+.doc-fields input[type="date"],
+.doc-fields input[type="datetime-local"],
+.doc-fields textarea,
+.doc-fields select,
+.doc-fields .rs__control,
+.render-fields input[type="text"],
+.render-fields input[type="email"],
+.render-fields input[type="password"],
+.render-fields input[type="number"],
+.render-fields input[type="tel"],
+.render-fields input[type="url"],
+.render-fields input[type="search"],
+.render-fields input[type="date"],
+.render-fields input[type="datetime-local"],
+.render-fields textarea,
+.render-fields select,
+.render-fields .rs__control,
+.field-type input,
+.field-type textarea,
+.field-type select,
+.field-type .rs__control {
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13.5px !important;
+  color: var(--fg) !important;
+  padding: 9px 13px !important;
+  box-shadow: none !important;
+  width: 100%;
+  max-width: 640px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.field-type input:focus,
+.field-type textarea:focus,
+.field-type select:focus,
+.field-type .rs__control--is-focused {
+  border-color: var(--accent) !important;
+  box-shadow: var(--brand-ring) !important;
+  outline: none !important;
+}
+.field-type textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+/* Description text under inputs */
+.field-description,
+.field-type__description {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--muted-fg);
+  margin-top: 6px;
+  max-width: 640px;
+  line-height: 1.55;
+}
+
+/* Date picker — calmer trigger */
+.date-time-picker__input-wrapper {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  max-width: 640px;
+}
+.date-time-picker__input-wrapper:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--brand-ring);
+}
+
+/* Select dropdown — match input style */
+.rs__menu {
+  border-radius: 12px !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-card) !important;
+  margin-top: 4px !important;
+}
+.rs__option--is-focused {
+  background: rgba(0,101,237,0.06) !important;
+}
+.rs__option--is-selected {
+  background: var(--accent) !important;
+  color: #fff !important;
+}
+
+/* Array field — slim cards instead of heavy outlines */
+.array-field__rows,
+.array-field {
+  max-width: 720px;
+}
+.array-field__row {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 8px;
+}
+
+/* Upload field — soft dashed dropzone */
+.upload__dropzone,
+.dropzone {
+  border: 1px dashed var(--border) !important;
+  background: var(--surface-card) !important;
+  border-radius: 14px;
+  padding: 28px;
+  text-align: center;
+}
+.upload__dropzone:hover,
+.dropzone:hover {
+  border-color: var(--accent) !important;
+  background: rgba(0,101,237,0.04) !important;
+}
+
+/* Tabs in document views (Atcon Settings, etc.) */
+.tabs-field__tabs {
+  border-bottom: 1px solid var(--line) !important;
+  margin-bottom: 20px;
+  padding: 0 4px;
+}
+.tabs-field__content {
+  padding-top: 4px;
+}
+
+/* "Add" buttons inside arrays/blocks */
+.array-field__add-row,
+.blocks-field__add-button {
+  background: transparent !important;
+  border: 1px dashed var(--border) !important;
+  color: var(--accent-deep) !important;
+  border-radius: 10px !important;
+  padding: 8px 14px !important;
+  font-weight: 500;
+  font-size: 12.5px !important;
+  transition: background 140ms, border-color 140ms, color 140ms;
+}
+.array-field__add-row:hover,
+.blocks-field__add-button:hover {
+  background: rgba(0,101,237,0.04) !important;
+  border-color: var(--accent) !important;
+}
+
+/* -------------------------------------------------------------------------
+   10. Doc controls (save bar) — sticky, refined
+   ------------------------------------------------------------------------- */
+
+.doc-controls {
+  display: flex !important;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 14px 18px !important;
+  margin-bottom: 20px;
+  position: sticky;
+  top: 12px;
+  z-index: 12;
+  border-radius: var(--r-md);
+}
+.doc-controls__controls {
+  display: inline-flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* -------------------------------------------------------------------------
+   11. Buttons — RAG style: rounded pill, accent fill on primary
+   ------------------------------------------------------------------------- */
 
 .btn--style-primary,
-.btn--style-secondary {
-  font-family: var(--font-body);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  border-radius: 12px;
-  padding: 10px 20px;
-  font-size: 14px;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+.btn--style-secondary,
+.btn--style-pill,
+.btn--style-icon-label {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  border-radius: var(--r-pill);
+  padding: 9px 18px;
+  font-size: 13px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease,
+              transform 160ms var(--ease-snap),
+              box-shadow 200ms var(--ease-snap),
+              filter 200ms ease;
 }
 
-.btn--style-primary:active,
-.btn--style-secondary:active {
-  transform: translateY(1px);
+.btn--style-primary,
+.btn--style-primary:visited {
+  background: var(--accent) !important;
+  color: var(--accent-fg) !important;
+  border: 0 !important;
+  box-shadow: var(--brand-glow);
 }
-
-.btn--style-primary {
-  background: var(--atcon-ink) !important;
-  color: #ffffff !important;
-  border: none !important;
-  box-shadow: 0 2px 4px rgba(0, 16, 37, 0.1);
-}
-
 .btn--style-primary:hover {
-  background: #1a2535 !important;
+  background: var(--accent-deep) !important;
+  filter: brightness(1.05);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 16, 37, 0.15);
+  box-shadow: 0 16px 36px -14px rgba(0,101,237,0.55);
+}
+.btn--style-primary:active { transform: translateY(0); }
+.btn--style-primary:focus-visible {
+  outline: none;
+  box-shadow: var(--brand-ring), var(--brand-glow);
 }
 
 .btn--style-secondary {
-  background: var(--atcon-surface) !important;
-  color: var(--atcon-ink) !important;
-  border: 1px solid var(--atcon-border) !important;
+  background: var(--card) !important;
+  color: var(--fg) !important;
+  border: 2px solid var(--border) !important;
 }
-
 .btn--style-secondary:hover {
-  background: var(--atcon-surface-2) !important;
-  border-color: var(--atcon-border-2) !important;
+  background: rgba(0,101,237,0.06) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-deep) !important;
   transform: translateY(-1px);
 }
 
-/* ============== Inputs & fields ============== */
+.btn--icon-style-without-border:not(.btn--style-primary):not(.btn--style-secondary) {
+  background: transparent;
+  color: var(--muted-fg);
+  border-radius: 12px;
+  width: 38px; height: 38px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 140ms ease, color 140ms ease;
+}
+.btn--icon-style-without-border:not(.btn--style-primary):not(.btn--style-secondary):hover {
+  background: rgba(0,12,28,0.04);
+  color: var(--fg);
+}
+
+.btn--style-error,
+button[data-action="delete"] {
+  background: var(--danger) !important;
+  color: #fff !important;
+  border: 0 !important;
+}
+
+button:disabled,
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed !important;
+  transform: none !important;
+  filter: grayscale(0.3);
+}
+
+/* -------------------------------------------------------------------------
+   12. Inputs — 2px brand-tinted border, blue focus
+   ------------------------------------------------------------------------- */
 
 input[type="text"],
 input[type="email"],
@@ -411,468 +1531,1051 @@ input[type="number"],
 input[type="tel"],
 input[type="url"],
 input[type="search"],
+input[type="date"],
+input[type="datetime-local"],
 textarea,
 select,
 .rs__control,
 .field-type__wrap input,
 .field-type__wrap textarea {
-  background: var(--atcon-surface);
-  border: 1px solid var(--atcon-border);
-  border-radius: var(--atcon-radius-m);
-  font-family: var(--font-body);
+  background: var(--card);
+  border: 2px solid var(--border) !important;
+  border-radius: var(--r-md);
+  font-family: var(--font-sans);
   font-size: 14px;
-  color: var(--atcon-ink);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  color: var(--fg);
+  padding: 10px 14px;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  box-shadow: none !important;
 }
+input::placeholder,
+textarea::placeholder { color: var(--muted-fg); opacity: 0.65; }
 
 input:hover,
 textarea:hover,
-select:hover {
-  border-color: var(--atcon-border-2);
+select:hover,
+.rs__control:hover {
+  border-color: hsl(214, 100%, 80%) !important;
 }
 
 input:focus,
 textarea:focus,
 select:focus,
 .rs__control--is-focused {
-  border-color: var(--atcon-blue) !important;
-  box-shadow: var(--atcon-focus-ring) !important;
+  border-color: var(--accent) !important;
+  box-shadow: var(--brand-ring) !important;
   outline: none !important;
 }
 
-[data-theme="dark"] input,
-[data-theme="dark"] textarea,
-[data-theme="dark"] select {
-  background: #0e2138;
-  border-color: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-}
-
-/* Labels — quietly authoritative */
-label,
-.field-label {
+label, .field-label {
+  font-family: var(--font-sans);
   font-weight: 500;
-  font-size: 13px;
+  font-size: 12.5px;
   letter-spacing: 0.005em;
-  color: var(--atcon-ink);
+  color: var(--fg);
+  margin-bottom: 6px;
+  display: inline-block;
 }
-[data-theme="dark"] label {
-  color: rgba(255, 255, 255, 0.9);
+.required { color: var(--accent); }
+
+.field-description {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--muted-fg);
+  margin-top: 6px;
+  line-height: 1.55;
 }
 
-/* Required asterisks in brand blue, not red */
-.required {
-  color: var(--atcon-blue);
-}
-
-/* ============== Cards, containers, surfaces ============== */
-
-.dashboard__card,
-.collection-list,
-.list-controls,
-.doc-controls,
-.template-default__doc {
-  background: var(--atcon-surface);
-  border: 1px solid var(--atcon-border);
-  border-radius: var(--atcon-radius-l);
-  box-shadow: var(--atcon-shadow-sm);
-}
-
-[data-theme="dark"] .dashboard__card,
-[data-theme="dark"] .collection-list,
-[data-theme="dark"] .template-default__doc {
-  background: #0a1a32;
-  border-color: rgba(255, 255, 255, 0.06);
-}
-
-/* Dashboard collection cards: lift + gradient border on hover. The signature
-   Atcon flourish — flat resting state, brand gradient that "wakes up" on hover. */
-.dashboard__card {
-  position: relative;
-  padding: 22px 24px !important;
-  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-}
-.dashboard__card::before {
-  content: "";
+/* Password eye toggle */
+.atcon-pw-wrap { position: relative; display: block; }
+.atcon-pw-wrap input { padding-right: 46px !important; }
+.atcon-pw-toggle {
   position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: var(--atcon-gradient-cool);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-          mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 0.22s ease;
-  pointer-events: none;
-}
-.dashboard__card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--atcon-shadow-md);
-}
-.dashboard__card:hover::before {
-  opacity: 1;
-}
-.dashboard__card .card__title,
-.dashboard__card h3,
-.dashboard__card a {
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 15px;
-  color: var(--atcon-ink);
-  letter-spacing: -0.005em;
-}
-[data-theme="dark"] .dashboard__card .card__title,
-[data-theme="dark"] .dashboard__card h3 {
-  color: #ffffff;
-}
-
-/* Headings — refined, spacious, and modern */
-h1, .dashboard h1 {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 32px;
-  letter-spacing: -0.03em;
-  color: var(--atcon-ink);
-  margin-bottom: 8px;
-}
-.dashboard h2,
-.dashboard__group-label {
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--atcon-muted);
-  margin: 40px 0 12px;
-}
-[data-theme="dark"] h1,
-[data-theme="dark"] .dashboard h1 { color: #ffffff; }
-[data-theme="dark"] .dashboard h2,
-[data-theme="dark"] .dashboard__group-label { color: rgba(255, 255, 255, 0.55); }
-
-/* "Home / Dashboard" breadcrumb pill — integrated and minimal */
-.step-nav {
-  padding: 16px 24px;
-  gap: 8px;
+  right: 8px; top: 50%;
+  transform: translateY(-50%);
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  border: 0;
   background: transparent;
-  border-bottom: 1px solid var(--atcon-border);
-}
-
-.step-nav__home,
-.step-nav__pill,
-.step-nav__last {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--atcon-muted);
-}
-
-.step-nav__last {
-  color: var(--atcon-ink);
-  font-weight: 600;
-}
-
-.step-nav__separator {
-  color: var(--atcon-muted-2);
-  opacity: 0.5;
-}
-.step-nav a,
-.step-nav__last {
+  color: var(--muted-fg);
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: var(--atcon-canvas);
-  color: var(--atcon-ink);
-  font-size: 13px;
-  font-weight: 500;
-  transition: background-color 0.18s ease, color 0.18s ease;
+  justify-content: center;
+  transition: background 120ms ease, color 120ms ease;
 }
-.step-nav a:hover {
-  background: var(--atcon-blue-soft);
-  color: var(--atcon-blue);
+.atcon-pw-toggle:hover {
+  background: rgba(0,101,237,0.10);
+  color: var(--accent);
 }
-.step-nav__last {
-  background: var(--atcon-ink);
-  color: #ffffff;
+.atcon-pw-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--brand-ring);
 }
-.step-nav__separator {
-  color: var(--atcon-muted-2);
-  font-size: 13px;
-}
-[data-theme="dark"] .step-nav a,
-[data-theme="dark"] .step-nav__last { background: rgba(255, 255, 255, 0.06); color: rgba(255,255,255,0.9); }
-[data-theme="dark"] .step-nav__last { background: var(--atcon-blue); color: #ffffff; }
+.atcon-pw-toggle svg { width: 16px; height: 16px; }
 
-/* ============== List rows ============== */
+/* -------------------------------------------------------------------------
+   13. List view — capped search, soft rows
+   ------------------------------------------------------------------------- */
 
+.list-controls {
+  padding: 16px 20px !important;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.list-controls__search,
+.search-filter,
+.search-filter__input-wrapper {
+  max-width: 360px;
+  width: 100%;
+  flex: 1 1 240px;
+}
+.search-filter input,
+.list-controls__search input {
+  padding-left: 38px;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="%23616772" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>');
+  background-repeat: no-repeat;
+  background-position: 12px center;
+}
+@media (max-width: 700px) {
+  .list-controls__search,
+  .search-filter { max-width: 100%; }
+}
+
+/* Table */
 .cell-wrapper,
 .row-label,
 .table thead th,
 .table tbody td {
-  font-family: var(--font-body);
+  font-family: var(--font-sans);
   font-size: 13.5px;
 }
-
 .table thead th {
+  font-family: var(--font-mono);
   font-weight: 500;
-  color: var(--atcon-muted);
-  letter-spacing: 0.03em;
+  color: var(--muted-fg);
+  letter-spacing: 0.10em;
   text-transform: uppercase;
   font-size: 11px;
-  border-bottom: 1px solid var(--atcon-border);
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
 }
-
+.table tbody td {
+  padding: 16px;
+  border-bottom: 1px solid var(--line);
+}
 .table tbody tr {
-  transition: background-color 0.12s ease;
+  transition: background 140ms ease;
+  cursor: pointer;
+}
+.table tbody tr:hover { background: rgba(0,101,237,0.04); }
+.table tbody tr:last-child td { border-bottom: 0; }
+
+.collection-list,
+.list-controls__wrapper,
+.relationship-table,
+.template-default__doc .table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
-.table tbody tr:hover {
-  background: var(--atcon-canvas);
+/* Empty state */
+.collection-list__no-results,
+.no-results {
+  text-align: center;
+  padding: 64px 24px;
+  color: var(--muted-fg);
+  font-size: 14px;
 }
 
-[data-theme="dark"] .table tbody tr:hover {
-  background: rgba(255, 255, 255, 0.03);
-}
-
-/* ============== Pills / badges (status chips, etc.) ============== */
+/* -------------------------------------------------------------------------
+   14. Pills / badges
+   ------------------------------------------------------------------------- */
 
 .pill,
 .status-pill,
 .badge,
 .pill__label {
-  border-radius: 999px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
   font-weight: 500;
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 4px 10px;
-  background: var(--atcon-blue-soft);
-  color: var(--atcon-ink);
-  border: 1px solid transparent;
+  background: rgba(0,101,237,0.10);
+  color: var(--accent-deep);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
-/* "Published" / success-state pill — warm yellow→green Atcon highlight */
 .pill--style-success,
 .pill--style-published,
 [data-pill="success"],
 [data-status="published"] {
-  background: var(--atcon-gradient-warm);
-  color: var(--atcon-ink);
-  font-weight: 600;
+  background: rgba(16,185,129,0.14);
+  color: hsl(152, 69%, 30%);
 }
-
-/* "Draft" / muted state */
 .pill--style-light,
 .pill--style-draft,
 [data-pill="draft"],
 [data-status="draft"] {
-  background: var(--atcon-canvas-2);
-  color: var(--atcon-muted);
+  background: var(--muted);
+  color: var(--muted-fg);
+}
+.pill--style-error,
+[data-pill="error"] {
+  background: rgba(220,38,38,0.10);
+  color: var(--danger);
 }
 
-/* ============== Login page — Atcon hero-inspired backdrop ============== */
+/* -------------------------------------------------------------------------
+   15. Login / minimal template — RAG-style hero
+   ------------------------------------------------------------------------- */
 
 .template-minimal {
-  background:
-    radial-gradient(70% 50% at 20% 110%, rgba(132, 188, 136, 0.18) 0%, transparent 60%),
-    radial-gradient(70% 60% at 80% 0%, rgba(25, 108, 221, 0.14) 0%, transparent 55%),
-    var(--atcon-gradient-hero);
+  background: var(--bg);
+  background-image:
+    radial-gradient(70% 50% at 20% 110%, rgba(132,188,136,0.14) 0%, transparent 60%),
+    radial-gradient(70% 60% at 80% 0%, rgba(0,101,237,0.12) 0%, transparent 55%),
+    radial-gradient(circle, rgba(0,12,28,0.06) 1px, transparent 1px);
+  background-size: auto, auto, 24px 24px;
   min-height: 100vh;
-  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
 }
-
-/* Soft gradient stripe at the top of the login card — brand signature.
-   Scoped to the first child only: on /admin/forgot the wrapper also holds a
-   "Back to login" link as a direct child, and applying the stripe to it
-   produced a stray gradient bar extending past the card. */
+.template-minimal .template-minimal__wrap {
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+}
+.template-minimal .template-minimal__wrap > * {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-data);
+  padding: 40px 36px;
+  position: relative;
+  overflow: hidden;
+}
 .template-minimal .template-minimal__wrap > :first-child::before {
   content: "";
   display: block;
+  position: absolute;
+  inset: 0 0 auto 0;
   height: 4px;
-  margin: -40px -36px 32px;
-  border-top-left-radius: var(--atcon-radius-xl);
-  border-top-right-radius: var(--atcon-radius-xl);
-  background: var(--atcon-gradient-cool);
+  background: var(--grad-brand);
 }
 
-[data-theme="dark"] .template-minimal {
-  background:
-    radial-gradient(60% 80% at 50% 0%, rgba(25, 108, 221, 0.18) 0%, transparent 60%),
-    linear-gradient(180deg, var(--atcon-blue-deep) 0%, var(--atcon-ink) 100%);
-}
+/* Hide our custom nav on login screens */
+body:has(.template-minimal) .atcon-nav,
+body:has(.template-minimal) .atcon-mobile-trigger { display: none !important; }
+body:has(.template-minimal) .template-default__wrap,
+body:has(.template-minimal) .template-default__main { margin-left: 0 !important; }
 
-.template-minimal .template-minimal__wrap {
-  max-width: 440px;
-  margin: 0 auto;
-}
+/* -------------------------------------------------------------------------
+   16. Doc tabs (Edit / Versions)
+   ------------------------------------------------------------------------- */
 
-.template-minimal .template-minimal__wrap > * {
-  background: var(--atcon-surface);
-  border: 1px solid var(--atcon-border);
-  border-radius: var(--atcon-radius-xl);
-  box-shadow: var(--atcon-shadow-lg);
-  padding: 40px 36px;
-}
-
-[data-theme="dark"] .template-minimal .template-minimal__wrap > * {
-  background: #0a1a32;
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-/* ============== Top bar (account, logout) ============== */
-
-.app-header,
-.step-nav,
 .doc-tabs {
-  background: var(--atcon-surface);
-  border-bottom: 1px solid var(--atcon-border);
+  background: transparent !important;
+  border-bottom: 1px solid var(--line) !important;
+  padding: 0 var(--shell-pad-x);
 }
-
-[data-theme="dark"] .app-header,
-[data-theme="dark"] .step-nav,
-[data-theme="dark"] .doc-tabs {
-  background: #0a1a32;
-  border-bottom-color: rgba(255, 255, 255, 0.06);
-}
-
-/* ============== Doc-edit save bar ============== */
-
-.publish-button,
-.save-draft-button,
-.doc-controls__controls button {
-  border-radius: 999px;
+.doc-tabs__tab {
+  position: relative;
+  padding: 12px 16px;
+  font-family: var(--font-sans);
+  font-size: 13px;
   font-weight: 500;
-}
-
-/* ============== Tooltips & popovers ============== */
-
-.tooltip,
-.popup__wrap {
-  border-radius: var(--atcon-radius-m);
-  box-shadow: var(--atcon-shadow-md);
-  border: 1px solid var(--atcon-border);
-}
-
-/* ============== Rich text editor (Lexical) ============== */
-
-.rich-text-lexical {
-  border-radius: var(--atcon-radius-m);
-  border: 1px solid var(--atcon-border);
-  background: var(--atcon-surface);
-}
-
-.rich-text-lexical:focus-within {
-  border-color: var(--atcon-blue);
-  box-shadow: var(--atcon-focus-ring);
-}
-
-/* ============== Selection ============== */
-
-::selection {
-  background: rgba(25, 108, 221, 0.18);
-  color: var(--atcon-ink);
-}
-
-/* ============== Smooth scrollbars (webkit) ============== */
-
-::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: var(--atcon-border-2);
-  border-radius: 999px;
-  border: 3px solid var(--theme-bg);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--atcon-muted-2);
-}
-
-/* ============== Atcon UX polish — light-mode buttons & chrome (2026-05) ============== */
-
-/* Primary buttons: gradient fill, soft shadow, 180ms ease-out lift on hover.
-   Targets Payload's stock .btn--style-primary across List, Edit, NotFound. */
-.btn--style-primary,
-.btn--style-primary:visited {
-  background: linear-gradient(135deg, var(--atcon-blue-2) 0%, var(--atcon-blue) 55%, #2b8aff 100%);
+  color: var(--muted-fg);
   border: 0;
-  color: #ffffff;
-  box-shadow:
-    0 1px 2px rgba(4, 3, 47, 0.16),
-    0 8px 24px rgba(25, 108, 221, 0.18);
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
-              filter 180ms ease;
+  background: transparent;
+  border-radius: 10px 10px 0 0;
+  transition: color 160ms ease, background 160ms ease;
 }
-.btn--style-primary:hover,
-.btn--style-primary:focus-visible {
-  transform: translateY(-1px);
-  box-shadow:
-    0 2px 4px rgba(4, 3, 47, 0.2),
-    0 12px 28px rgba(25, 108, 221, 0.26);
-  filter: saturate(1.05);
-  color: #ffffff;
+.doc-tabs__tab:hover { color: var(--fg); background: rgba(0,12,28,0.04); }
+.doc-tabs__tab--active {
+  color: var(--fg) !important;
+  font-weight: 600;
 }
-.btn--style-primary:active {
-  transform: translateY(0);
-  filter: saturate(0.95) brightness(0.97);
+.doc-tabs__tab--active::after {
+  content: "";
+  position: absolute;
+  bottom: -1px; left: 12px; right: 12px;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px;
 }
 
-/* Secondary buttons get a subtle gradient border on hover so they pair visually. */
-.btn--style-secondary {
-  transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
-}
-.btn--style-secondary:hover {
-  background: var(--atcon-blue-soft);
-  border-color: var(--atcon-blue-2);
-  color: var(--atcon-blue-deep);
-}
+/* -------------------------------------------------------------------------
+   17. Field tabs in document views
+   ------------------------------------------------------------------------- */
 
-/* Pill/chip refinement so headers and breadcrumbs feel consistent. */
-.pill,
-.step-nav .step-nav__pill {
-  transition: background 160ms ease, color 160ms ease;
-}
-
-
-/* List/table rows: subtle hover lift, easier scanning. */
-.row-hover-effect:hover,
-.list__cell:hover {
-  background: rgba(25, 108, 221, 0.04);
-}
-
-/* NotFound view: keep Payload's nice gradient button but give it our palette. */
-.not-found__button.btn--style-primary {
-  padding: 12px 24px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-}
-
-/* Tabs in document views — smoother active underline. */
 .tabs-field__tab-button {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--muted-fg);
   transition: color 160ms ease, border-color 160ms ease;
 }
 .tabs-field__tab-button--active {
-  border-color: var(--atcon-blue-2) !important;
-  color: var(--atcon-blue-deep) !important;
+  color: var(--fg) !important;
+  font-weight: 600;
+  border-color: var(--accent) !important;
 }
 
-/* Inputs: focus ring uses Atcon blue, not Payload grey. */
-.field-type input:focus,
-.field-type textarea:focus,
-.field-type select:focus {
-  border-color: var(--atcon-blue-2);
-  box-shadow: 0 0 0 3px rgba(25, 108, 221, 0.18);
-  outline: none;
-}
+/* -------------------------------------------------------------------------
+   18. Tooltips, popovers, toasts
+   ------------------------------------------------------------------------- */
 
-/* Toasts: soft drop shadow for credibility. */
+.tooltip,
+.popup__wrap {
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border);
+  background: var(--card);
+}
 .payload-toast-item {
-  box-shadow: 0 8px 32px rgba(4, 3, 47, 0.18);
-  border-radius: 12px;
+  box-shadow: var(--shadow-data-hover);
+  border-radius: var(--r-md);
+  border: 2px solid var(--border);
+  animation: atcon-fade-in 280ms var(--ease-snap) both;
+}
+
+/* -------------------------------------------------------------------------
+   19. Rich text editor (Lexical)
+   ------------------------------------------------------------------------- */
+
+.rich-text-lexical {
+  border: 2px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--card);
+}
+.rich-text-lexical:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--brand-ring);
+}
+
+/* -------------------------------------------------------------------------
+   20. Accessibility
+   ------------------------------------------------------------------------- */
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.payload-dialog,
+[role="dialog"] { z-index: 100; }
+
+.payload__app,
+.template-default { overflow-x: hidden; }
+
+/* =============================================================================
+   FIX: Hide Payload chrome duplicates + redundant collapse buttons
+   ============================================================================= */
+
+/* Payload's default top-left collapse/back arrow — we provide our own
+   Collapse button at the bottom of the nav, so this is a duplicate. */
+.nav-toggler,
+.payload-app-header__nav-collapse,
+.app-header__nav-collapse,
+.app-header__collapse-button,
+.collapse-sidebar,
+button[aria-label*="Collapse sidebar" i]:not(.atcon-nav__toggle),
+button[aria-label*="collapse" i]:not(.atcon-nav__toggle):not(.atcon-nav__item),
+.template-default__nav-collapse { display: none !important; }
+
+/* Empty step-nav home/pills (they render as empty rounded chips otherwise) */
+.step-nav a:empty,
+.step-nav__home:empty,
+.step-nav__pill:empty,
+.step-nav__last:empty { display: none !important; }
+
+/* Avatar fallback duplicates in Payload's top-right account widget */
+.account__avatar:empty,
+.template-default .account__avatar,
+[class*="account__avatar"]:empty,
+.payload-app-header__account .account__avatar { display: none !important; }
+
+/* Mobile trigger — fully suppressed (user has the bottom Collapse button) */
+.atcon-mobile-trigger { display: none !important; }
+
+/* App-header — keep only the step-nav (breadcrumb), hide everything else
+   (the duplicate avatar, the collapse arrow, etc.) */
+.app-header {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 14px var(--shell-pad-x) 0 !important;
+  min-height: 0 !important;
+}
+.app-header > *:not(.step-nav):not(nav) {
+  display: none !important;
+}
+
+/* =============================================================================
+   PREMIUM PAGE BACKGROUND — radial blobs, RAG style
+   ============================================================================= */
+body:has(.atcon-list) {
+  background:
+    radial-gradient(70% 60% at 88% -10%, rgba(132,188,136,0.10) 0%, transparent 55%),
+    radial-gradient(60% 50% at 0% 110%, rgba(0,101,237,0.08) 0%, transparent 60%),
+    var(--bg) !important;
+}
+
+/* =============================================================================
+   CUSTOM LIST VIEW — used by /admin/collections/insights and (cloned)
+   eventually by every collection. Pixel-tight, hand-crafted layout.
+   ============================================================================= */
+
+.atcon-list {
+  padding: 24px var(--shell-pad-x) 96px !important;
+  max-width: none !important;
+  width: auto !important;
+  margin: 0 !important;
+  animation: atcon-stagger 0.5s var(--ease-snap) both;
+}
+.atcon-list > * + * { margin-top: 20px; }
+
+/* Header — eyebrow + title + actions, with a thin gradient brand bar on the left */
+.atcon-list__header {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 8px 0 8px 22px;
+}
+/* Signature: vertical brand bar on the left of the header — lime → green → blue */
+.atcon-list__header::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent) 0%, var(--brand-green) 55%, var(--lime) 100%);
+  opacity: 0.85;
+}
+.atcon-list__heading { min-width: 0; }
+.atcon-list__eyebrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  background-image: linear-gradient(90deg, #84bc88 0%, #196cdd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 6px;
+}
+.atcon-list__title {
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+  font-size: clamp(26px, 2.8vw, 34px) !important;
+  letter-spacing: -0.025em !important;
+  color: var(--fg);
+  margin: 0 !important;
+  line-height: 1.05 !important;
+  font-style: normal !important;
+}
+.atcon-list__sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--muted-fg);
+  flex-wrap: wrap;
+}
+.atcon-list__sub-strong { color: var(--fg); font-weight: 500; }
+.atcon-list__sub [aria-hidden] { color: var(--muted-fg); opacity: 0.4; }
+
+.atcon-list__header-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+/* Primary / ghost buttons used by this view */
+.atcon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 18px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: -0.005em;
+  border-radius: var(--r-pill);
+  border: 0;
+  cursor: pointer;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: background 160ms ease, color 160ms ease, transform 160ms var(--ease-snap), box-shadow 200ms var(--ease-snap), filter 200ms ease;
+}
+.atcon-btn--primary {
+  background: var(--accent);
+  color: #fff !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.18) inset, 0 10px 24px -10px rgba(0,101,237,0.55);
+}
+.atcon-btn--primary:hover {
+  background: var(--accent-deep);
+  transform: translateY(-1px);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset, 0 14px 30px -10px rgba(0,101,237,0.6);
+}
+.atcon-btn--primary:active { transform: translateY(0); filter: brightness(0.97); }
+
+.atcon-btn--ghost {
+  background: var(--card);
+  color: var(--fg) !important;
+  border: 1px solid var(--border);
+}
+.atcon-btn--ghost:hover {
+  background: rgba(0,101,237,0.06);
+  border-color: var(--accent);
+  color: var(--accent-deep) !important;
+}
+
+/* KPI strip — compact, single horizontal card; auto-distributes by count
+   so 3 KPIs fill the row as well as 4 (no empty tile). */
+.atcon-kpi {
+  display: flex;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+.atcon-kpi__tile {
+  flex: 1 1 0;
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .atcon-kpi { flex-wrap: wrap; }
+  .atcon-kpi__tile { flex: 1 1 50%; }
+}
+.atcon-kpi__tile {
+  position: relative;
+  padding: 14px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: background 160ms ease;
+}
+.atcon-kpi__tile + .atcon-kpi__tile { border-left: 1px solid var(--line); }
+@media (max-width: 900px) {
+  .atcon-kpi__tile:nth-child(2n+1) { border-left: 0; }
+  .atcon-kpi__tile:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+.atcon-kpi__tile:hover { background: var(--surface-card); }
+.atcon-kpi__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--muted-fg);
+}
+.atcon-kpi__label::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--muted-fg);
+  opacity: 0.4;
+}
+.atcon-kpi__tile--success .atcon-kpi__label::before { background: hsl(152, 69%, 45%); opacity: 1; }
+.atcon-kpi__tile--brand .atcon-kpi__label::before { background: var(--accent); opacity: 1; }
+.atcon-kpi__tile--ink .atcon-kpi__label::before { background: var(--fg); opacity: 1; }
+.atcon-kpi__value {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  font-feature-settings: "tnum", "lnum";
+  line-height: 1;
+}
+
+/* Controls row — search + filter pills */
+.atcon-list__controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Refined search input — replaces the chunky 2px-blue-border default */
+.atcon-list__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  height: 40px;
+  padding: 0 14px 0 40px;
+  flex: 1 1 320px;
+  max-width: 480px;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+.atcon-list__search:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--brand-ring);
+  background: var(--card);
+}
+.atcon-list__search-icon {
+  position: absolute;
+  left: 14px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted-fg);
+  pointer-events: none;
+}
+.atcon-list__search input {
+  flex: 1 1 auto;
+  background: transparent !important;
+  border: 0 !important;
+  outline: none !important;
+  padding: 0 !important;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  color: var(--fg);
+  box-shadow: none !important;
+  height: 38px;
+}
+.atcon-list__search input::placeholder { color: var(--muted-fg); opacity: 0.6; }
+.atcon-list__search input::-webkit-search-cancel-button { display: none; }
+.atcon-list__search-kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted-fg);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  line-height: 1;
+}
+.atcon-list__search-clear {
+  width: 24px; height: 24px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  color: var(--muted-fg);
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.atcon-list__search-clear:hover { background: rgba(0,12,28,0.08); color: var(--fg); }
+
+/* Filter pills */
+.atcon-list__pills {
+  display: inline-flex;
+  align-items: center;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  padding: 3px;
+  height: 40px;
+  gap: 2px;
+}
+.atcon-list__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-fg);
+  text-decoration: none !important;
+  transition: background 140ms ease, color 140ms ease;
+}
+.atcon-list__pill:hover { color: var(--fg); background: rgba(0,12,28,0.04); }
+.atcon-list__pill.is-active {
+  background: var(--fg);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4px 12px -6px rgba(0,12,28,0.35);
+}
+.atcon-list__pill-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.75;
+  letter-spacing: 0.04em;
+}
+.atcon-list__pill.is-active .atcon-list__pill-count { opacity: 0.9; }
+
+/* Table — denser rows, hover left-bar accent, hairline dividers */
+.atcon-table {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+.atcon-table__head {
+  display: grid;
+  grid-template-columns: 1fr 140px 120px 110px;
+  align-items: center;
+  padding: 12px 20px;
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--line);
+  gap: 16px;
+}
+.atcon-table__cell {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-fg);
+}
+.atcon-table__body {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.atcon-table__row {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+  transition: background 160ms ease;
+}
+.atcon-table__row:last-child { border-bottom: 0; }
+.atcon-table__row::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.atcon-table__row:hover { background: rgba(0,101,237,0.035); }
+.atcon-table__row:hover::before { opacity: 1; }
+.atcon-table__link {
+  display: grid;
+  grid-template-columns: 1fr 140px 120px 110px;
+  align-items: center;
+  padding: 12px 20px;
+  text-decoration: none !important;
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  position: relative;
+  gap: 16px;
+}
+.atcon-table__link .atcon-table__cell {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: var(--fg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.atcon-table__title {
+  font-weight: 500;
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.atcon-table__excerpt {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.atcon-table__cell--cat { color: var(--muted-fg) !important; }
+.atcon-table__cell--date {
+  font-family: var(--font-mono) !important;
+  font-size: 12px !important;
+  color: var(--muted-fg) !important;
+  font-feature-settings: "tnum";
+}
+.atcon-table__cell--status {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+}
+.atcon-table__chev {
+  color: var(--muted-fg);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 160ms ease, transform 160ms ease, color 160ms ease;
+  display: inline-flex;
+}
+.atcon-table__row:hover .atcon-table__chev {
+  opacity: 1;
+  transform: translateX(0);
+  color: var(--accent);
+}
+
+/* Media thumbnail in list view */
+.atcon-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  flex-shrink: 0;
+  object-fit: cover;
+}
+.atcon-thumb--file {
+  color: var(--muted-fg);
+  background: var(--surface-card);
+}
+img.atcon-thumb {
+  padding: 0;
+  background: var(--surface-card);
+}
+
+/* Category tag */
+.atcon-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-card);
+  color: var(--accent-deep);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+/* Status pill (Live / Draft) — compact, sentence-case for less shouty */
+.atcon-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px 0 8px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  white-space: nowrap;
+}
+.atcon-status__dot {
+  width: 6px; height: 6px;
+  border-radius: 999px;
+  display: inline-block;
+}
+.atcon-status--live {
+  background: rgba(16,185,129,0.10);
+  color: hsl(152, 69%, 28%);
+}
+.atcon-status--live .atcon-status__dot {
+  background: hsl(152, 69%, 45%);
+  box-shadow: 0 0 0 2px rgba(16,185,129,0.18);
+  animation: atcon-pulse-dot 1.8s ease-in-out infinite;
+}
+.atcon-status--draft {
+  background: var(--muted);
+  color: var(--muted-fg);
+}
+.atcon-status--draft .atcon-status__dot { background: var(--muted-fg); opacity: 0.6; }
+
+/* Seed tools — quiet utility row, not a hero card */
+.atcon-seed {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--muted-fg);
+  margin-left: auto;
+}
+.atcon-seed__label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-fg);
+  margin-right: 2px;
+}
+.atcon-seed__btn {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  border: 0;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, transform 140ms ease;
+}
+.atcon-seed__btn--primary {
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--border);
+}
+.atcon-seed__btn--primary:hover {
+  background: var(--surface-card);
+  border-color: var(--accent);
+  color: var(--accent-deep);
+}
+.atcon-seed__btn--danger {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid transparent;
+}
+.atcon-seed__btn--danger:hover {
+  background: var(--danger-soft, rgba(229,72,77,0.08));
+  border-color: rgba(229,72,77,0.18);
+}
+.atcon-seed__btn:disabled { opacity: 0.5; cursor: wait !important; transform: none !important; }
+.atcon-seed__status {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.atcon-seed__status.is-ok { color: hsl(152, 69%, 30%); }
+.atcon-seed__status.is-err { color: var(--danger); }
+
+/* Empty state */
+.atcon-empty {
+  background: var(--card);
+  border: 1px dashed var(--border);
+  border-radius: var(--r-card);
+  padding: 64px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.atcon-empty__icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(0,101,237,0.10), rgba(132,188,136,0.10));
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.atcon-empty__title {
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+  font-size: 18px !important;
+  letter-spacing: -0.015em !important;
+  color: var(--fg);
+  margin: 0 !important;
+}
+.atcon-empty__sub {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--muted-fg);
+  max-width: 380px;
+  line-height: 1.55;
+}
+
+/* Pagination footer */
+.atcon-list__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 4px;
+  flex-wrap: wrap;
+}
+.atcon-list__count {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted-fg);
+  letter-spacing: 0.04em;
+}
+.atcon-list__pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  padding: 4px;
+}
+.atcon-list__pager-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--fg);
+  text-decoration: none !important;
+  transition: background 140ms ease, color 140ms ease;
+}
+.atcon-list__pager-btn:hover { background: rgba(0,101,237,0.06); color: var(--accent-deep); }
+.atcon-list__pager-btn.is-disabled {
+  color: var(--muted-fg);
+  pointer-events: none;
+  opacity: 0.5;
+}
+.atcon-list__pager-page {
+  padding: 0 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted-fg);
+  letter-spacing: 0.06em;
+}
+.atcon-list__pager-page strong {
+  color: var(--fg);
+  font-weight: 600;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+
+/* Tighten table on narrow screens */
+@media (max-width: 900px) {
+  .atcon-table__head,
+  .atcon-table__link {
+    grid-template-columns: 1fr 120px;
+  }
+  .atcon-table__cell--cat,
+  .atcon-table__cell--date { display: none; }
+  .atcon-list__header { flex-direction: column; align-items: stretch; }
+  .atcon-list__header-actions { justify-content: flex-end; }
 }

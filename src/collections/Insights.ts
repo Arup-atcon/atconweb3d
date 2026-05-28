@@ -124,7 +124,13 @@ export const Insights: CollectionConfig = {
     defaultColumns: ["title", "category", "date", "published"],
     group: "Marketing",
     components: {
-      beforeListTable: ["/components/InsightsAdminTools.tsx#default"],
+      // Custom list view replaces Payload's default — hand-built shell with
+      // header, KPI strip, refined search, status pills, custom table.
+      // The InsightsAdminTools (seed buttons) is imported directly inside
+      // the view since beforeListTable is bypassed by a full view override.
+      views: {
+        list: { Component: "/views/InsightsList/index.tsx#default" },
+      },
     },
   },
   access: {

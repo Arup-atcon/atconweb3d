@@ -607,7 +607,9 @@
     min-height: auto;
   }
   .heroInner {
-    padding: 48px 32px 0;
+    /* Clear the sticky .site-header (~72px tall on mobile) so the back-link
+       circle isn't hidden behind it. */
+    padding: 96px 24px 0;
     justify-content: flex-start;
     gap: 32px;
   }

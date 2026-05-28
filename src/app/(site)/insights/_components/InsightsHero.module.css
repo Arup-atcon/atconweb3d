@@ -34,6 +34,19 @@
   background-color: rgba(0, 0, 0, 0);
 }
 
+/* iOS Safari shows a centered play button overlay when autoplay is blocked
+   by Low Power Mode (even on muted videos). Hide all webkit media controls
+   so only the video frames show. */
+.bgVideo::-webkit-media-controls,
+.bgVideo::-webkit-media-controls-start-playback-button,
+.bgVideo::-webkit-media-controls-overlay-play-button,
+.bgVideo::-webkit-media-controls-panel,
+.bgVideo::-webkit-media-controls-play-button {
+  display: none !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 
 
 /* Top: transparent so the blurred video shows.

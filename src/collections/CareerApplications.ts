@@ -60,6 +60,9 @@ export const CareerApplications: CollectionConfig = {
     defaultColumns: ["fullName", "email", "role", "scanStatus", "status", "submittedAt"],
     description: "Career applications submitted from /career.",
     group: "Submissions",
+    components: {
+      views: { list: { Component: "/views/lists/CareerApplicationsList.tsx#default" } },
+    },
   },
   labels: { singular: "Career Application", plural: "Career Applications" },
   access: {
