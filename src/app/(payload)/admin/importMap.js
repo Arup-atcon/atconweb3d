@@ -41,6 +41,7 @@ import { Logo as Logo_365037afd3f8b635f4f4e172deeb2f05 } from '../../../componen
 import { default as default_bda53c74c78de386ef20aeed5fbe1a14 } from '../../../components/AdminEnhancements.tsx'
 import { AzureClientUploadHandler as AzureClientUploadHandler_635fb302eaf52f6baca4f9f8ad9ce104 } from '@payloadcms/storage-azure/client'
 import { default as default_4a57e7e15ceba30684734291844936d6 } from '../../../views/AnalyticsDashboard/index.tsx'
+import { default as default_0d19c5aa2b038007682f890ae1525104 } from '../../../views/LoginView/index.tsx'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -88,5 +89,6 @@ export const importMap = {
   "/components/AdminEnhancements.tsx#default": default_bda53c74c78de386ef20aeed5fbe1a14,
   "@payloadcms/storage-azure/client#AzureClientUploadHandler": AzureClientUploadHandler_635fb302eaf52f6baca4f9f8ad9ce104,
   "/views/AnalyticsDashboard/index.tsx#default": default_4a57e7e15ceba30684734291844936d6,
+  "/views/LoginView/index.tsx#default": default_0d19c5aa2b038007682f890ae1525104,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

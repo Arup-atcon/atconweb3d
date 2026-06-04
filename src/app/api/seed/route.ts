@@ -291,7 +291,7 @@ const ARTICLES = [
     readTime: 4,
     authorName: "Lana Terra",
     authorRole: "Author",
-    published: true,
+    _status: "published",
   },
   {
     slug: "specialized-medical-ai",
@@ -303,7 +303,7 @@ const ARTICLES = [
       "General-purpose AI models are losing ground to domain-specific systems trained on clinical data. Here’s why specialized medical AI is outperforming the generalists.",
     readTime: 6,
     authorName: "Atcon Research",
-    published: true,
+    _status: "published",
   },
   {
     slug: "agentic-ai-healthcare",
@@ -315,7 +315,7 @@ const ARTICLES = [
       "The next wave of AI in healthcare isn’t answering questions — it’s taking actions. Agentic AI is beginning to manage triage, scheduling, and clinical decision support autonomously.",
     readTime: 7,
     authorName: "Atcon Research",
-    published: true,
+    _status: "published",
   },
   {
     slug: "ai-cybersecurity-defending",
@@ -327,7 +327,7 @@ const ARTICLES = [
       "As attackers automate reconnaissance, phishing, and exploit development with AI, defenders are being forced to match pace. We break down the new threat landscape.",
     readTime: 8,
     authorName: "Atcon Research",
-    published: true,
+    _status: "published",
   },
   {
     slug: "ai-roi-question",
@@ -339,7 +339,7 @@ const ARTICLES = [
       "Most AI projects fail not because the technology doesn’t work — but because no one agreed upfront on what success looks like. A practical framework for measuring real returns.",
     readTime: 5,
     authorName: "Atcon Research",
-    published: true,
+    _status: "published",
   },
   {
     slug: "ai-inference-cost",
@@ -351,7 +351,7 @@ const ARTICLES = [
       "Cloud inference bills are shocking teams that didn’t model their token economics upfront. How to architect AI-native apps that stay profitable as you scale.",
     readTime: 6,
     authorName: "Atcon Research",
-    published: true,
+    _status: "published",
   },
   {
     slug: "agentic-ecommerce-cart",
@@ -363,7 +363,7 @@ const ARTICLES = [
       "AI agents are starting to complete purchases autonomously on behalf of users. What this means for conversion funnels, merchandising, and the future of the buyer journey.",
     readTime: 5,
     authorName: "Atcon Research",
-    published: true,
+    _status: "published",
   },
   {
     slug: "foundation-models-risk",
@@ -375,7 +375,7 @@ const ARTICLES = [
       "Using a foundation model in a regulated environment introduces legal and operational risks most legal teams haven’t caught up to. A clear-eyed look at what enterprises need to know.",
     readTime: 7,
     authorName: "Atcon Research",
-    published: true,
+    _status: "published",
   },
 ];
 

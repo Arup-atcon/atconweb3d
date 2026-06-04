@@ -85,7 +85,7 @@ export function buildFallbackArticle(slug: string): Insight | null {
     authorAvatar: null,
     featuredOnInsights: false,
     order: null,
-    published: true,
+    _status: "published",
     updatedAt: "2026-01-01T00:00:00.000Z",
     createdAt: "2026-01-01T00:00:00.000Z",
   } as unknown as Insight;

@@ -167,6 +167,15 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
             />
           </div>
         </footer>
+
+        {/* RAG chatbot widget — same snippet the Framer pages inject via
+            static-page-html.ts, so /insights/* gets the assistant too. */}
+        <script
+          src="https://ragdemostjsk35s.z50.web.core.windows.net/widget.js"
+          data-tenant="atconglobal"
+          data-api="https://ragdemo-backend.salmonmeadow-58a811a2.francecentral.azurecontainerapps.io"
+          async
+        />
       </body>
     </html>
   );

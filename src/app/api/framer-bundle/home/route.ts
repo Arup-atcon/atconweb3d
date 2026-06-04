@@ -1,9 +1,8 @@
 import {
-  applySubstitutions,
   jsResponse,
   loadSiteSettingsRaw,
   notFoundResponse,
-  readBundle,
+  renderBundle,
   trimOrNull,
 } from "@/lib/framer-bundle-patch";
 
@@ -26,11 +25,13 @@ const ORIGINALS = {
   processStep2: "Build and deploy with transparent milestones and accountability",
   processStep3: "Continuously improve and scale based on real-world results",
   pillarDeepPartnerships: "Deep Partnerships",
-  testimonialsHeading: "WHAT PEOPLE HAVE TO SAY",
+  testimonialsHeading: "What people have to say",
   growthHeading: "GROWTH CREATES COMPLEXITY.",
   problem01Label: "Too Many Tools",
   problem02Label: "Too Many Opinions",
-  problem04Label: "Not enough Ownership",
+  // NOTE: double space between "Many" and "Vendors" is intentional — that's how the bundle stores it.
+  problem03Label: "Too Many  Vendors",
+  problem04Label: "Not enough   Ownership",
   atconGapBody:
     "We sit between strategy and execution. Most technology challenges fall into a gap too technical for business consultants, too strategic for dev teams. That's where ATCON operates.",
   whatWeOfferHeading: "WHAT WE OFFER?",
@@ -56,7 +57,7 @@ const ORIGINALS = {
   stat4Suffix: "Expertise ",
   // Tailored-Solution card (5-step questionnaire). Headline is split into
   // two spans with a <br> between, so the two halves are patched separately.
-  tsEyebrow: "CUSTOM STRATEGY",
+  tsEyebrow: "CUSTOM Strategy",
   tsHeadingLine1: "Discover ",
   tsHeadingLine2: "your tailored solution",
   tsStep1Title: "What's your primary business challenge?",
@@ -68,12 +69,9 @@ const ORIGINALS = {
   tsStep5Subtitle: "Share your details to receive your personalized recommendation",
 };
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const bundle = await readBundle(FILENAME);
-  if (!bundle) return notFoundResponse();
-
   const settings = await loadSiteSettingsRaw();
   const home = ((settings?.home ?? {}) as Record<string, unknown>);
   // Payload flattens nested groups one level deep — `tailoredSolution` lives
@@ -83,9 +81,7 @@ export async function GET() {
   const get = (k: string) => trimOrNull(home[k]);
   const getTs = (k: string) => trimOrNull(ts[k]);
 
-  const patched = applySubstitutions(
-    bundle,
-    [
+  const patched = await renderBundle("home", FILENAME, settings, () => [
       { key: "heroTitle", original: ORIGINALS.heroTitle, newValue: get("heroTitle") },
       { key: "heroSubtitle1", original: ORIGINALS.heroSubtitle1, newValue: get("heroSubtitle1") },
       { key: "heroSubtitle2", original: ORIGINALS.heroSubtitle2, newValue: get("heroSubtitle2") },
@@ -103,6 +99,7 @@ export async function GET() {
       { key: "growthHeading", original: ORIGINALS.growthHeading, newValue: get("growthHeading") },
       { key: "problem01Label", original: ORIGINALS.problem01Label, newValue: get("problem01Label") },
       { key: "problem02Label", original: ORIGINALS.problem02Label, newValue: get("problem02Label") },
+      { key: "problem03Label", original: ORIGINALS.problem03Label, newValue: get("problem03Label") },
       { key: "problem04Label", original: ORIGINALS.problem04Label, newValue: get("problem04Label") },
       { key: "atconGapBody", original: ORIGINALS.atconGapBody, newValue: get("atconGapBody") },
       { key: "whatWeOfferHeading", original: ORIGINALS.whatWeOfferHeading, newValue: get("whatWeOfferHeading") },
@@ -134,9 +131,8 @@ export async function GET() {
       { key: "tsStep5Title", original: ORIGINALS.tsStep5Title, newValue: getTs("step5Title") },
       { key: "tsOptionsSubtitle", original: ORIGINALS.tsOptionsSubtitle, newValue: getTs("optionsSubtitle") },
       { key: "tsStep5Subtitle", original: ORIGINALS.tsStep5Subtitle, newValue: getTs("step5Subtitle") },
-    ],
-    "home",
-  );
+  ]);
 
+  if (patched === null) return notFoundResponse();
   return jsResponse(patched);
 }

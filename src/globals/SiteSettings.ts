@@ -3,31 +3,17 @@ import { revalidatePath } from "next/cache";
 
 const revalidateStaticPages: GlobalAfterChangeHook = ({ doc }) => {
   try {
-    revalidatePath("/");
-    revalidatePath("/career");
-    revalidatePath("/contact-us");
-    revalidatePath("/privacy-policy");
+    // The Framer pages (/, /career, /contact-us, /privacy-policy) and the
+    // framer-bundle/* .mjs routes are now force-dynamic — they read the CMS on
+    // every request, so they need no revalidation here.
+    //
+    // The /insights pages are the only cached (ISR/SSG) routes whose shared
+    // layout renders CMS-driven footer/header. Refresh them on every settings
+    // save so footer/branding edits appear immediately; ISR (revalidate=60) is
+    // the backstop. The [slug] articles are SSG, so revalidate the whole
+    // dynamic route with type "page" to cover every article.
     revalidatePath("/insights");
-    // Home page Framer JS bundle — patched with hero text from CMS.
-    revalidatePath(
-      "/framerusercontent.com/sites/1o2Ukhm1NsMrFAB3QVJ2Gv/3uK3CXKBNaQmyorORZhx0JieVhksGi_ZwFwhr511YqE.CFh7j26e.mjs",
-    );
-    // Shared-lib bundle (header + footer + contact info, loaded by all pages).
-    revalidatePath(
-      "/framerusercontent.com/sites/1o2Ukhm1NsMrFAB3QVJ2Gv/shared-lib.h-DFGwMv.mjs",
-    );
-    // Career page bundle.
-    revalidatePath(
-      "/framerusercontent.com/sites/1o2Ukhm1NsMrFAB3QVJ2Gv/9Tg_9GcXIR2rmm0Kd3ZuVBpwkuPJupXgtw-yZirp3rE.CT_Ngurp.mjs",
-    );
-    // Contact-us page bundle.
-    revalidatePath(
-      "/framerusercontent.com/sites/1o2Ukhm1NsMrFAB3QVJ2Gv/9C7BbYnucbO579Z6DUqfC2X8EXR4t5eaWd47CnDYH3A.B7hRvZiE.mjs",
-    );
-    // Privacy-policy page bundle.
-    revalidatePath(
-      "/framerusercontent.com/sites/1o2Ukhm1NsMrFAB3QVJ2Gv/qQS_bwBV2dzFseXfBye4fNzFD29DyZMJfEDhkulwfEs.CGkj82B8.mjs",
-    );
+    revalidatePath("/insights/[slug]", "page");
   } catch {
     // Hook may run outside a Next.js request (CLI / migration / seed).
   }
@@ -230,8 +216,9 @@ export const SiteSettings: GlobalConfig = {
                 { name: "testimonialsHeading", type: "text", maxLength: 60, admin: { description: "Testimonials section heading (CSS may uppercase it). Default: \"WHAT PEOPLE HAVE TO SAY\"" } },
                 { name: "service5Description", type: "textarea", maxLength: 140, admin: { description: "Description for the \"Automate Operations\" service card. Default: \"Reduce friction and manual effort intelligently.\"" } },
                 { name: "growthHeading", type: "text", maxLength: 80, admin: { description: "Section heading above the problem grid. Default: \"GROWTH CREATES COMPLEXITY.\"" } },
-                { name: "problem01Label", type: "text", maxLength: 40, admin: { description: "Problem 01 label. Default: \"Too Many Tools\". NOTE: replacing this also affects Problem 03 because Framer's bundle uses it as the shared component default for both." } },
+                { name: "problem01Label", type: "text", maxLength: 40, admin: { description: "Problem 01 label. Default: \"Too Many Tools\"" } },
                 { name: "problem02Label", type: "text", maxLength: 40, admin: { description: "Problem 02 label. Default: \"Too Many Opinions\"" } },
+                { name: "problem03Label", type: "text", maxLength: 40, admin: { description: "Problem 03 label. Default: \"Too Many Vendors\"" } },
                 { name: "problem04Label", type: "text", maxLength: 40, admin: { description: "Problem 04 label. Default: \"Not enough Ownership\"" } },
                 { name: "atconGapBody", type: "textarea", maxLength: 400, admin: { description: "Body copy under \"THIS IS WHERE ATCON COMES IN\". Default: \"We sit between strategy and execution. Most technology challenges fall into a gap too technical for business consultants, too strategic for dev teams. That's where ATCON operates.\"" } },
                 { name: "whatWeOfferHeading", type: "text", maxLength: 60, admin: { description: "Section heading for the services row. Default: \"WHAT WE OFFER?\"" } },
@@ -291,16 +278,6 @@ export const SiteSettings: GlobalConfig = {
                 { name: "ctaSecondaryLabel", type: "text", maxLength: 30, admin: { description: "Default: \"See Opportunities\"" } },
               ],
             },
-            {
-              name: "careerContent",
-              type: "group",
-              fields: [
-                { name: "valueProp1", type: "text", maxLength: 80, admin: { description: "Default: \"A network of like-minded professionals\"" } },
-                { name: "valueProp2Title", type: "text", maxLength: 40, admin: { description: "Default: \"Senior Experts\"" } },
-                { name: "valueProp2Body", type: "textarea", maxLength: 140, admin: { description: "Default: \"People who can think, advise, and deliver.\"" } },
-                { name: "valueProp3", type: "text", maxLength: 80, admin: { description: "Default: \"Think in systems, not tasks\"" } },
-              ],
-            },
           ],
         },
         {
@@ -321,6 +298,8 @@ export const SiteSettings: GlobalConfig = {
               fields: [
                 { name: "introHeading", type: "text", maxLength: 60, admin: { description: "Default: \"WHo we work with\"" } },
                 { name: "introBody", type: "textarea", maxLength: 240, admin: { description: "Default: \"We work best with leaders who see the gap between where they are and where they need to be and are serious about closing it.\"" } },
+                { name: "formHeading", type: "text", maxLength: 60, admin: { description: "Contact form heading. Default: \"Share your challenge.\"" } },
+                { name: "formSubmitLabel", type: "text", maxLength: 30, admin: { description: "Contact form submit button. Default: \"Send Inquiry\"" } },
               ],
             },
           ],

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { draftMode } from "next/headers";
 
+import PreviewListener from "@/components/PreviewListener";
 import { RichText } from "@/lib/payload-richtext";
 import { buildToc } from "@/lib/insights-toc";
 import {
@@ -88,7 +90,8 @@ function SocialIcon({ name }: { name: "linkedin" | "x" | "instagram" | "facebook
 
 export default async function InsightDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const insight = await getInsightBySlug(slug);
+  const { isEnabled: isDraft } = await draftMode();
+  const insight = await getInsightBySlug(slug, { draft: isDraft });
   if (!insight) notFound();
 
   const cover =
@@ -106,6 +109,7 @@ export default async function InsightDetailPage({ params }: PageProps) {
 
   return (
     <article className={styles.article}>
+      {isDraft ? <PreviewListener /> : null}
       <header className={styles.hero}>
         {cover?.url ? (
           <div className={styles.heroImage}>

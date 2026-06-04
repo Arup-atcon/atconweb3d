@@ -176,6 +176,18 @@ function replaceAll(haystack: string, needle: string, replacement: string): stri
   return haystack.split(needle).join(replacement);
 }
 
+// Replace a Framer-original body string with the CMS value, matching both the
+// literal text and its HTML-escaped form (Framer usually emits literal UTF-8,
+// but some characters may be entity-encoded in the exported static HTML).
+function replaceBodyText(html: string, original: string, newValue: string | null): string {
+  if (!newValue || newValue === original) return html;
+  const safe = htmlTextEscape(newValue);
+  let out = replaceAll(html, original, safe);
+  const escapedOriginal = htmlTextEscape(original);
+  if (escapedOriginal !== original) out = replaceAll(out, escapedOriginal, safe);
+  return out;
+}
+
 const CURSOR_POINTER_STYLE = `<style data-cursor-overrides="atcon">
 a[href], button, [role="button"], [tabindex="0"],
 [data-framer-name*="Apply" i], [data-framer-name*="More Detail" i],
@@ -435,6 +447,10 @@ const MOBILE_MENU_BLOCK = `<style data-atcon-mobile-menu="">
 })();
 </script>`;
 
+// RAG chatbot widget — loaded on every Framer-rendered public page (the same
+// snippet also lives in the (site) React layout so /insights/* gets it too).
+const RAG_WIDGET_SCRIPT = `<script src="https://ragdemostjsk35s.z50.web.core.windows.net/widget.js" data-tenant="atconglobal" data-api="https://ragdemo-backend.salmonmeadow-58a811a2.francecentral.azurecontainerapps.io" async></script>`;
+
 function applySubstitutions(
   html: string,
   page: PageKey,
@@ -443,35 +459,14 @@ function applySubstitutions(
   let out = html;
 
   out = out.replace("</head>", `${CURSOR_POINTER_STYLE}</head>`);
-  out = out.replace("</body>", `${MOBILE_MENU_BLOCK}</body>`);
+  out = out.replace("</body>", `${MOBILE_MENU_BLOCK}${RAG_WIDGET_SCRIPT}</body>`);
 
   // -------------------------------------------------------------------------
-  // STATIC HTML BODY TEXT SUBSTITUTIONS — PERMANENTLY DISABLED.
+  // SEO substitutions (<head>) — run FIRST and only against head meta tags.
+  // <head> is not touched by Framer hydration, so these are plain replaces.
+  // Running before the body pass matters: the home hero copy also appears
+  // inside <title>, and the body pass below is scoped away from <head>.
   // -------------------------------------------------------------------------
-  // Every string we tried (footer email/address/phones, header/footer CTAs,
-  // home services/process/pillars/testimonials heading, hero title/subtitle/
-  // CTAs) appears inside Framer's JS bundles (shared-lib.h-DFGwMv.mjs and the
-  // home page bundle). Framer's hydration re-renders these from its config on
-  // the client and overwrites any server-side substitution after a brief
-  // flash. We also tried full server-side splicing of the hero/footer DOM
-  // with React components — same result: Framer's client-side React
-  // reconciliation overwrites our DOM on hydration.
-  //
-  // The only paths known to work for editing Framer-page body content are:
-  //   1. Patching Framer's JS bundles directly (per-field surgery in the
-  //      minified .mjs files), same pattern as the existing form-submission
-  //      patches documented in CMS_UI_HANDOFF.md.
-  //   2. Re-publishing the page in Framer with new copy.
-  //   3. Replacing the page entirely with a native Next.js React page.
-  //
-  // The non-functional fields remain in SiteSettings (marked ⚠ in admin) so
-  // they're available for future bundle-patching work without a schema
-  // migration. For now, edits there have no visible effect on Framer pages
-  // (they DO drive /insights/* where the layout is React-rendered).
-  // -------------------------------------------------------------------------
-
-  // SEO substitutions stay enabled — <head> tags are not touched by Framer
-  // hydration, so these continue to work as text replacements.
   const seo = subs.seo[page];
   const originalTitle = ORIGINALS.titleByPage[page];
   if (seo.title && seo.title !== originalTitle) {
@@ -498,8 +493,59 @@ function applySubstitutions(
     );
   }
 
+  // -------------------------------------------------------------------------
+  // BODY TEXT SUBSTITUTIONS — RE-ENABLED, scoped to <body>.
+  // -------------------------------------------------------------------------
+  // These previously flashed: server-substituted HTML text was reverted to the
+  // bundle's original on hydration, because Framer re-renders body text from
+  // its JS bundle and that bundle held the ORIGINAL value. Now the matching
+  // framer-bundle/* routes patch the SAME CMS value into the .mjs bundles, so
+  // the static HTML and the hydrated bundle agree — no flash. Scoped to the
+  // <body> region so copy that also appears in <head> (e.g. the home hero
+  // title inside <title>) cannot leak into the SEO tags above.
+  // NOTE: only CONTIGUOUS text is patchable here. Framer fragments some
+  // headline copy (career/contact hero) across multiple spans, so those are
+  // patched via the .mjs bundle only and may briefly flash if customized.
+  // Keep these originals in sync with the framer-bundle/* route ORIGINALS.
+  const headEnd = out.indexOf("</head>");
+  const head = headEnd === -1 ? "" : out.slice(0, headEnd);
+  let body = headEnd === -1 ? out : out.slice(headEnd);
+
+  // Shared header/footer — present on every Framer page.
+  body = replaceBodyText(body, ORIGINALS.footerEmail, subs.footerEmail);
+  body = replaceBodyText(body, ORIGINALS.address, subs.address);
+  body = replaceBodyText(body, ORIGINALS.primaryPhone, subs.primaryPhone);
+  body = replaceBodyText(body, ORIGINALS.secondaryPhone, subs.secondaryPhone);
+  body = replaceBodyText(body, ORIGINALS.headerCta, subs.headerCta);
+  body = replaceBodyText(body, ORIGINALS.footerEyebrow, subs.footerEyebrow);
+  body = replaceBodyText(body, ORIGINALS.footerCtaButton, subs.footerCtaButton);
+
+  // Home-page hero / services / process / pillars — only present in index.html.
+  if (page === "home") {
+    const h = subs.home;
+    body = replaceBodyText(body, ORIGINALS.home.heroTitle, h.heroTitle);
+    body = replaceBodyText(body, ORIGINALS.home.heroSubtitle1, h.heroSubtitle1);
+    body = replaceBodyText(body, ORIGINALS.home.heroSubtitle2, h.heroSubtitle2);
+    body = replaceBodyText(body, ORIGINALS.home.ctaPrimaryLabel, h.ctaPrimaryLabel);
+    body = replaceBodyText(body, ORIGINALS.home.ctaSecondaryLabel, h.ctaSecondaryLabel);
+    body = replaceBodyText(body, ORIGINALS.home.service4Title, h.service4Title);
+    body = replaceBodyText(body, ORIGINALS.home.service5Title, h.service5Title);
+    body = replaceBodyText(body, ORIGINALS.home.processStep1, h.processStep1);
+    body = replaceBodyText(body, ORIGINALS.home.processStep2, h.processStep2);
+    body = replaceBodyText(body, ORIGINALS.home.processStep3, h.processStep3);
+    body = replaceBodyText(body, ORIGINALS.home.pillarDeepPartnerships, h.pillarDeepPartnerships);
+    body = replaceBodyText(body, ORIGINALS.home.testimonialsHeading, h.testimonialsHeading);
+  }
+
+  out = head + body;
+
   return out;
 }
+
+// Memo of the fully-patched HTML, keyed per file on the substitution values.
+// Re-patching only happens when CMS settings change; otherwise the patched
+// page is reused instead of re-running ~20 string replaces over a large file.
+const htmlOutputMemo = new Map<string, { key: string; html: string }>();
 
 export async function renderStaticPage(
   fileName: string,
@@ -509,15 +555,24 @@ export async function renderStaticPage(
     readStaticHtml(fileName),
     loadSiteSettings(),
   ]);
-  return applySubstitutions(raw, page, subs);
+  // Key on the page + substitution values + raw length: any CMS change or a
+  // re-deployed HTML file (different length, or new process) busts the memo.
+  const key = `${page}|${raw.length}|${JSON.stringify(subs)}`;
+  const hit = htmlOutputMemo.get(fileName);
+  if (hit && hit.key === key) return hit.html;
+  const html = applySubstitutions(raw, page, subs);
+  htmlOutputMemo.set(fileName, { key, html });
+  return html;
 }
 
 export function staticHtmlResponse(html: string): Response {
   return new Response(html, {
     headers: {
       "content-type": "text/html; charset=utf-8",
+      // Edits must surface immediately: no shared cache may hold a stale page.
+      // The route is dynamic + memoized, so serving fresh is cheap.
       "cache-control":
-        "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
+        "public, max-age=0, s-maxage=0, stale-while-revalidate=30",
     },
   });
 }

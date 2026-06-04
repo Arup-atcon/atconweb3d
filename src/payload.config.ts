@@ -56,6 +56,12 @@ export default buildConfig({
         dashboard: {
           Component: "/views/AnalyticsDashboard/index.tsx#default",
         },
+        // Fully replace the login screen with our premium split-screen
+        // "Sign in with Microsoft" view. The email/password form is disabled
+        // on the users collection, so Entra ID is the only way in.
+        login: {
+          Component: "/views/LoginView/index.tsx#default",
+        },
       },
     },
   },
