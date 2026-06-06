@@ -16,7 +16,7 @@
     "payload": "payload"
   },
   "dependencies": {
-    "@atconglobal/platform-ui": "file:../atcon-platform-ui",
+    "@atconglobal/platform-ui": "file:./vendor/atcon-platform-ui",
     "@azure/storage-blob": "^12.31.0",
     "@payloadcms/db-postgres": "^3.84.1",
     "@payloadcms/next": "^3.0.0",
@@ -27,6 +27,7 @@
     "d3-geo": "^3.1.1",
     "geoip-lite": "^2.0.2",
     "graphql": "^16.8.1",
+    "lucide-react": "^0.460.0",
     "mammoth": "^1.12.0",
     "next": "^16.0.0",
     "payload": "^3.0.0",
