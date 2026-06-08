@@ -1,9 +1,8 @@
 import {
-  applySubstitutions,
   jsResponse,
   loadSiteSettingsRaw,
   notFoundResponse,
-  readBundle,
+  renderBundle,
   trimOrNull,
 } from "@/lib/framer-bundle-patch";
 
@@ -19,29 +18,23 @@ const ORIGINALS = {
   footerCtaButton: "Coffee’s on us, let’s talk",
 };
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const bundle = await readBundle(FILENAME);
-  if (!bundle) return notFoundResponse();
-
   const settings = await loadSiteSettingsRaw();
   const contact = ((settings?.contact ?? {}) as Record<string, unknown>);
   const branding = ((settings?.branding ?? {}) as Record<string, unknown>);
 
-  const patched = applySubstitutions(
-    bundle,
-    [
-      { key: "footerEmail", original: ORIGINALS.footerEmail, newValue: trimOrNull(settings?.footerEmail) },
-      { key: "address", original: ORIGINALS.address, newValue: trimOrNull(contact.address) },
-      { key: "primaryPhone", original: ORIGINALS.primaryPhone, newValue: trimOrNull(contact.primaryPhone) },
-      { key: "secondaryPhone", original: ORIGINALS.secondaryPhone, newValue: trimOrNull(contact.secondaryPhone) },
-      { key: "headerCta", original: ORIGINALS.headerCta, newValue: trimOrNull(branding.headerCta) },
-      { key: "footerEyebrow", original: ORIGINALS.footerEyebrow, newValue: trimOrNull(branding.footerEyebrow) },
-      { key: "footerCtaButton", original: ORIGINALS.footerCtaButton, newValue: trimOrNull(branding.footerCtaButton) },
-    ],
-    "shared",
-  );
+  const patched = await renderBundle("shared", FILENAME, settings, () => [
+    { key: "footerEmail", original: ORIGINALS.footerEmail, newValue: trimOrNull(settings?.footerEmail) },
+    { key: "address", original: ORIGINALS.address, newValue: trimOrNull(contact.address) },
+    { key: "primaryPhone", original: ORIGINALS.primaryPhone, newValue: trimOrNull(contact.primaryPhone) },
+    { key: "secondaryPhone", original: ORIGINALS.secondaryPhone, newValue: trimOrNull(contact.secondaryPhone) },
+    { key: "headerCta", original: ORIGINALS.headerCta, newValue: trimOrNull(branding.headerCta) },
+    { key: "footerEyebrow", original: ORIGINALS.footerEyebrow, newValue: trimOrNull(branding.footerEyebrow) },
+    { key: "footerCtaButton", original: ORIGINALS.footerCtaButton, newValue: trimOrNull(branding.footerCtaButton) },
+  ]);
 
+  if (patched === null) return notFoundResponse();
   return jsResponse(patched);
 }

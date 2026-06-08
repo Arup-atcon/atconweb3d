@@ -6,11 +6,14 @@ export type Channel = "Direct" | "Search" | "Social" | "Other";
 
 export const CHANNELS: Channel[] = ["Direct", "Search", "Social", "Other"];
 
+// Cohesive palette walking the Atcon cool gradient (blue -> green). Moderate
+// chroma keeps it precise, not childish; "Other" is a quiet tinted neutral so
+// it recedes in the stack even when it is the largest series.
 export const CHANNEL_COLOR: Record<Channel, string> = {
-  Direct: "oklch(0.55 0.18 255)",
-  Search: "oklch(0.7 0.14 195)",
-  Social: "oklch(0.72 0.16 130)",
-  Other: "oklch(0.7 0.04 255)",
+  Direct: "oklch(0.58 0.15 256)", // Atcon blue
+  Search: "oklch(0.68 0.12 232)", // azure step
+  Social: "oklch(0.76 0.11 168)", // Atcon green
+  Other: "oklch(0.71 0.03 256)", // quiet slate — low chroma, still clearly readable
 };
 
 export function categorizeReferrer(referrer: string | null | undefined): Channel {

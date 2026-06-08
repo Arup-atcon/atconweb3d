@@ -23,6 +23,9 @@ import * as migration_20260517_230000_site_settings_tailored_solution from './20
 import * as migration_20260518_120000_insights_order_featured from './20260518_120000_insights_order_featured';
 import * as migration_20260518_140000_insights_body_blocks from './20260518_140000_insights_body_blocks';
 import * as migration_20260523_100000_insights_category_add_ai from './20260523_100000_insights_category_add_ai';
+import * as migration_20260604_185559_live_preview_drafts from './20260604_185559_live_preview_drafts';
+import * as migration_20260604_190000_drafts_nullable_fields from './20260604_190000_drafts_nullable_fields';
+import * as migration_20260605_010000_cms_field_reconciliation from './20260605_010000_cms_field_reconciliation';
 
 export const migrations = [
   {
@@ -73,7 +76,7 @@ export const migrations = [
   {
     up: migration_20260515_054811.up,
     down: migration_20260515_054811.down,
-    name: '20260515_054811'
+    name: '20260515_054811',
   },
   {
     up: migration_20260516_120000_jobs.up,
@@ -149,5 +152,20 @@ export const migrations = [
     up: migration_20260523_100000_insights_category_add_ai.up,
     down: migration_20260523_100000_insights_category_add_ai.down,
     name: '20260523_100000_insights_category_add_ai',
+  },
+  {
+    up: migration_20260604_185559_live_preview_drafts.up,
+    down: migration_20260604_185559_live_preview_drafts.down,
+    name: '20260604_185559_live_preview_drafts'
+  },
+  {
+    up: migration_20260604_190000_drafts_nullable_fields.up,
+    down: migration_20260604_190000_drafts_nullable_fields.down,
+    name: '20260604_190000_drafts_nullable_fields',
+  },
+  {
+    up: migration_20260605_010000_cms_field_reconciliation.up,
+    down: migration_20260605_010000_cms_field_reconciliation.down,
+    name: '20260605_010000_cms_field_reconciliation',
   },
 ];

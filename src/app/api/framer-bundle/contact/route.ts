@@ -1,9 +1,8 @@
 import {
-  applySubstitutions,
   jsResponse,
   loadSiteSettingsRaw,
   notFoundResponse,
-  readBundle,
+  renderBundle,
   trimOrNull,
 } from "@/lib/framer-bundle-patch";
 
@@ -16,28 +15,26 @@ const ORIGINALS = {
   introHeading: "WHo we work with",
   introBody:
     "We work best with leaders who see the gap between where they are and where they need to be and are serious about closing it.",
+  formHeading: "Share your challenge.",
+  formSubmitLabel: "Send Inquiry",
 };
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const bundle = await readBundle(FILENAME);
-  if (!bundle) return notFoundResponse();
-
   const settings = await loadSiteSettingsRaw();
   const hero = ((settings?.contactHero ?? {}) as Record<string, unknown>);
   const content = ((settings?.contactContent ?? {}) as Record<string, unknown>);
 
-  const patched = applySubstitutions(
-    bundle,
-    [
-      { key: "heroTitle", original: ORIGINALS.heroTitle, newValue: trimOrNull(hero.title) },
-      { key: "heroSubtitle", original: ORIGINALS.heroSubtitle, newValue: trimOrNull(hero.subtitle) },
-      { key: "introHeading", original: ORIGINALS.introHeading, newValue: trimOrNull(content.introHeading) },
-      { key: "introBody", original: ORIGINALS.introBody, newValue: trimOrNull(content.introBody) },
-    ],
-    "contact",
-  );
+  const patched = await renderBundle("contact", FILENAME, settings, () => [
+    { key: "heroTitle", original: ORIGINALS.heroTitle, newValue: trimOrNull(hero.title) },
+    { key: "heroSubtitle", original: ORIGINALS.heroSubtitle, newValue: trimOrNull(hero.subtitle) },
+    { key: "introHeading", original: ORIGINALS.introHeading, newValue: trimOrNull(content.introHeading) },
+    { key: "introBody", original: ORIGINALS.introBody, newValue: trimOrNull(content.introBody) },
+    { key: "formHeading", original: ORIGINALS.formHeading, newValue: trimOrNull(content.formHeading) },
+    { key: "formSubmitLabel", original: ORIGINALS.formSubmitLabel, newValue: trimOrNull(content.formSubmitLabel) },
+  ]);
 
+  if (patched === null) return notFoundResponse();
   return jsResponse(patched);
 }

@@ -41,6 +41,10 @@ src/payload-types.ts
 # TypeScript incremental build cache
 tsconfig.tsbuildinfo
 
+# CI deploy artifact (built locally / in CI, never committed)
+*.zip
+deploy.zip
+
 # Internal docs / dev-only artifacts (not for the deployed repo)
 CMS_UI_HANDOFF.md
 DESIGN.md

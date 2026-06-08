@@ -58,6 +58,38 @@ export async function readBundle(filename: string): Promise<string | null> {
   }
 }
 
+// In-process memo of patched bundles, keyed by route. Invalidated whenever the
+// site-settings global's `updatedAt` changes, so a CMS save is reflected on the
+// very next request — while unchanged settings reuse the already-patched output
+// instead of re-reading + re-substituting the (up to ~1.3 MB) bundle on every
+// request. The cache is per-process and cleared on each deploy/restart, so a
+// re-published Framer bundle is always read fresh.
+const bundleMemo = new Map<string, { version: string; output: string }>();
+
+export async function renderBundle(
+  routeKey: string,
+  filename: string,
+  settings: Record<string, unknown> | null,
+  buildSpecs: () => SubstitutionSpec[],
+): Promise<string | null> {
+  const updatedAt = settings?.updatedAt;
+  const version = typeof updatedAt === "string" ? updatedAt : null;
+  const cached = bundleMemo.get(routeKey);
+  // Serve from memo when it's fresh (version matches). Also serve the last
+  // known-good output when settings failed to load (version === null) so a
+  // transient DB hiccup never reverts the live site to the unpatched originals.
+  if (cached && (version === null || cached.version === version)) {
+    return cached.output;
+  }
+  const bundle = await readBundle(filename);
+  if (bundle === null) return null;
+  const output = applySubstitutions(bundle, buildSpecs(), routeKey);
+  // Only memoize when there's a version to invalidate against; otherwise leave
+  // the cache untouched and re-patch next time (correctness over caching).
+  if (version !== null) bundleMemo.set(routeKey, { version, output });
+  return output;
+}
+
 export async function loadSiteSettingsRaw(): Promise<Record<string, unknown> | null> {
   try {
     const payload = await getPayloadSafe();
@@ -76,8 +108,10 @@ export function jsResponse(body: string): Response {
   return new Response(body, {
     headers: {
       "content-type": "application/javascript; charset=utf-8",
+      // Edits must surface immediately: no shared cache may hold a stale copy.
+      // The handler is now dynamic + memoized, so serving fresh is cheap.
       "cache-control":
-        "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
+        "public, max-age=0, s-maxage=0, stale-while-revalidate=30",
     },
   });
 }

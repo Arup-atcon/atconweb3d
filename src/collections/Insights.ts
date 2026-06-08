@@ -5,6 +5,8 @@ import type {
   CollectionConfig,
 } from "payload";
 import { revalidatePath } from "next/cache";
+import { authenticatedOrPublished } from "../access/authenticatedOrPublished";
+import { buildPreviewUrl } from "../lib/preview";
 
 // Block vocabulary for the Insights body. Editors stack these freely to match
 // the Figma showcase layout — every section type the design uses is here, so
@@ -95,6 +97,12 @@ const ImageBlock: Block = {
 };
 
 const revalidateOnChange: CollectionAfterChangeHook = ({ doc, previousDoc }) => {
+  // With drafts enabled, afterChange fires on every autosave too. Only bust the
+  // public ISR cache when the PUBLISHED state changes — i.e. the doc is (or was)
+  // published. Pure draft autosaves leave the live site cache untouched.
+  if (doc?._status !== "published" && previousDoc?._status !== "published") {
+    return doc;
+  }
   try {
     revalidatePath("/insights");
     if (doc?.slug) revalidatePath(`/insights/${doc.slug}`);
@@ -121,8 +129,20 @@ export const Insights: CollectionConfig = {
   slug: "insights",
   admin: {
     useAsTitle: "title",
-    defaultColumns: ["title", "category", "date", "published"],
+    defaultColumns: ["title", "category", "date", "_status"],
     group: "Marketing",
+    // Live Preview — renders the real /insights/<slug> route in an admin iframe
+    // with a mobile/tablet/desktop width switcher. The URL points at the
+    // draft-enabling preview route, which authorises via the admin session.
+    livePreview: {
+      url: ({ data }) =>
+        buildPreviewUrl(process.env.NEXT_PUBLIC_SERVER_URL ?? "", "insights", String(data?.slug ?? "")),
+      breakpoints: [
+        { name: "mobile", label: "Mobile", width: 390, height: 844 },
+        { name: "tablet", label: "Tablet", width: 768, height: 1024 },
+        { name: "desktop", label: "Desktop", width: 1440, height: 900 },
+      ],
+    },
     components: {
       // Custom list view replaces Payload's default — hand-built shell with
       // header, KPI strip, refined search, status pills, custom table.
@@ -134,7 +154,15 @@ export const Insights: CollectionConfig = {
     },
   },
   access: {
-    read: () => true,
+    read: authenticatedOrPublished,
+  },
+  // Native drafts: adds the `_status` (draft|published) field, a versions table,
+  // and autosave. Pairs with Live Preview and gives editors a real
+  // edit-then-publish workflow instead of the old `published` checkbox.
+  versions: {
+    drafts: {
+      autosave: { interval: 375 },
+    },
   },
   hooks: {
     afterChange: [revalidateOnChange],
@@ -229,12 +257,6 @@ export const Insights: CollectionConfig = {
       type: "upload",
       relationTo: "media",
       admin: { description: "Square portrait. Rendered at 156px with corner-rounded frame." },
-    },
-    {
-      name: "published",
-      type: "checkbox",
-      defaultValue: false,
-      index: true,
     },
     {
       name: "featuredOnInsights",

@@ -54,7 +54,7 @@ export async function listInsights(opts?: {
   try {
     const payload = await getPayloadSafe();
     if (!payload) return [];
-    const where: Record<string, unknown> = { published: { equals: true } };
+    const where: Record<string, unknown> = { _status: { equals: "published" } };
     if (opts?.category) {
       where.category = { equals: opts.category };
     }
@@ -85,7 +85,7 @@ export async function getFeaturedInsight(): Promise<InsightListItem | null> {
       collection: "insights",
       where: {
         and: [
-          { published: { equals: true } },
+          { _status: { equals: "published" } },
           { featuredOnInsights: { equals: true } },
         ],
       } as never,
@@ -96,7 +96,7 @@ export async function getFeaturedInsight(): Promise<InsightListItem | null> {
     if (pinned.docs[0]) return pinned.docs[0] as InsightListItem;
     const latest = await payload.find({
       collection: "insights",
-      where: { published: { equals: true } },
+      where: { _status: { equals: "published" } },
       sort: "-date",
       limit: 1,
       depth: 1,
@@ -108,22 +108,47 @@ export async function getFeaturedInsight(): Promise<InsightListItem | null> {
   }
 }
 
-export async function getInsightBySlug(slug: string): Promise<Insight | null> {
+export async function getInsightBySlug(
+  slug: string,
+  opts?: { draft?: boolean },
+): Promise<Insight | null> {
   try {
     const payload = await getPayloadSafe();
-    if (!payload) return buildFallbackArticle(slug);
+    if (!payload) return opts?.draft ? null : buildFallbackArticle(slug);
+
+    if (opts?.draft) {
+      // Preview: return the latest version (draft included).
+      const draftRes = await payload.find({
+        collection: "insights",
+        draft: true,
+        where: { slug: { equals: slug } },
+        limit: 1,
+        depth: 2,
+      });
+      if (draftRes.docs[0]) return draftRes.docs[0];
+      // No version row yet (content migrated before drafts existed, not yet
+      // re-saved) — fall back to the current saved doc so preview isn't a 404.
+      // Never the canned placeholder: the editor must see their real content.
+      const savedRes = await payload.find({
+        collection: "insights",
+        where: { slug: { equals: slug } },
+        limit: 1,
+        depth: 2,
+      });
+      return savedRes.docs[0] ?? null;
+    }
+
+    // Public: published-only.
     const { docs } = await payload.find({
       collection: "insights",
-      where: {
-        and: [{ slug: { equals: slug } }, { published: { equals: true } }],
-      },
+      where: { and: [{ slug: { equals: slug } }, { _status: { equals: "published" } }] },
       limit: 1,
       depth: 2,
     });
     return docs[0] ?? buildFallbackArticle(slug);
   } catch (err) {
     console.warn("[insights] getInsightBySlug failed:", (err as Error).message);
-    return buildFallbackArticle(slug);
+    return opts?.draft ? null : buildFallbackArticle(slug);
   }
 }
 
@@ -134,7 +159,7 @@ export async function listInsightSlugs(): Promise<string[]> {
     if (!payload) return fallbackSlugs;
     const { docs } = await payload.find({
       collection: "insights",
-      where: { published: { equals: true } },
+      where: { _status: { equals: "published" } },
       limit: 1000,
       depth: 0,
       pagination: false,
