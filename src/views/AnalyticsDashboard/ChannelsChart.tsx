@@ -1,438 +1,327 @@
 "use client";
 
 import * as React from "react";
+import { useState } from "react";
 import { CHANNELS, CHANNEL_COLOR, type Channel, type ChannelDay } from "./channels";
-
-const W = 720;
-const H = 280;
-const PAD = { top: 16, right: 18, bottom: 30, left: 40 };
-const INNER_W = W - PAD.left - PAD.right;
-const INNER_H = H - PAD.top - PAD.bottom;
 
 type Props = {
   days: ChannelDay[];
   total: number;
 };
 
+// Tinted neutrals (toward the brand navy hue) so nothing reads as flat grey.
+const INK = "oklch(0.32 0.03 258)";
+const MUTED = "oklch(0.52 0.025 258)";
+const FAINT = "oklch(0.62 0.02 258)";
+const GRID = "oklch(0.32 0.03 258 / 0.07)";
+const BASELINE = "oklch(0.32 0.03 258 / 0.14)";
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+const OKLCH_RE = /oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)/;
+
+// Round to 2dp to keep generated SVG path strings compact (svg-precision).
+const r2 = (x: number) => Math.round(x * 100) / 100;
+
+// Brighten an oklch(L C H) string for the top stop of a bar gradient: a touch
+// more light, a touch less chroma, giving each segment a soft vertical sheen.
+function lighten(oklch: string, dL = 0.07, cScale = 0.82): string {
+  const m = oklch.match(OKLCH_RE);
+  if (!m) return oklch;
+  const L = Math.min(0.95, parseFloat(m[1]) + dL);
+  const C = (parseFloat(m[2]) * cScale).toFixed(3);
+  return `oklch(${L.toFixed(3)} ${C} ${m[3]})`;
+}
+
+// "2026-05-23" -> "May 23" (no Date parsing; the string is already normalized).
+function shortDate(iso: string): string {
+  const [, mm, dd] = iso.split("-");
+  const mi = parseInt(mm, 10) - 1;
+  return `${MONTHS[mi] ?? mm} ${parseInt(dd, 10)}`;
+}
+
+const SCOPED_CSS = `
+.ch-bars { animation: ch-rise 620ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes ch-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.ch-seg { transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+.ch-col { transition: opacity 180ms ease-out; }
+.ch-chip { transition: background 180ms ease-out, transform 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+.ch-chip:hover { background: oklch(0.58 0.02 258 / 0.06); }
+@media (prefers-reduced-motion: reduce) {
+  .ch-bars { animation: none; }
+  .ch-seg, .ch-col, .ch-chip { transition: none; }
+}
+`;
+
 export default function ChannelsChart({ days, total }: Props) {
-  const svgRef = React.useRef<SVGSVGElement>(null);
-  const [hoverIdx, setHoverIdx] = React.useState<number | null>(null);
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [hoverChannel, setHoverChannel] = useState<Channel | null>(null);
 
-  const max = Math.max(
-    1,
-    ...days.flatMap((d) => CHANNELS.map((c) => d.counts[c])),
-  );
-  const yTicks = niceTicks(max, 4);
-  const yMax = yTicks[yTicks.length - 1]!;
+  // Per-channel totals + grand total for the legend (and share %).
+  const channelTotals: Record<Channel, number> = { Direct: 0, Search: 0, Social: 0, Other: 0 };
+  let grandTotal = 0;
+  days.forEach((d) => CHANNELS.forEach((c) => { channelTotals[c] += d.counts[c]; grandTotal += d.counts[c]; }));
 
-  const xs = React.useMemo(
-    () =>
-      days.map(
-        (_, i) => PAD.left + (i / Math.max(1, days.length - 1)) * INNER_W,
-      ),
-    [days],
-  );
-
-  const totalsByChannel: Record<Channel, number> = {
-    Direct: 0, Search: 0, Social: 0, Other: 0,
-  };
-  for (const d of days) for (const c of CHANNELS) totalsByChannel[c] += d.counts[c];
-
-  const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    const svg = svgRef.current;
-    if (!svg) return;
-    const rect = svg.getBoundingClientRect();
-    const scaleX = W / rect.width;
-    const localX = (e.clientX - rect.left) * scaleX;
-    if (localX < PAD.left - 8 || localX > W - PAD.right + 8) {
-      setHoverIdx(null);
-      return;
-    }
-    // Snap to nearest x
-    let best = 0;
-    let bestDist = Infinity;
-    for (let i = 0; i < xs.length; i++) {
-      const d = Math.abs(xs[i]! - localX);
-      if (d < bestDist) {
-        bestDist = d;
-        best = i;
-      }
-    }
-    setHoverIdx(best);
-  };
-
-  if (days.length === 0 || total === 0) {
+  if (days.length === 0 || total === 0 || grandTotal === 0) {
     return (
-      <div style={{ color: "oklch(0.72 0.015 255)", fontSize: 13, padding: "20px 0" }}>
-        No data yet.
+      <div
+        style={{
+          display: "flex", alignItems: "center", justifyContent: "center",
+          height: 200, color: FAINT, fontSize: 13, fontWeight: 500,
+          border: "1px dashed oklch(0.32 0.03 258 / 0.12)", borderRadius: 14,
+        }}
+      >
+        No channel traffic yet for this range.
       </div>
     );
   }
 
-  const labelIndices = pickIndices(days.length, 7);
-  const hover = hoverIdx !== null ? days[hoverIdx]! : null;
-  const hoverX = hoverIdx !== null ? xs[hoverIdx]! : 0;
-  const hoverTotal = hover
-    ? CHANNELS.reduce((s, c) => s + hover.counts[c], 0)
-    : 0;
-  const prevHoverTotal =
-    hoverIdx !== null && hoverIdx > 0
-      ? CHANNELS.reduce((s, c) => s + days[hoverIdx - 1]!.counts[c], 0)
-      : 0;
-  const deltaPct =
-    hover && prevHoverTotal > 0
-      ? Math.round(((hoverTotal - prevHoverTotal) / prevHoverTotal) * 100)
-      : null;
+  // Internal plot coordinate system (text lives in HTML, so the SVG is bars + grid only).
+  // Tall plot so bars carry real vertical presence inside the panel.
+  const W = 1000;
+  const Hgt = 380;
+  const insetX = 6;
+
+  let maxTotal = 0;
+  days.forEach((d) => {
+    let s = 0;
+    CHANNELS.forEach((c) => { s += d.counts[c]; });
+    if (s > maxTotal) maxTotal = s;
+  });
+  if (maxTotal === 0) maxTotal = 10;
+
+  // Round the axis ceiling to a clean number with ~15% headroom.
+  const magnitude = Math.pow(10, Math.floor(Math.log10(maxTotal)));
+  const step = magnitude / 2;
+  const yMax = Math.max(step, Math.ceil((maxTotal * 1.15) / step) * step);
+  const yTicks = [yMax, yMax / 2, 0];
+
+  const n = days.length;
+  const gap = n > 60 ? 1.5 : n > 30 ? 4 : 9;
+  const plotW = W - insetX * 2;
+  const barWidth = Math.max(2, (plotW - (n - 1) * gap) / n);
+  const radius = Math.min(8, Math.max(2, barWidth * 0.36));
+
+  const xCenter = (i: number) => insetX + i * (barWidth + gap) + barWidth / 2;
+  const yOf = (v: number) => Hgt - (v / yMax) * Hgt;
+
+  const handleMove = (e: React.MouseEvent<SVGSVGElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const svgX = ((e.clientX - rect.left) / rect.width) * W;
+    let best = 0;
+    let bestDiff = Infinity;
+    for (let i = 0; i < n; i++) {
+      const diff = Math.abs(svgX - xCenter(i));
+      if (diff < bestDiff) { bestDiff = diff; best = i; }
+    }
+    setHoverIdx(best);
+  };
+
+  const midIdx = Math.floor(n / 2);
+  const flip = hoverIdx !== null && xCenter(hoverIdx) > W * 0.62;
 
   return (
-    <div style={{ position: "relative" }}>
-      <svg
-        ref={svgRef}
-        viewBox={`0 0 ${W} ${H}`}
-        width="100%"
-        height="100%"
-        role="img"
-        aria-label="Sessions by channel"
-        style={{ display: "block", overflow: "visible", cursor: "crosshair" }}
-        onPointerMove={onMove}
-        onPointerLeave={() => setHoverIdx(null)}
-      >
-        <defs>
-          {CHANNELS.map((c) => (
-            <linearGradient
-              key={c}
-              id={`atcon-ch-${c.toLowerCase()}`}
-              x1="0"
-              x2="0"
-              y1="0"
-              y2="1"
-            >
-              <stop offset="0%" stopColor={CHANNEL_COLOR[c]} stopOpacity="0.22" />
-              <stop offset="100%" stopColor={CHANNEL_COLOR[c]} stopOpacity="0" />
-            </linearGradient>
+    <div style={{ width: "100%" }}>
+      <style>{SCOPED_CSS}</style>
+
+      {/* Plot row: fixed y-axis gutter (crisp HTML text) + responsive SVG plot. */}
+      <div style={{ display: "flex", gap: 10 }}>
+        <div
+          style={{
+            display: "flex", flexDirection: "column", justifyContent: "space-between",
+            alignItems: "flex-end", width: 30, textAlign: "right",
+            fontSize: 11, fontWeight: 600, color: FAINT,
+            fontVariantNumeric: "tabular-nums", letterSpacing: "0.01em",
+            paddingTop: 1, paddingBottom: 1,
+          }}
+        >
+          {yTicks.map((tick, i) => (
+            <span key={i}>{Math.round(tick)}</span>
           ))}
-        </defs>
+        </div>
 
-        {yTicks.map((tick, i) => {
-          const y = PAD.top + INNER_H - (tick / yMax) * INNER_H;
-          return (
-            <g key={i}>
-              <line
-                x1={PAD.left}
-                x2={W - PAD.right}
-                y1={y}
-                y2={y}
-                stroke="oklch(0.93 0.01 255)"
-                strokeWidth={1}
-                strokeDasharray={i === 0 ? undefined : "2 4"}
-              />
-              <text
-                x={PAD.left - 8}
-                y={y + 4}
-                fontSize={10}
-                fill="oklch(0.72 0.015 255)"
-                textAnchor="end"
-                style={{ fontVariantNumeric: "tabular-nums" }}
-              >
-                {tick}
-              </text>
-            </g>
-          );
-        })}
+        <div style={{ flex: 1, position: "relative", aspectRatio: `${W} / ${Hgt}`, minWidth: 0 }}>
+          <svg
+            viewBox={`0 0 ${W} ${Hgt}`}
+            preserveAspectRatio="none"
+            style={{ width: "100%", height: "100%", overflow: "visible", cursor: "crosshair", display: "block" }}
+            onMouseMove={handleMove}
+            onMouseLeave={() => setHoverIdx(null)}
+          >
+            <defs>
+              {CHANNELS.map((c) => (
+                <linearGradient key={c} id={`cgrad-${c}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={lighten(CHANNEL_COLOR[c])} />
+                  <stop offset="100%" stopColor={CHANNEL_COLOR[c]} />
+                </linearGradient>
+              ))}
+            </defs>
 
-        {CHANNELS.map((channel) => {
-          const ys = days.map(
-            (d) => PAD.top + INNER_H - (d.counts[channel] / yMax) * INNER_H,
-          );
-          const line = buildSmoothPath(xs, ys);
-          const area = `${line} L ${xs[xs.length - 1]} ${PAD.top + INNER_H} L ${xs[0]} ${PAD.top + INNER_H} Z`;
-          const color = CHANNEL_COLOR[channel];
-          return (
-            <g key={channel}>
-              <path d={area} fill={`url(#atcon-ch-${channel.toLowerCase()})`} />
-              <path
-                d={line}
-                fill="none"
-                stroke={color}
-                strokeWidth={1.75}
-                strokeLinejoin="round"
-                strokeLinecap="round"
-                pathLength={1}
-                className="atcon-line-fast"
-              />
-            </g>
-          );
-        })}
-
-        {/* Scrubber */}
-        {hoverIdx !== null ? (
-          <g pointerEvents="none">
-            <line
-              x1={hoverX}
-              x2={hoverX}
-              y1={PAD.top - 2}
-              y2={PAD.top + INNER_H}
-              stroke="oklch(0.22 0.03 255)"
-              strokeOpacity="0.18"
-              strokeWidth={1}
-            />
-            {CHANNELS.map((c) => {
-              const y =
-                PAD.top + INNER_H - (hover!.counts[c] / yMax) * INNER_H;
+            {/* Gridlines: top + mid dashed and faint, baseline solid + a touch stronger. */}
+            {yTicks.map((tick, i) => {
+              const y = yOf(tick);
+              const isBase = tick === 0;
               return (
-                <circle
-                  key={c}
-                  cx={hoverX}
-                  cy={y}
-                  r={4}
-                  fill="oklch(1 0 0)"
-                  stroke={CHANNEL_COLOR[c]}
-                  strokeWidth={1.5}
+                <line
+                  key={i}
+                  x1={0} y1={y} x2={W} y2={y}
+                  stroke={isBase ? BASELINE : GRID}
+                  strokeWidth={isBase ? 1.25 : 1}
+                  strokeDasharray={isBase ? "" : "2 7"}
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
                 />
               );
             })}
-          </g>
-        ) : null}
 
-        {labelIndices.map((i) => (
-          <text
-            key={i}
-            x={xs[i]}
-            y={H - 10}
-            fontSize={10}
-            fill="oklch(0.72 0.015 255)"
-            textAnchor="middle"
-          >
-            {shortLabel(days[i]!.date, days.length)}
-          </text>
-        ))}
-      </svg>
+            {/* Hovered column wash. */}
+            {hoverIdx !== null && (
+              <rect
+                className="ch-col"
+                x={xCenter(hoverIdx) - barWidth / 2 - gap / 2}
+                y={0}
+                width={barWidth + gap}
+                height={Hgt}
+                fill="oklch(0.58 0.04 258 / 0.05)"
+                rx={6}
+              />
+            )}
 
-      {/* Tooltip card */}
-      {hover ? (
-        <ScrubberTooltip
-          day={hover}
-          total={hoverTotal}
-          deltaPct={deltaPct}
-          x={hoverX}
-        />
-      ) : null}
+            {/* Stacked bars (the whole group rises in once on mount). */}
+            <g className="ch-bars">
+              {days.map((d, i) => {
+                let cursorY = Hgt;
+                const xLeft = xCenter(i) - barWidth / 2;
+                const nonZero = CHANNELS.filter((c) => d.counts[c] > 0);
+                const topChannel = nonZero[nonZero.length - 1];
+                const barDim = hoverIdx !== null && hoverIdx !== i;
 
-      <ul
-        style={{
-          listStyle: "none",
-          padding: 0,
-          margin: "10px 0 0",
-          display: "flex",
-          flexWrap: "wrap",
-          gap: 18,
-          justifyContent: "center",
-          fontSize: 12,
-        }}
-      >
-        {CHANNELS.map((c) => (
-          <li
-            key={c}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              color: "oklch(0.55 0.02 255)",
-            }}
-          >
-            <span
+                return (
+                  <g key={i}>
+                    {CHANNELS.map((c) => {
+                      const v = d.counts[c];
+                      if (v === 0) return null;
+                      const h = (v / yMax) * Hgt;
+                      const rectY = cursorY - h;
+                      cursorY -= h;
+                      const isTop = c === topChannel;
+                      const r = isTop ? Math.min(radius, h) : 0;
+
+                      const channelDim = hoverChannel !== null && hoverChannel !== c;
+                      const opacity = channelDim ? 0.16 : barDim ? 0.34 : 1;
+
+                      const xL = r2(xLeft);
+                      const xR = r2(xLeft + barWidth);
+                      const yT = r2(rectY);
+                      const yB = r2(rectY + h);
+
+                      return (
+                        <path
+                          key={c}
+                          className="ch-seg"
+                          d={`M ${xL} ${yB} L ${xL} ${r2(rectY + r)} Q ${xL} ${yT} ${r2(xLeft + r)} ${yT} L ${r2(xLeft + barWidth - r)} ${yT} Q ${xR} ${yT} ${xR} ${r2(rectY + r)} L ${xR} ${yB} Z`}
+                          fill={`url(#cgrad-${c})`}
+                          opacity={opacity}
+                        />
+                      );
+                    })}
+                  </g>
+                );
+              })}
+            </g>
+          </svg>
+
+          {/* Floating breakdown — a transient overlay, the one purposeful use of glass. */}
+          {hoverIdx !== null && (
+            <div
               style={{
-                width: 8,
-                height: 8,
-                borderRadius: "50%",
-                background: CHANNEL_COLOR[c],
-                display: "inline-block",
-              }}
-            />
-            <span>{c}</span>
-            <span
-              style={{
-                color: "oklch(0.22 0.03 255)",
-                fontWeight: 500,
-                fontVariantNumeric: "tabular-nums",
+                position: "absolute",
+                left: `${(xCenter(hoverIdx) / W) * 100}%`,
+                top: 6,
+                transform: `translateX(${flip ? "calc(-100% - 14px)" : "14px"})`,
+                background: "oklch(0.99 0.003 258 / 0.82)",
+                backdropFilter: "blur(16px)",
+                WebkitBackdropFilter: "blur(16px)",
+                padding: "12px 14px",
+                borderRadius: 14,
+                boxShadow: "0 14px 40px -12px oklch(0.32 0.05 258 / 0.28), 0 2px 6px oklch(0.32 0.05 258 / 0.08), inset 0 1px 0 oklch(1 0 0 / 0.7)",
+                border: "1px solid oklch(1 0 0 / 0.65)",
+                pointerEvents: "none",
+                zIndex: 10,
+                minWidth: 158,
+                color: INK,
               }}
             >
-              {totalsByChannel[c].toLocaleString()}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
+              <div style={{ fontSize: 11, fontWeight: 600, color: FAINT, marginBottom: 9, letterSpacing: "0.04em", textTransform: "uppercase" }}>
+                {shortDate(days[hoverIdx].date)}
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+                {[...CHANNELS].reverse().map((c) => {
+                  if (days[hoverIdx].counts[c] === 0) return null;
+                  return (
+                    <div key={c} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 18, fontSize: 12.5 }}>
+                      <span style={{ display: "flex", alignItems: "center", gap: 8, color: MUTED, fontWeight: 500 }}>
+                        <span style={{ width: 9, height: 9, borderRadius: 3, background: `linear-gradient(${lighten(CHANNEL_COLOR[c])}, ${CHANNEL_COLOR[c]})` }} />
+                        {c}
+                      </span>
+                      <span style={{ fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{days[hoverIdx].counts[c]}</span>
+                    </div>
+                  );
+                })}
+                <div style={{ marginTop: 4, paddingTop: 8, borderTop: "1px solid oklch(0.32 0.03 258 / 0.1)", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12.5, fontWeight: 700 }}>
+                  <span>Total</span>
+                  <span style={{ fontVariantNumeric: "tabular-nums" }}>
+                    {CHANNELS.reduce((s, c) => s + days[hoverIdx].counts[c], 0)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
 
-function ScrubberTooltip({
-  day,
-  total,
-  deltaPct,
-  x,
-}: {
-  day: ChannelDay;
-  total: number;
-  deltaPct: number | null;
-  x: number;
-}) {
-  // Convert svg-space x to % of container so the tooltip floats with the line.
-  const leftPct = (x / W) * 100;
-  return (
-    <div
-      style={{
-        position: "absolute",
-        left: `${leftPct}%`,
-        top: 4,
-        transform:
-          leftPct > 70 ? "translateX(-100%) translateX(-12px)" : "translateX(12px)",
-        background: "oklch(0.22 0.03 255)",
-        color: "oklch(1 0 0)",
-        padding: "10px 12px",
-        borderRadius: 10,
-        boxShadow: "0 8px 24px rgba(0, 17, 42, 0.18)",
-        fontSize: 12,
-        minWidth: 168,
-        pointerEvents: "none",
-        zIndex: 5,
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          alignItems: "baseline",
-          justifyContent: "space-between",
-          gap: 12,
-          marginBottom: 8,
-          paddingBottom: 8,
-          borderBottom: "1px solid rgba(255,255,255,0.1)",
-        }}
-      >
-        <span style={{ opacity: 0.7, fontSize: 11 }}>
-          {formatFullDate(day.date)}
-        </span>
-        {deltaPct !== null ? (
-          <span
-            style={{
-              padding: "2px 6px",
-              borderRadius: 5,
-              fontSize: 10,
-              fontWeight: 600,
-              background:
-                deltaPct >= 0
-                  ? "oklch(0.65 0.16 155 / 0.18)"
-                  : "oklch(0.62 0.2 25 / 0.18)",
-              color:
-                deltaPct >= 0
-                  ? "oklch(0.78 0.18 155)"
-                  : "oklch(0.78 0.18 25)",
-              fontVariantNumeric: "tabular-nums",
-            }}
-          >
-            {deltaPct >= 0 ? "+" : ""}
-            {deltaPct}%
-          </span>
-        ) : null}
+      {/* X-axis labels: spacer matches the y gutter, then first / mid / last. */}
+      <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
+        <div style={{ width: 30 }} />
+        <div style={{ flex: 1, display: "flex", justifyContent: "space-between", fontSize: 11, fontWeight: 500, color: FAINT, fontVariantNumeric: "tabular-nums" }}>
+          <span>{shortDate(days[0].date)}</span>
+          {n > 2 && <span>{shortDate(days[midIdx].date)}</span>}
+          {n > 1 && <span>{shortDate(days[n - 1].date)}</span>}
+        </div>
       </div>
-      <div
-        style={{
-          fontSize: 22,
-          fontWeight: 600,
-          letterSpacing: "-0.01em",
-          fontVariantNumeric: "tabular-nums",
-          marginBottom: 8,
-        }}
-      >
-        {total.toLocaleString()}
-      </div>
-      <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-        {CHANNELS.map((c) => (
-          <li
-            key={c}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              fontSize: 11,
-              opacity: day.counts[c] > 0 ? 1 : 0.4,
-            }}
-          >
-            <span
+
+      {/* Legend: hover a chip to isolate that series across every bar. */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 5, justifyContent: "center", marginTop: 18 }}>
+        {CHANNELS.map((c) => {
+          const share = grandTotal > 0 ? Math.round((channelTotals[c] / grandTotal) * 100) : 0;
+          return (
+            <div
+              key={c}
+              className="ch-chip"
+              onMouseEnter={() => setHoverChannel(c)}
+              onMouseLeave={() => setHoverChannel(null)}
               style={{
-                width: 6,
-                height: 6,
-                borderRadius: "50%",
-                background: CHANNEL_COLOR[c],
-                flexShrink: 0,
+                display: "flex", alignItems: "center", gap: 7,
+                padding: "6px 10px", borderRadius: 11, cursor: "default",
+                opacity: hoverChannel && hoverChannel !== c ? 0.45 : 1,
               }}
-            />
-            <span style={{ flex: 1, opacity: 0.7 }}>{c}</span>
-            <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 500 }}>
-              {day.counts[c]}
-            </span>
-          </li>
-        ))}
-      </ul>
+            >
+              <span
+                style={{
+                  width: 10, height: 10, borderRadius: 4, flexShrink: 0,
+                  background: `linear-gradient(${lighten(CHANNEL_COLOR[c])}, ${CHANNEL_COLOR[c]})`,
+                  boxShadow: `0 2px 7px color-mix(in oklch, ${CHANNEL_COLOR[c]} 45%, transparent)`,
+                }}
+              />
+              <span style={{ fontSize: 12.5, fontWeight: 500, color: MUTED }}>{c}</span>
+              <span style={{ fontSize: 14.5, fontWeight: 700, color: INK, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.01em" }}>
+                {channelTotals[c]}
+              </span>
+              <span style={{ fontSize: 11, fontWeight: 600, color: FAINT, fontVariantNumeric: "tabular-nums" }}>{share}%</span>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
-}
-
-function formatFullDate(iso: string): string {
-  const d = new Date(iso + "T00:00:00Z");
-  return d.toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}
-
-function buildSmoothPath(xs: number[], ys: number[]): string {
-  if (xs.length === 0) return "";
-  if (xs.length === 1) return `M ${xs[0]} ${ys[0]}`;
-  let d = `M ${xs[0]} ${ys[0]}`;
-  for (let i = 1; i < xs.length; i++) {
-    const xPrev = xs[i - 1]!;
-    const yPrev = ys[i - 1]!;
-    const xCurr = xs[i]!;
-    const yCurr = ys[i]!;
-    const xMid = (xPrev + xCurr) / 2;
-    d += ` Q ${xPrev} ${yPrev}, ${xMid} ${(yPrev + yCurr) / 2}`;
-    d += ` Q ${xCurr} ${yCurr}, ${xCurr} ${yCurr}`;
-  }
-  return d;
-}
-
-function niceTicks(max: number, count: number): number[] {
-  if (max <= 0) return [0, 1];
-  const rough = max / count;
-  const mag = Math.pow(10, Math.floor(Math.log10(rough)));
-  const candidates = [1, 2, 5, 10].map((n) => n * mag);
-  const step = candidates.find((c) => c >= rough) ?? candidates[candidates.length - 1]!;
-  const top = Math.ceil(max / step) * step;
-  const out: number[] = [];
-  for (let v = 0; v <= top + 0.001; v += step) out.push(Math.round(v * 100) / 100);
-  return out;
-}
-
-function pickIndices(n: number, target: number): number[] {
-  if (n <= target) return Array.from({ length: n }, (_, i) => i);
-  const out = new Set<number>();
-  for (let i = 0; i < target; i++) {
-    out.add(Math.round((i / (target - 1)) * (n - 1)));
-  }
-  return Array.from(out).sort((a, b) => a - b);
-}
-
-function shortLabel(iso: string, totalDays: number): string {
-  const d = new Date(iso + "T00:00:00Z");
-  if (totalDays <= 7) {
-    return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getUTCDay()]!;
-  }
-  const month = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][
-    d.getUTCMonth()
-  ];
-  return `${month} ${d.getUTCDate()}`;
 }

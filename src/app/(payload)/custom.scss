@@ -288,25 +288,15 @@ aside.nav:not(.atcon-nav) {
   border-right-color: var(--border);
 }
 
-@media (max-width: 900px) {
-  .atcon-nav {
-    width: min(86vw, 320px) !important;
-    transform: translateX(-101%);
-    transition: transform 280ms var(--ease-snap);
-    box-shadow: 0 24px 60px -16px rgba(0,12,28,0.22);
-  }
-  body[data-atcon-nav-open="true"] .atcon-nav { transform: translateX(0); }
-  body[data-atcon-nav-open="true"]::after {
-    content: "";
-    position: fixed; inset: 0;
-    background: rgba(0,12,28,0.45);
-    backdrop-filter: blur(2px);
-    z-index: 49;
-    animation: atcon-fade-in 200ms ease both;
-  }
-  .atcon-nav .atcon-nav__label,
-  .atcon-nav .atcon-nav__wordmark,
-  .atcon-nav .atcon-nav__group-label { opacity: 1 !important; transform: none !important; }
+/* The nav stays a fixed icon rail at EVERY width (see AdminEnhancements — the
+   floating hamburger was intentionally removed). This block used to slide the
+   rail off-screen at ≤900px and rely on a `data-atcon-nav-open` flag that
+   nothing ever sets, so the sidebar simply vanished on mobile and the content
+   kept a dead left margin. Keeping the rail visible is the documented
+   behaviour; the bottom toggle still expands it to --nav-open on demand. On the
+   smallest phones, trim the expanded width so it can't swallow the viewport. */
+@media (max-width: 600px) {
+  :root { --nav-open: 196px; }
 }
 
 /* Brand block — 68px tall, LogoMark always visible, wordmark fades in.
@@ -757,10 +747,9 @@ aside.nav:not(.atcon-nav) {
   transition: background 140ms ease, transform 140ms ease;
 }
 .atcon-mobile-trigger:active { transform: scale(0.95); }
-@media (max-width: 900px) {
-  .atcon-mobile-trigger { display: inline-flex; }
-  .app-header { padding-left: 72px !important; }
-}
+/* No mobile hamburger (the rail is always visible), so the page header no
+   longer reserves 72px of left padding for one. The trigger element itself is
+   force-hidden globally further down. */
 
 /* -------------------------------------------------------------------------
    6. App header + step-nav (breadcrumb)

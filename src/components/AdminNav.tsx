@@ -81,21 +81,30 @@ export default function AdminNav() {
   // Read the saved state synchronously on the client so the first paint
   // already has the right width — avoids the flash that comes from defaulting
   // collapsed and then expanding in useEffect.
-  const [collapsed, setCollapsed] = useState<boolean>(() => {
-    if (typeof window === "undefined") return true;
-    try {
-      return localStorage.getItem(LS_KEY) !== "false";
-    } catch {
-      return true;
-    }
-  });
+  // Server and first client render BOTH default to collapsed, so the SSR HTML
+  // matches what React produces during hydration. Reading localStorage *during
+  // render* (as before) made the server say "collapsed" and the client say
+  // "expanded" — that desync is the hydration mismatch that flagged "1 Issue".
+  // The saved preference is adopted in the mount effect below instead.
+  const [collapsed, setCollapsed] = useState(true);
+  const [hydrated, setHydrated] = useState(false);
 
-  // Set the body attribute as early as possible so CSS picks it up before
-  // the next paint (avoids the screen-doesn't-adjust flash).
+  // Adopt the saved preference once, after mount (post-hydration).
   useEffect(() => {
+    try {
+      setCollapsed(localStorage.getItem(LS_KEY) !== "false");
+    } catch { /* ignore */ }
+    setHydrated(true);
+  }, []);
+
+  // Persist + reflect to <body> for the CSS content-shift. Gated on `hydrated`
+  // so the initial mount (default `true`) doesn't clobber the stored value
+  // before the effect above has read it.
+  useEffect(() => {
+    if (!hydrated) return;
     try { localStorage.setItem(LS_KEY, String(collapsed)); } catch { /* ignore */ }
     document.body.setAttribute("data-atcon-nav-expanded", String(!collapsed));
-  }, [collapsed]);
+  }, [collapsed, hydrated]);
 
   // ⌘B / Ctrl+B toggle (RAG keyboard shortcut)
   useEffect(() => {

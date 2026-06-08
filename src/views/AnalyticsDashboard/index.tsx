@@ -254,17 +254,7 @@ export default async function AnalyticsDashboardView(props: AdminViewServerProps
           }}
         >
           <div>
-            <Badge tone="brand" style={{ gap: 8 }}>
-              <span
-                className="atcon-pulse"
-                style={{
-                  width: 7,
-                  height: 7,
-                  borderRadius: "50%",
-                  background: "currentColor",
-                  display: "inline-block",
-                }}
-              />
+            <Badge tone="brand">
               {live24h > 0
                 ? `${fmt.format(live24h)} visit${live24h === 1 ? "" : "s"} in last 24h`
                 : "Atcon built-in analytics"}
