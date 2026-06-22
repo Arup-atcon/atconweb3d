@@ -1,10 +1,11 @@
 /**
  * GET /api/auth/entra/callback
  * Microsoft redirects here with `code` + `state`. We verify the CSRF state,
- * exchange the code (PKCE), validate the id_token, and require the resulting
- * email to match an EXISTING Payload user (pre-approved access only — we never
- * auto-create users). On success we mint Payload's standard `payload-token`
- * JWT cookie and land on /admin.
+ * exchange the code (PKCE), validate the id_token, and resolve the Payload user
+ * for the resulting email — auto-provisioning it on first login. Access is gated
+ * upstream by Entra (the app registration requires assignment), so anyone who
+ * reaches here with a verified token is authorized. On success we mint Payload's
+ * standard `payload-token` JWT cookie and land on /admin.
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { getFieldsToSign, getPayload, jwtSign } from "payload";
@@ -66,7 +67,10 @@ export async function GET(req: NextRequest) {
   const identity = identityFromIdToken(tokens.id_token);
   if (!identity) return loginError(req, "invalid-token");
 
-  // 3. Pre-approved users only — match an existing user, never create one.
+  // 3. Resolve the Payload user, auto-provisioning on first login. Entra's
+  //    "assignment required" gate means only people granted access in Entra
+  //    ever receive a valid token, so a verified identity here is authorized —
+  //    we create the user record instead of rejecting. No manual DB allowlist.
   const payload = await getPayload({ config });
   const found = await payload.find({
     collection: "users",
@@ -76,10 +80,14 @@ export async function GET(req: NextRequest) {
     overrideAccess: true,
     showHiddenFields: true,
   });
-  const user = found.docs[0];
+  let user = found.docs[0];
   if (!user) {
-    console.warn(`[entra] rejected login for non-provisioned account: ${identity.email}`);
-    return loginError(req, "not-authorized");
+    user = await payload.create({
+      collection: "users",
+      data: { email: identity.email },
+      overrideAccess: true,
+    });
+    console.info(`[entra] auto-provisioned account on first login: ${identity.email}`);
   }
 
   // 4. Mint Payload's standard JWT cookie so the rest of the admin (me /
