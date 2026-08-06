@@ -1092,18 +1092,9 @@ aside.template-default__nav:has(.atcon-sb) > [class*="__scroll"] {
   max-width: 640px;
 }
 
-/* Save bar — toolbar layout, Save right-aligned */
-.doc-controls__content,
-.doc-controls__header {
-  width: 100%;
-  display: flex !important;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.doc-controls__controls {
-  margin-left: auto;
-}
+/* Save bar layout: kept light here. The full, non-collapsing doc-controls
+   chrome lives later under “EDITING SPACE — REDESIGN” so Status + Revert
+   never re-break into a 38×38 button or a fixed 52px bar. */
 .doc-controls__autosave-status,
 .doc-controls__last-saved {
   font-family: var(--font-mono);
@@ -1278,18 +1269,18 @@ h3 {
 
 .dashboard__card,
 .collection-list,
-.list-controls,
-.doc-controls {
+.list-controls {
   background: var(--card);
   border: 2px solid var(--border);
   border-radius: var(--r-card);
   box-shadow: var(--shadow-data);
 }
+/* .doc-controls is not a “card” — sticky publish bar chrome is defined later.
+   Card border + 22px padding + fixed heights caused Changed/Revert clipping. */
 
 [data-theme="dark"] .dashboard__card,
 [data-theme="dark"] .collection-list,
-[data-theme="dark"] .list-controls,
-[data-theme="dark"] .doc-controls {
+[data-theme="dark"] .list-controls {
   background: var(--card);
   border-color: var(--border);
 }
@@ -1316,10 +1307,9 @@ h3 {
   text-decoration: none;
 }
 
-/* Document panels — soft, breathing */
+/* Document panels — soft, breathing (not the sticky publish bar) */
 .collection-list,
-.list-controls,
-.doc-controls {
+.list-controls {
   padding: 22px 24px;
 }
 
@@ -1424,10 +1414,9 @@ h3 {
   margin-top: 6px;
 }
 
-/* Save bar — transparent strip, Save button floats right.
-   No styled pills (Payload's __content + __header would each render as one,
-   creating a huge empty capsule next to the button). The Save button itself
-   already has the .btn--style-primary capsule styling. */
+/* Save bar strip — transparent (no double-pill capsule). Height / flex
+   ownership lives in the EDITING SPACE section below so “Changed — Revert
+   to published” never gets clipped or stacked. */
 .doc-controls {
   background: transparent !important;
   border: 0 !important;
@@ -1438,40 +1427,9 @@ h3 {
   position: sticky !important;
   top: 12px;
   z-index: 14;
-  min-height: 0 !important;
-  display: flex !important;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
 }
-.doc-controls__content,
-.doc-controls__header {
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-  display: inline-flex !important;
-  align-items: center;
-  gap: 10px;
-  width: auto !important;
-  flex: 0 0 auto !important;
-}
-/* Hide the empty/path label that Payload renders next to the Save button —
-   it's just the doc path, redundant with the page title above. */
-.doc-controls__content > *:empty,
-.doc-controls__header-content:empty {
-  display: none !important;
-}
-.doc-controls__content,
-.doc-controls__header {
-  display: flex !important;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  width: 100%;
-}
+/* Do not force width:auto / hide-overflow here — that recreated the
+   Changed / Revert overlap. */
 
 /* Fields container — use the full available width so the form doesn't sit
    in a narrow column with empty space on the right. */
@@ -1725,21 +1683,11 @@ h3 {
 }
 
 /* -------------------------------------------------------------------------
-   10. Doc controls (save bar) — sticky, refined
+   10. Doc controls — DO NOT set fixed height / flex lock here.
+   Ownership lives in “EDITING SPACE” + final CMS chrome safety net so
+   Changed / Revert / Publish never re-collide.
    ------------------------------------------------------------------------- */
 
-.doc-controls {
-  display: flex !important;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
-  padding: 14px 18px !important;
-  margin-bottom: 20px;
-  position: sticky;
-  top: 12px;
-  z-index: 12;
-  border-radius: var(--r-md);
-}
 .doc-controls__controls {
   display: inline-flex;
   gap: 8px;
@@ -1807,14 +1755,15 @@ h3 {
   transform: translateY(-1px);
 }
 
-/* Square icon-only buttons. Must exclude `.btn--style-tab`: Payload's document
-   tabs are rendered as `<Button buttonStyle="tab">` and therefore also carry
-   `btn--icon-style-without-border`, so without this exclusion every doc tab
-   (Edit / Live Preview / Versions) collapses to a 38x38 square and its label
-   overflows. */
-.btn--icon-style-without-border:not(.btn--style-primary):not(
+/* Square icon-only buttons.
+   ONLY target true icon-only controls (Payload adds `.btn--icon-only` when
+   there is an icon and no children). Never force 38×38 on text buttons —
+   Payload always sets `btn--icon-style-without-border` as the default
+   iconStyle even for “Revert to published”, “Publish changes”, etc.
+   That bug stacked Status “Changed” under “Revert to published”. */
+.btn--icon-only.btn--icon-style-without-border:not(.btn--style-primary):not(
     .btn--style-secondary
-  ):not(.btn--style-tab) {
+  ):not(.btn--style-tab):not(.btn--style-none) {
   background: transparent;
   color: var(--muted-fg);
   border-radius: 12px;
@@ -1828,9 +1777,9 @@ h3 {
     background 140ms ease,
     color 140ms ease;
 }
-.btn--icon-style-without-border:not(.btn--style-primary):not(
+.btn--icon-only.btn--icon-style-without-border:not(.btn--style-primary):not(
     .btn--style-secondary
-  ):not(.btn--style-tab):hover {
+  ):not(.btn--style-tab):not(.btn--style-none):hover {
   background: rgba(0, 12, 28, 0.04);
   color: var(--fg);
 }
@@ -4392,8 +4341,10 @@ img.atcon-thumb {
   color: var(--ed-mute) !important;
 }
 
-/* Doc header padding when preview is open already overrides title size —
-   keep canvas token aligned with shell. */
+/* Doc controls bar — status, meta, Publish.
+   Never pin a fixed height: when drafts show “Changed — Revert to published”
+   next to timestamps, 52px + overflow:hidden stacks the labels on top of each
+   other. Only lock min-height so the bar still feels calm when content is short. */
 .doc-controls {
   display: block !important;
   position: sticky;
@@ -4405,45 +4356,160 @@ img.atcon-thumb {
   backdrop-filter: saturate(180%) blur(12px);
   border-radius: 0 !important;
   border-bottom: 1px solid var(--ed-line) !important;
+  /* Override older "save bar" rules that set display:flex + justify end */
+  min-height: 0 !important;
+  height: auto !important;
+  overflow: visible !important;
 }
 .doc-controls__wrapper {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: var(--ed-bar);
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap;
+  gap: 10px 16px !important;
+  height: auto !important;
   min-height: var(--ed-bar) !important;
-  padding-block: 0 !important;
+  padding-block: 8px !important;
+  overflow: visible !important;
 }
 .doc-controls__content {
-  flex: 1 1 auto;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
   padding: 0 !important;
+  overflow: visible !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
 }
 .doc-controls__controls-wrapper {
-  flex: 0 0 auto;
+  flex: 0 0 auto !important;
   padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+.doc-controls__controls {
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  overflow: visible !important;
 }
 .doc-controls__divider {
   display: none !important;
 }
 .doc-controls__meta {
   margin: 0 !important;
-  gap: 10px;
+  gap: 10px 14px !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+.doc-controls__list-item {
+  flex-shrink: 0;
+}
+/* Timestamp rows may elide; never clip status + actions */
+.doc-controls__list-item.doc-controls__value-wrap {
+  min-width: 0;
+  max-width: min(280px, 36vw);
+  overflow: hidden;
+}
+.doc-controls__value-wrap .doc-controls__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* "Status: Published" → a quiet pill reading just "Published". Payload emits
-   the label in its own span, so the prefix can go without touching markup. */
+/* Status: quiet pill for the word (Published / Changed / Draft), then the
+   Revert link in a free line — never under/over the pill. */
+.doc-controls__status {
+  overflow: visible !important;
+  flex-shrink: 0 !important;
+}
+.doc-controls__status .status {
+  overflow: visible !important;
+}
 .doc-controls__status .status__label {
   display: none !important;
 }
+.doc-controls__status .status__value-wrap {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  max-width: none !important;
+}
 .doc-controls__status .status__value {
-  display: inline-block;
-  padding: 3px 10px;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.002em;
-  color: var(--ed-mid);
-  background: rgba(1, 13, 29, 0.05);
-  border-radius: 999px;
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 3px 10px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.002em !important;
+  line-height: 1.3 !important;
+  color: var(--ed-mid) !important;
+  background: rgba(1, 13, 29, 0.05) !important;
+  border-radius: 999px !important;
+  position: static !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+  margin: 0 !important;
+}
+/* Explicit: never let global button chrome crush this text link to 38×38 */
+.doc-controls__status .status__action,
+.doc-controls__status button.status__action,
+.doc-controls__status .btn--style-none.status__action {
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ed-accent) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+  letter-spacing: 0 !important;
+  text-decoration: underline !important;
+  white-space: nowrap !important;
+  transform: none !important;
+  overflow: visible !important;
+}
+.doc-controls__status .status__action:hover,
+.doc-controls__status .status__action:focus-visible {
+  color: var(--ed-ink) !important;
+  background: transparent !important;
+  outline: none !important;
+}
+
+/* When Live Preview steals half the screen, hide Last Modified / Created so
+   Status + Publish keep a clean single row (timestamps still in tooltips). */
+@media (max-width: 1500px) {
+  body:has(.live-preview-window--is-live-previewing)
+    .doc-controls__meta
+    > .doc-controls__list-item.doc-controls__value-wrap {
+    display: none !important;
+  }
+}
+
+/* Sticky tabs stick under the real bar height (no fixed 52px assume) */
+.document-fields
+  .document-fields__fields
+  > .tabs-field
+  > .tabs-field__tabs-wrap {
+  top: 0;
 }
 
 /* ── Tab row: one line, never wrapping. A 2-row pill block was the single
@@ -5650,21 +5716,16 @@ body:has(.atcon-sb) .app-header {
   color: var(--ed-mute, #646d7d) !important;
 }
 
-/* Tighten sticky publish row so edit content starts higher */
+/* Tighten sticky publish row; min bar height stays in --ed-bar for tab stick.
+   NEVER pin a fixed content height on the bar (that re-stacked Changed/Revert). */
 .doc-controls {
   top: 0 !important;
 }
-.doc-controls__wrapper {
-  height: 48px !important;
-  min-height: 48px !important;
-}
-
-/* Sticky tabs sit under the publish bar without extra canvas gaps */
 .document-fields
   .document-fields__fields
   > .tabs-field
   > .tabs-field__tabs-wrap {
-  top: 48px !important;
+  top: var(--ed-bar, 52px) !important;
   margin-bottom: 10px !important;
   padding-top: 0 !important;
 }
@@ -6435,4 +6496,396 @@ div[class*="rs__"] input {
   background: rgba(0, 101, 237, 0.14) !important;
   color: #001025 !important;
   font-weight: 600 !important;
+}
+
+/* =============================================================================
+   CMS CHROME SAFETY NET (keep last — wins the cascade)
+   -----------------------------------------------------------------------------
+   Same-class bugs as “Changed under Revert to published” and Live Preview
+   device freeze: our theme CSS over-constrained Payload controls.
+
+   Rules at the end of this file on purpose so older sections can’t re-break
+   them with another `height: 48px !important` or 38×38 button lock.
+   ============================================================================= */
+
+/* --- 1. Text buttons never forced to icon squares ------------------------- */
+/* Payload adds `btn--icon-style-without-border` to almost every Button. */
+.btn--style-none,
+.btn--style-tab,
+.btn--style-subtle,
+.btn--style-transparent,
+button.btn--style-none,
+button.status__action,
+.status__action,
+.doc-controls .btn:not(.btn--icon-only) {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+/* Only true icon-only controls get the fixed square. */
+.btn--icon-only {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Doc-tab labels (Edit / Live Preview / Versions) must stay readable */
+.doc-tab,
+.doc-tabs__tab,
+.btn--style-tab {
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  padding: 8px 14px 10px !important;
+  overflow: visible !important;
+  white-space: nowrap !important;
+}
+
+/* --- 2. Document control bar: never fixed-height clip --------------------- */
+.doc-controls,
+.doc-controls.gutter {
+  display: block !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding-block: 0 !important;
+}
+.doc-controls__wrapper {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 10px 14px !important;
+  height: auto !important;
+  min-height: 52px !important;
+  max-height: none !important;
+  padding-block: 8px !important;
+  overflow: visible !important;
+}
+.doc-controls__content,
+.doc-controls__controls-wrapper,
+.doc-controls__controls,
+.doc-controls__meta {
+  overflow: visible !important;
+  height: auto !important;
+  max-height: none !important;
+}
+.doc-controls__content {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+}
+.doc-controls__controls-wrapper {
+  flex: 0 1 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+.doc-controls__controls {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.doc-controls__controls .btn,
+.doc-controls__controls button {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+/* --- 3. Status: Changed pill + Revert side-by-side ------------------------ */
+.doc-controls__status {
+  overflow: visible !important;
+  flex-shrink: 0 !important;
+}
+.doc-controls__status .status,
+.doc-controls__status .status__value-wrap {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  max-width: none !important;
+}
+.doc-controls__status .status__label {
+  display: none !important;
+}
+.doc-controls__status .status__value {
+  display: inline-flex !important;
+  align-items: center !important;
+  position: static !important;
+  margin: 0 !important;
+  padding: 3px 10px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+  color: #495260 !important;
+  background: rgba(1, 13, 29, 0.05) !important;
+  border-radius: 999px !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+}
+.doc-controls__status .status__action,
+.doc-controls__status button.status__action,
+.doc-controls__status .btn.status__action,
+.doc-controls__status .btn--style-none {
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #0065ed !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+  text-decoration: underline !important;
+  white-space: nowrap !important;
+  transform: none !important;
+  overflow: visible !important;
+  letter-spacing: 0 !important;
+}
+.doc-controls__status .status__action:hover {
+  color: #0d1725 !important;
+  background: transparent !important;
+}
+
+/* Timestamps: elide; don’t compete with status when cramped */
+.doc-controls__list-item.doc-controls__value-wrap {
+  min-width: 0;
+  max-width: min(240px, 30vw);
+  overflow: hidden;
+}
+.doc-controls__value-wrap .doc-controls__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1500px) {
+  body:has(.live-preview-window--is-live-previewing)
+    .doc-controls__meta
+    > .doc-controls__list-item.doc-controls__value-wrap {
+    display: none !important;
+  }
+}
+
+/* --- 4. Live Preview toolbar: device W×H stay 56px, never form-style ----- */
+.live-preview-toolbar input.toolbar-input,
+.live-preview-toolbar input[name="live-preview-width"],
+.live-preview-toolbar input[name="live-preview-height"],
+.live-preview-window input.toolbar-input,
+.live-preview-window input[name="live-preview-width"],
+.live-preview-window input[name="live-preview-height"] {
+  width: 56px !important;
+  min-width: 56px !important;
+  max-width: 56px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 6px !important;
+  box-sizing: border-box !important;
+}
+.live-preview-toolbar,
+.live-preview-toolbar-controls {
+  overflow: visible !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+.live-preview-toolbar-controls__breakpoint .popup-button,
+.live-preview-toolbar-controls__zoom .popup-button {
+  white-space: nowrap !important;
+  overflow: visible !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 28px !important;
+  padding: 4px 8px !important;
+}
+
+/* Device frames: Payload owns W×H; iframe fills; no transform lock */
+.live-preview-window__main {
+  overflow: auto !important;
+}
+.live-preview-iframe,
+iframe.live-preview-iframe,
+#live-preview-iframe {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+}
+
+/* --- 5. Popup menus / dots menu: full labels ----------------------------- */
+.popup__content,
+.popup-button-list,
+.popup-button-list__button,
+.popup-button-list__label {
+  overflow: visible !important;
+  white-space: nowrap !important;
+  text-overflow: clip !important;
+  max-width: none !important;
+}
+.popup-button-list__button {
+  width: auto !important;
+  height: auto !important;
+  min-height: 32px !important;
+  padding: 6px 12px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* --- 6. Relationship / select: value never covered by search input -------- */
+.rs__single-value {
+  position: static !important;
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.rs__control input,
+.rs__value-container input,
+input[id*="react-select"] {
+  width: 2px !important;
+  min-width: 2px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* --- 7. Array / blocks row chrome: add / collapse labels visible ---------- */
+.array-field__add-row,
+.blocks-field__drawer-toggler,
+.blocks-field__add-button,
+.collapsible__toggle {
+  width: auto !important;
+  height: auto !important;
+  min-height: 32px !important;
+  overflow: visible !important;
+  white-space: nowrap !important;
+}
+.array-field__row-header,
+.blocks-field__row-header,
+.array-field .row-label,
+.blocks-field .row-label {
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  max-width: 100% !important;
+}
+
+/* --- 8. Upload tools: View / Edit / Remove not icon-only size ------------ */
+.file-field__upload-actions .btn,
+.file-details .btn,
+.upload-field-card .btn {
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 30px !important;
+  padding: 6px 12px !important;
+  overflow: visible !important;
+  white-space: nowrap !important;
+}
+
+/* --- 9. Modals confirm/cancel stay full text ----------------------------- */
+.confirmation-modal .btn,
+[class*="confirmation"] .btn,
+.drawer__content .btn:not(.btn--icon-only),
+.document-drawer__content .btn:not(.btn--icon-only) {
+  width: auto !important;
+  height: auto !important;
+  min-height: 36px !important;
+  padding: 8px 14px !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+}
+
+/* --- 10. Publish primary never collapses --------------------------------- */
+.doc-controls .btn--style-primary,
+.doc-controls button[type="submit"],
+.publish-button,
+#action-save,
+#action-publish {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 36px !important;
+  padding: 9px 16px !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+}
+
+/* --- 11. Live Preview toolbar: allow wrap; do not pin 40px clip ------------ */
+.live-preview-toolbar {
+  height: auto !important;
+  min-height: 40px !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  row-gap: 6px !important;
+  overflow: visible !important;
+}
+
+/* --- 12. Version / restore actions: full text ------------------------------ */
+.versions .btn:not(.btn--icon-only),
+.version-diff .btn:not(.btn--icon-only),
+.restore-version .btn:not(.btn--icon-only),
+.most-recent-draft .btn:not(.btn--icon-only) {
+  width: auto !important;
+  height: auto !important;
+  min-height: 32px !important;
+  padding: 6px 12px !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+}
+
+/* --- 13. Collection list cells: titles wrap, actions stay clickable ------- */
+.collection-list .cell-actions .btn:not(.btn--icon-only),
+.table .cell-actions .btn:not(.btn--icon-only) {
+  width: auto !important;
+  height: auto !important;
+  min-height: 28px !important;
+  overflow: visible !important;
+  white-space: nowrap !important;
+}
+.collection-list .cell-name,
+.table .cell-name a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: min(420px, 50vw);
+}
+
+/* --- 14. Toast / notifications above chrome -------------------------------- */
+.toast-container,
+.Toastify,
+[class*="toast-container"],
+.payload-toast-container {
+  z-index: 10000 !important;
+}
+
+/* --- 15. Sticky form tabs keep min offset when bar is single-line --------- */
+.document-fields
+  .document-fields__fields
+  > .tabs-field
+  > .tabs-field__tabs-wrap {
+  top: var(--ed-bar, 52px) !important;
 }
