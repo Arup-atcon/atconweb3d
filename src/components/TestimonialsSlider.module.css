@@ -1,0 +1,265 @@
+/* Testimonials slider — port of the legacy Framer-era testimonials widget
+   (the custom slider the live site injects over Framer's). */
+
+.section {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 60px 24px;
+  box-sizing: border-box;
+  background: transparent;
+}
+.card {
+  width: 100%;
+  max-width: 1280px;
+  min-height: 670px;
+  background: #e6eaef;
+  border-radius: 48px;
+  padding: 56px 88px;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+  font-family:
+    var(--font-geist),
+    "Geist Placeholder",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  column-gap: 24px;
+  row-gap: 0;
+}
+.header {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 23px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #196cdd 0%, #84bc88 55%, #ebff39 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.marks {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: end;
+  align-self: start;
+  width: 250px;
+  height: auto;
+  flex-shrink: 0;
+}
+.quote {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  font-size: 40px;
+  line-height: 1.18;
+  color: #010d1d;
+  margin: 40px 0 0 0;
+  font-weight: 400;
+  letter-spacing: -1px;
+  font-family: inherit;
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease;
+}
+.footer {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 48px;
+}
+.author {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease;
+}
+.photo,
+.photoPlaceholder {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+.photo {
+  object-fit: cover;
+  display: block;
+}
+.photoPlaceholder {
+  background: linear-gradient(135deg, #196cdd 0%, #84bc88 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+.authorText {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.name {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 33px;
+  color: #010d1d;
+  letter-spacing: 0;
+}
+.title {
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 27px;
+  color: rgba(1, 13, 29, 0.6);
+  letter-spacing: 0;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.nav {
+  display: flex;
+  gap: 12px;
+}
+.btn {
+  appearance: none;
+  box-sizing: border-box;
+  border: 2px solid rgba(1, 13, 29, 0.2);
+  background: transparent;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: #010d1d;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease,
+    color 160ms ease;
+  font-family: inherit;
+}
+.btn:hover {
+  background: rgba(1, 13, 29, 0.06);
+  border-color: rgba(1, 13, 29, 0.35);
+}
+.btn:active {
+  transform: scale(0.94);
+}
+.counter {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 30px;
+  color: #010d1d;
+  letter-spacing: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.sep {
+  color: rgba(1, 13, 29, 0.4);
+  font-weight: 400;
+}
+.total {
+  color: #010d1d;
+  opacity: 0.5;
+}
+.card.isFading .quote,
+.card.isFading .author {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+@media (max-width: 810px) {
+  .section {
+    padding: 32px 16px;
+  }
+  .card {
+    padding: 36px 24px 32px;
+    border-radius: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-height: 0;
+    row-gap: 0;
+  }
+  .header {
+    font-size: 14px;
+    margin-bottom: 26px;
+    align-self: center;
+    text-align: center;
+  }
+  .marks {
+    width: 96px;
+    height: auto;
+    margin-bottom: 22px;
+    justify-self: center;
+    align-self: center;
+    margin-top: 0;
+  }
+  .quote {
+    font-size: 18px;
+    line-height: 1.45;
+    margin-bottom: 32px;
+    text-align: center;
+    align-self: center;
+  }
+  .footer {
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+    width: 100%;
+  }
+  .author {
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+  .photo,
+  .photoPlaceholder {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+  }
+  .photoPlaceholder {
+    font-size: 18px;
+  }
+  .name {
+    font-size: 15px;
+  }
+  .title {
+    font-size: 13px;
+  }
+  .controls {
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+  }
+  .btn {
+    width: 40px;
+    height: 40px;
+  }
+  .counter {
+    font-size: 16px;
+  }
+}

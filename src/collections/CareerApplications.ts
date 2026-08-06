@@ -1,5 +1,6 @@
 import type { CollectionBeforeChangeHook, CollectionConfig } from "payload";
 import { extractCv } from "../lib/cvScan";
+import { notifySubmission } from "@/lib/notify";
 
 // When a CV is attached (or replaced), pull out phone / LinkedIn / name and
 // pre-fill empty fields. Runs as beforeChange so the extracted values land in
@@ -59,7 +60,7 @@ export const CareerApplications: CollectionConfig = {
     useAsTitle: "fullName",
     defaultColumns: ["fullName", "email", "role", "scanStatus", "status", "submittedAt"],
     description: "Career applications submitted from /career.",
-    group: "Submissions",
+    group: "Inbox",
     components: {
       views: { list: { Component: "/views/lists/CareerApplicationsList.tsx#default" } },
     },
@@ -73,6 +74,13 @@ export const CareerApplications: CollectionConfig = {
   },
   hooks: {
     beforeChange: [autoScanCv],
+    /* Notify on creation only — a status change must not re-send. */
+    afterChange: [
+      async ({ doc, operation, req }) => {
+        if (operation !== "create") return;
+        await notifySubmission(req.payload, "career", doc);
+      },
+    ],
   },
   fields: [
     {

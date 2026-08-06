@@ -1,11 +1,23 @@
 import { NextResponse } from "next/server";
 import { getPayload } from "payload";
 import config from "@payload-config";
-import { sha256 } from "@/lib/postgres";
+import {
+  HONEYPOT_FIELD,
+  bad,
+  guardSubmission,
+  hashedClientIp,
+} from "@/lib/form-guard";
+import { isEmail } from "@/lib/forms-shared";
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-async function readEmail(req: Request): Promise<{ email: string; source?: string; isForm: boolean }> {
+async function readEmail(
+  req: Request,
+): Promise<{
+  email: string;
+  source?: string;
+  isForm: boolean;
+  honeypot: unknown;
+}> {
   const ctype = req.headers.get("content-type") ?? "";
   if (ctype.includes("application/json")) {
     const body = (await req.json()) as Record<string, unknown>;
@@ -13,6 +25,7 @@ async function readEmail(req: Request): Promise<{ email: string; source?: string
       email: String(body.email ?? "").trim(),
       source: body.source ? String(body.source).trim() : undefined,
       isForm: false,
+      honeypot: body[HONEYPOT_FIELD],
     };
   }
   const form = await req.formData();
@@ -20,6 +33,7 @@ async function readEmail(req: Request): Promise<{ email: string; source?: string
     email: String(form.get("email") ?? "").trim(),
     source: form.get("source") ? String(form.get("source")).trim() : undefined,
     isForm: true,
+    honeypot: form.get(HONEYPOT_FIELD),
   };
 }
 
@@ -34,14 +48,22 @@ export async function POST(req: Request) {
     isForm = parsed.isForm;
     const { email, source } = parsed;
 
-    if (!EMAIL_RE.test(email)) {
+    // Honeypot + rate limit. A no-JS <form> post lands here too, so the
+    // rejection has to respect the same redirect-vs-JSON split as validation.
+    const guard = await guardSubmission(req, parsed.honeypot);
+    if (!guard.ok) {
+      return isForm
+        ? redirect("/insights/?subscribed=error")
+        : NextResponse.json({ error: guard.error }, { status: guard.status });
+    }
+
+    if (!isEmail(email)) {
       return isForm
         ? redirect("/insights/?subscribed=invalid")
         : NextResponse.json({ error: "Invalid email" }, { status: 400 });
     }
 
-    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
-    const ipHash = ip ? await sha256(ip) : null;
+    const ipHash = await hashedClientIp(req);
 
     const payload = await getPayload({ config });
 
@@ -64,7 +86,7 @@ export async function POST(req: Request) {
         email,
         status: "subscribed",
         source: source ?? "insights-page",
-        ipHash: ipHash ?? undefined,
+        ipHash,
       },
       overrideAccess: true,
     });

@@ -1,0 +1,158 @@
+/* Branded 404 — dark navy band matching the site's hero treatment, with the
+   brand gradient on the code. Copy is CMS-editable via SiteSettings → General. */
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 78vh;
+  padding: 160px 24px 120px;
+  box-sizing: border-box;
+  text-align: center;
+  background: #001025;
+  color: #fff;
+}
+
+.code {
+  margin: 0;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: clamp(72px, 14vw, 168px);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, #84bc88 0%, #196cdd 55%, #ebff39 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.heading {
+  margin: 0;
+  max-width: 620px;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: clamp(26px, 4vw, 44px);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.body {
+  margin: 0;
+  max-width: 520px;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+/* Same pill language as the hero CTAs: filled primary, outlined secondary
+   with a bottom-up fill wipe on hover. */
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 26px;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  border-radius: 72px;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.4s ease;
+}
+
+.primary {
+  background: #fff;
+  color: #001025;
+  border: 1px solid #fff;
+}
+
+.secondary {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+.secondary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #fff;
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: -1;
+}
+.secondary:hover {
+  color: #001025;
+  border-color: #fff;
+}
+.secondary:hover::before {
+  transform: scaleY(1);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  justify-content: center;
+  margin-top: 34px;
+  padding-top: 26px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  width: 100%;
+  max-width: 620px;
+}
+.linksLabel {
+  width: 100%;
+  margin: 0 0 4px;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+.link {
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.82);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.link:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary,
+  .secondary,
+  .secondary::before,
+  .link {
+    transition: none;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .wrap {
+    padding: 120px 20px 90px;
+  }
+  .body {
+    font-size: 16px;
+  }
+}

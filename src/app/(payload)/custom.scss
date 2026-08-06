@@ -5,44 +5,48 @@
    soft drop shadow + hover lift). No neumorphic shadows anywhere.
    ============================================================================= */
 
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap");
+/* Site fonts are injected by AdminFonts (next/font Geist + Inter) so they
+   match the public website. Inter CDN is a fallback before hydration. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 
 /* -------------------------------------------------------------------------
    1. Tokens — straight from RAG globals.css (HSL → flat vars)
    ------------------------------------------------------------------------- */
 :root {
   /* Surfaces */
-  --bg:           hsl(215, 60%, 97%);   /* #F1F4F9 */
-  --surface:      hsl(215, 60%, 97%);
-  --surface-card: hsl(214, 100%, 97%);  /* #F2F7FE */
-  --card:         hsl(0, 0%, 100%);     /* #FFFFFF */
+  --bg: #eef2f8;
+  --surface: #eef2f8;
+  --surface-card: #f2f7fe;
+  --card: #ffffff;
 
   /* Ink */
-  --fg:        hsl(214, 100%, 5%);      /* #000C1C */
-  --fg-soft:   hsl(213, 100%, 7%);      /* #001025 */
-  --muted:     hsl(215, 40%, 92%);      /* #E3E9F4 */
-  --muted-fg:  hsl(218, 8%, 41%);       /* #616772 */
+  --fg: hsl(214, 100%, 5%); /* #000C1C */
+  --fg-soft: hsl(213, 100%, 7%); /* #001025 */
+  --muted: hsl(215, 40%, 92%); /* #E3E9F4 */
+  --muted-fg: hsl(218, 8%, 41%); /* #616772 */
 
   /* Lines */
-  --border: hsl(214, 100%, 88%);        /* #C0DBFF brand-tinted */
-  --line:   hsl(215, 40%, 92%);         /* #E3E9F4 ultra light */
+  --border: hsl(214, 100%, 88%); /* #C0DBFF brand-tinted */
+  --line: hsl(215, 40%, 92%); /* #E3E9F4 ultra light */
 
   /* Brand */
-  --accent:      hsl(214, 100%, 46%);   /* #0065ED */
-  --accent-deep: hsl(214, 75%, 48%);    /* #196CDD */
-  --accent-fg:   hsl(0, 0%, 100%);
-  --lime:        hsl(66, 100%, 61%);    /* #EBFF39 */
-  --brand-green: hsl(124, 30%, 63%);    /* #84BC88 */
+  --accent: hsl(214, 100%, 46%); /* #0065ED */
+  --accent-deep: hsl(214, 75%, 48%); /* #196CDD */
+  --accent-fg: hsl(0, 0%, 100%);
+  --lime: hsl(66, 100%, 61%); /* #EBFF39 */
+  --brand-green: hsl(124, 30%, 63%); /* #84BC88 */
 
   /* Status */
-  --danger:  hsl(0, 72%, 51%);
+  --danger: hsl(0, 72%, 51%);
   --success: hsl(152, 69%, 40%);
   --warning: hsl(38, 92%, 50%);
-  --info:    hsl(214, 100%, 46%);
+  --info: hsl(214, 100%, 46%);
 
-  /* Type */
+  /* Type — overwritten at runtime by AdminFonts with next/font families that
+   match the public site (Geist + Inter). Fallback stack until that hydrates. */
   --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-heading: "Inter", ui-sans-serif, system-ui, sans-serif;
 
   /* Layout — RAG widths: 64 collapsed, 220 expanded */
   --nav-rail: 64px;
@@ -54,29 +58,40 @@
   --r-sm: 12px;
   --r-md: 14px;
   --r-lg: 18px;
-  --r-card: 22px;     /* .data-card */
-  --r-brand: 20px;    /* .card-tinted (1.25rem) */
+  --r-card: 22px; /* .data-card */
+  --r-brand: 20px; /* .card-tinted (1.25rem) */
   --r-pill: 9999px;
 
   /* Shadows */
-  --shadow-soft: 0 1px 2px 0 rgba(0,12,28,0.04);
-  --shadow-card: 0 1px 3px 0 rgba(0,12,28,0.05), 0 1px 2px -1px rgba(0,12,28,0.04);
+  --shadow-soft: 0 1px 2px 0 rgba(0, 12, 28, 0.04);
+  --shadow-card:
+    0 1px 3px 0 rgba(0, 12, 28, 0.05), 0 1px 2px -1px rgba(0, 12, 28, 0.04);
   --shadow-data:
-    0 1px 0 rgba(255,255,255,0.6) inset,
-    0 12px 28px -16px rgba(20,35,65,0.16),
-    0 2px 6px -2px rgba(20,35,65,0.05);
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 12px 28px -16px rgba(20, 35, 65, 0.16),
+    0 2px 6px -2px rgba(20, 35, 65, 0.05);
   --shadow-data-hover:
-    0 1px 0 rgba(255,255,255,0.7) inset,
-    0 20px 40px -18px rgba(20,35,65,0.22),
-    0 4px 10px -3px rgba(20,35,65,0.07);
-  --brand-glow:   0 12px 32px -16px rgba(0,101,237,0.45);
-  --brand-ring:   0 0 0 4px rgba(0,101,237,0.12);
+    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 20px 40px -18px rgba(20, 35, 65, 0.22),
+    0 4px 10px -3px rgba(20, 35, 65, 0.07);
+  --brand-glow: 0 12px 32px -16px rgba(0, 101, 237, 0.45);
+  --brand-ring: 0 0 0 4px rgba(0, 101, 237, 0.12);
 
   /* Gradients */
-  --grad-brand:        linear-gradient(135deg, #0065ed 0%, #84bc88 60%, #ebff39 100%);
-  --grad-brand-soft:   linear-gradient(135deg, rgba(0,101,237,0.12) 0%, rgba(132,188,136,0.10) 60%, rgba(235,255,57,0.18) 100%);
-  --grad-brand-text:   linear-gradient(90deg, #84bc88 0%, #196cdd 100%);
-  --grad-brand-bar:    linear-gradient(180deg, #196cdd 0%, #84bc88 50%, #ebff39 100%);
+  --grad-brand: linear-gradient(135deg, #0065ed 0%, #84bc88 60%, #ebff39 100%);
+  --grad-brand-soft: linear-gradient(
+    135deg,
+    rgba(0, 101, 237, 0.12) 0%,
+    rgba(132, 188, 136, 0.1) 60%,
+    rgba(235, 255, 57, 0.18) 100%
+  );
+  --grad-brand-text: linear-gradient(90deg, #84bc88 0%, #196cdd 100%);
+  --grad-brand-bar: linear-gradient(
+    180deg,
+    #196cdd 0%,
+    #84bc88 50%,
+    #ebff39 100%
+  );
 
   /* Easing */
   --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -84,9 +99,9 @@
 
 /* Map Payload tokens onto ours so its built-in components also recolor */
 [data-theme="light"] {
-  --theme-bg:            var(--bg);
-  --theme-elevation-0:   var(--bg);
-  --theme-elevation-50:  var(--card);
+  --theme-bg: var(--bg);
+  --theme-elevation-0: var(--bg);
+  --theme-elevation-50: var(--card);
   --theme-elevation-100: var(--card);
   --theme-elevation-150: var(--surface-card);
   --theme-elevation-200: var(--border);
@@ -99,20 +114,20 @@
   --theme-elevation-800: #0c1a2c;
   --theme-elevation-900: #051428;
   --theme-elevation-1000: var(--fg);
-  --theme-text:           var(--fg);
-  --theme-input-bg:       var(--card);
-  --theme-border-color:   var(--border);
-  --color-base-0:    var(--bg);
-  --color-base-50:   var(--card);
-  --color-base-100:  var(--surface-card);
-  --color-base-200:  var(--border);
-  --color-base-300:  var(--line);
-  --color-base-500:  var(--muted-fg);
-  --color-base-700:  #2c3a4f;
+  --theme-text: var(--fg);
+  --theme-input-bg: var(--card);
+  --theme-border-color: var(--border);
+  --color-base-0: var(--bg);
+  --color-base-50: var(--card);
+  --color-base-100: var(--surface-card);
+  --color-base-200: var(--border);
+  --color-base-300: var(--line);
+  --color-base-500: var(--muted-fg);
+  --color-base-700: #2c3a4f;
   --color-base-1000: var(--fg);
   --color-success-500: var(--success);
   --color-warning-500: var(--warning);
-  --color-error-500:   var(--danger);
+  --color-error-500: var(--danger);
   --style-radius-s: var(--r-sm);
   --style-radius-m: var(--r-md);
   --style-radius-l: var(--r-lg);
@@ -120,31 +135,32 @@
 
 /* Dark — keep RAG-leaning but with a darker base */
 [data-theme="dark"] {
-  --bg:           hsl(214, 50%, 6%);
-  --surface:      hsl(214, 50%, 6%);
+  --bg: hsl(214, 50%, 6%);
+  --surface: hsl(214, 50%, 6%);
   --surface-card: hsl(214, 50%, 9%);
-  --card:         hsl(214, 50%, 9%);
-  --fg:           hsl(0, 0%, 100%);
-  --fg-soft:      hsl(0, 0%, 96%);
-  --muted:        rgba(255,255,255,0.08);
-  --muted-fg:     hsl(218, 20%, 70%);
-  --border:       rgba(255,255,255,0.08);
-  --line:         rgba(255,255,255,0.06);
+  --card: hsl(214, 50%, 9%);
+  --fg: hsl(0, 0%, 100%);
+  --fg-soft: hsl(0, 0%, 96%);
+  --muted: rgba(255, 255, 255, 0.08);
+  --muted-fg: hsl(218, 20%, 70%);
+  --border: rgba(255, 255, 255, 0.08);
+  --line: rgba(255, 255, 255, 0.06);
 
-  --theme-bg:            var(--bg);
-  --theme-elevation-0:   var(--bg);
-  --theme-elevation-50:  var(--card);
+  --theme-bg: var(--bg);
+  --theme-elevation-0: var(--bg);
+  --theme-elevation-50: var(--card);
   --theme-elevation-100: var(--surface-card);
   --theme-elevation-200: var(--border);
-  --theme-text:          #fff;
-  --theme-input-bg:      var(--card);
+  --theme-text: #fff;
+  --theme-input-bg: var(--card);
 }
 
 /* -------------------------------------------------------------------------
    2. Base
    ------------------------------------------------------------------------- */
 
-html, body {
+html,
+body {
   font-family: var(--font-sans);
   background: var(--bg);
   color: var(--fg);
@@ -154,30 +170,59 @@ html, body {
 }
 
 ::selection {
-  background: rgba(0,101,237,0.15);
+  background: rgba(0, 101, 237, 0.15);
   color: var(--accent-deep);
 }
 
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(97,103,114,0.4); }
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(97, 103, 114, 0.4);
+}
 
 @keyframes atcon-fade-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes atcon-stagger {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes atcon-pulse-dot {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0.4; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;
   }
@@ -189,7 +234,10 @@ html, body {
    ------------------------------------------------------------------------- */
 
 .template-default,
-.payload__app { min-height: 100vh; background: var(--bg); }
+.payload__app {
+  min-height: 100vh;
+  background: #eef2f8;
+}
 
 /* Kill Payload's CSS Grid layout — it reserves a column for the original
    nav (using --nav-width) which gets ADDED to our margin-left, creating
@@ -209,7 +257,9 @@ html, body {
    collapse to zero. Our own --nav-rail / --nav-open drives the layout. */
 .payload__app,
 .template-default,
-[data-theme] { --nav-width: 0px; }
+[data-theme] {
+  --nav-width: 0px;
+}
 
 /* The actual content wrapper — pushed right to clear the fixed icon rail. */
 .template-default__wrap {
@@ -234,7 +284,9 @@ body[data-atcon-nav-expanded="true"] .template-default__wrap {
    shell) — we have our own collapse button, hide theirs. */
 .template-default__nav-toggler-wrapper,
 .template-default__nav-toggler-container,
-.template-default__nav-toggler { display: none !important; }
+.template-default__nav-toggler {
+  display: none !important;
+}
 
 .template-default__doc {
   width: auto !important;
@@ -248,22 +300,53 @@ body[data-atcon-nav-expanded="true"] .template-default__wrap {
   animation: atcon-stagger 0.5s var(--ease-snap) both;
 }
 
-@media (max-width: 1100px) { :root { --shell-pad-x: 24px; } }
+@media (max-width: 1100px) {
+  :root {
+    --shell-pad-x: 24px;
+  }
+}
 @media (max-width: 900px) {
-  :root { --shell-pad-x: 16px; }
+  :root {
+    --shell-pad-x: 16px;
+  }
   /* On mobile, content uses full width and nav collapses to icon-only */
-  .template-default__wrap { margin-left: var(--nav-rail) !important; }
-  body[data-atcon-nav-expanded="true"] .template-default__wrap { margin-left: var(--nav-open) !important; }
-  .template-default__doc { padding: 24px 16px 96px; }
+  .template-default__wrap {
+    margin-left: var(--nav-rail) !important;
+  }
+  body[data-atcon-nav-expanded="true"] .template-default__wrap {
+    margin-left: var(--nav-open) !important;
+  }
+  .template-default__doc {
+    padding: 24px 16px 96px;
+  }
 }
 
-/* Hide Payload's default nav (we provide our own) — collapse its column */
-.template-default__nav,
-aside.nav:not(.atcon-nav) {
+/* Hide Payload's default nav (we provide our own) — collapse its column.
+   Never hide our custom sidebar: aside.atcon-sb / .atcon-sb. */
+.template-default__nav:not(:has(.atcon-sb)),
+aside.nav:not(.atcon-nav):not(.atcon-sb):not(:has(.atcon-sb)) {
   display: none !important;
   width: 0 !important;
   min-width: 0 !important;
   flex: 0 0 0 !important;
+}
+
+/* Payload NavWrapper may set inert when its drawer is closed. Our .atcon-sb
+   is portaled to document.body (outside that wrapper), so clicks always work. */
+aside.template-default__nav:has(.atcon-sb),
+aside.nav:has(.atcon-sb) {
+  overflow: visible !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  border: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+aside.template-default__nav:has(.atcon-sb) > .template-default__nav-scroll,
+aside.template-default__nav:has(.atcon-sb) > .nav__scroll,
+aside.template-default__nav:has(.atcon-sb) > [class*="__scroll"] {
+  overflow: visible !important;
+  height: 100% !important;
 }
 
 /* -------------------------------------------------------------------------
@@ -272,7 +355,9 @@ aside.nav:not(.atcon-nav) {
 
 .atcon-nav {
   position: fixed;
-  top: 0; left: 0; bottom: 0;
+  top: 0;
+  left: 0;
+  bottom: 0;
   width: var(--nav-rail);
   z-index: 50;
   background: var(--bg);
@@ -281,22 +366,40 @@ aside.nav:not(.atcon-nav) {
   transition: width 240ms var(--ease-snap);
   overflow: visible; /* so tooltips can escape */
 }
-.atcon-nav[data-expanded="true"] { width: var(--nav-open); }
+.atcon-nav[data-expanded="true"] {
+  width: var(--nav-open);
+}
 
 [data-theme="dark"] .atcon-nav {
   background: var(--card);
   border-right-color: var(--border);
 }
 
-/* The nav stays a fixed icon rail at EVERY width (see AdminEnhancements — the
-   floating hamburger was intentionally removed). This block used to slide the
-   rail off-screen at ≤900px and rely on a `data-atcon-nav-open` flag that
-   nothing ever sets, so the sidebar simply vanished on mobile and the content
-   kept a dead left margin. Keeping the rail visible is the documented
-   behaviour; the bottom toggle still expands it to --nav-open on demand. On the
-   smallest phones, trim the expanded width so it can't swallow the viewport. */
-@media (max-width: 600px) {
-  :root { --nav-open: 196px; }
+@media (max-width: 900px) {
+  .atcon-nav {
+    width: min(86vw, 320px) !important;
+    transform: translateX(-101%);
+    transition: transform 280ms var(--ease-snap);
+    box-shadow: 0 24px 60px -16px rgba(0, 12, 28, 0.22);
+  }
+  body[data-atcon-nav-open="true"] .atcon-nav {
+    transform: translateX(0);
+  }
+  body[data-atcon-nav-open="true"]::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 12, 28, 0.45);
+    backdrop-filter: blur(2px);
+    z-index: 49;
+    animation: atcon-fade-in 200ms ease both;
+  }
+  .atcon-nav .atcon-nav__label,
+  .atcon-nav .atcon-nav__wordmark,
+  .atcon-nav .atcon-nav__group-label {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 /* Brand block — 68px tall, LogoMark always visible, wordmark fades in.
@@ -310,7 +413,9 @@ aside.nav:not(.atcon-nav) {
   padding: 0;
   text-decoration: none !important;
   color: inherit;
-  transition: padding 240ms var(--ease-snap), justify-content 240ms var(--ease-snap);
+  transition:
+    padding 240ms var(--ease-snap),
+    justify-content 240ms var(--ease-snap);
   justify-content: center;
 }
 .atcon-nav[data-expanded="true"] .atcon-nav__brand {
@@ -324,7 +429,9 @@ aside.nav:not(.atcon-nav) {
   color: var(--fg);
   flex-shrink: 0;
 }
-.atcon-nav__mark svg { display: block; }
+.atcon-nav__mark svg {
+  display: block;
+}
 
 .atcon-nav__wordmark {
   display: inline-flex;
@@ -334,7 +441,10 @@ aside.nav:not(.atcon-nav) {
   overflow: hidden;
   opacity: 0;
   margin-left: 0;
-  transition: max-width 240ms var(--ease-snap), opacity 240ms var(--ease-snap), margin-left 240ms var(--ease-snap);
+  transition:
+    max-width 240ms var(--ease-snap),
+    opacity 240ms var(--ease-snap),
+    margin-left 240ms var(--ease-snap);
   white-space: nowrap;
 }
 .atcon-nav[data-expanded="true"] .atcon-nav__wordmark {
@@ -356,7 +466,9 @@ aside.nav:not(.atcon-nav) {
   color: var(--fg);
   line-height: 0;
 }
-.atcon-nav__wordmark-svg svg { display: block; }
+.atcon-nav__wordmark-svg svg {
+  display: block;
+}
 .atcon-nav__wordmark-sub {
   font-family: var(--font-mono);
   font-size: 9.5px;
@@ -377,7 +489,9 @@ aside.nav:not(.atcon-nav) {
   gap: 4px;
   padding: 8px 10px;
 }
-.atcon-nav[data-expanded="true"] .atcon-nav__scroll { padding: 8px 12px; }
+.atcon-nav[data-expanded="true"] .atcon-nav__scroll {
+  padding: 8px 12px;
+}
 
 /* Group */
 .atcon-nav__group {
@@ -407,9 +521,14 @@ aside.nav:not(.atcon-nav) {
   opacity: 0;
   overflow: hidden;
   white-space: nowrap;
-  transition: opacity 200ms 40ms var(--ease-snap), height 240ms var(--ease-snap), padding 240ms var(--ease-snap);
+  transition:
+    opacity 200ms 40ms var(--ease-snap),
+    height 240ms var(--ease-snap),
+    padding 240ms var(--ease-snap);
 }
-.atcon-nav[data-expanded="true"] .atcon-nav__group-label { opacity: 1; }
+.atcon-nav[data-expanded="true"] .atcon-nav__group-label {
+  opacity: 1;
+}
 .atcon-nav:not([data-expanded="true"]) .atcon-nav__group-label {
   height: 0;
   padding: 0;
@@ -445,15 +564,20 @@ aside.nav:not(.atcon-nav) {
   cursor: pointer;
   width: 100%;
   text-align: left;
-  transition: background 140ms ease, color 140ms ease, transform 120ms ease;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    transform 120ms ease;
 }
 .atcon-nav__item:hover {
-  background: rgba(0,12,28,0.04);
+  background: rgba(0, 12, 28, 0.04);
   color: var(--fg);
 }
-.atcon-nav__item:active { transform: scale(0.98); }
+.atcon-nav__item:active {
+  transform: scale(0.98);
+}
 [data-theme="dark"] .atcon-nav__item:hover {
-  background: rgba(255,255,255,0.06);
+  background: rgba(255, 255, 255, 0.06);
   color: #fff;
 }
 
@@ -468,13 +592,15 @@ aside.nav:not(.atcon-nav) {
 }
 .atcon-nav:not([data-expanded="true"]) .atcon-nav__item:hover {
   color: var(--fg);
-  background: rgba(0,12,28,0.05);
+  background: rgba(0, 12, 28, 0.05);
 }
 .atcon-nav:not([data-expanded="true"]) .atcon-nav__item.is-active {
-  background: rgba(0,101,237,0.10);
+  background: rgba(0, 101, 237, 0.1);
   color: var(--accent);
 }
-.atcon-nav:not([data-expanded="true"]) .atcon-nav__item.is-active .atcon-nav__icon {
+.atcon-nav:not([data-expanded="true"])
+  .atcon-nav__item.is-active
+  .atcon-nav__icon {
   color: var(--accent);
 }
 
@@ -490,7 +616,10 @@ aside.nav:not(.atcon-nav) {
   height: 17px;
   stroke-width: 1.75;
 }
-.atcon-nav:not([data-expanded="true"]) .atcon-nav__icon svg { width: 19px; height: 19px; }
+.atcon-nav:not([data-expanded="true"]) .atcon-nav__icon svg {
+  width: 19px;
+  height: 19px;
+}
 
 .atcon-nav__label {
   flex: 1 1 auto;
@@ -499,20 +628,27 @@ aside.nav:not(.atcon-nav) {
   text-overflow: ellipsis;
   opacity: 0;
   transform: translateX(-4px);
-  transition: opacity 180ms var(--ease-snap), transform 180ms var(--ease-snap);
+  transition:
+    opacity 180ms var(--ease-snap),
+    transform 180ms var(--ease-snap);
 }
-.atcon-nav[data-expanded="true"] .atcon-nav__label { opacity: 1; transform: none; }
+.atcon-nav[data-expanded="true"] .atcon-nav__label {
+  opacity: 1;
+  transform: none;
+}
 
 /* Active — expanded gets accent-tinted bg + bold + left accent bar */
 .atcon-nav[data-expanded="true"] .atcon-nav__item.is-active {
-  background: rgba(0,101,237,0.10);
+  background: rgba(0, 101, 237, 0.1);
   color: var(--fg);
   font-weight: 600;
 }
 .atcon-nav[data-expanded="true"] .atcon-nav__item.is-active::before {
   content: "";
   position: absolute;
-  left: 0; top: 8px; bottom: 8px;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
   width: 3px;
   border-radius: 0 999px 999px 0;
   background: var(--accent);
@@ -525,7 +661,9 @@ aside.nav:not(.atcon-nav) {
 .atcon-nav:not([data-expanded="true"]) .atcon-nav__item.is-active {
   color: var(--accent);
 }
-.atcon-nav:not([data-expanded="true"]) .atcon-nav__item.is-active .atcon-nav__icon {
+.atcon-nav:not([data-expanded="true"])
+  .atcon-nav__item.is-active
+  .atcon-nav__icon {
   color: var(--accent);
 }
 .atcon-nav__active-dot {
@@ -540,8 +678,16 @@ aside.nav:not(.atcon-nav) {
   opacity: 0;
   animation: atcon-pulse-dot 1.5s ease-in-out infinite;
 }
-.atcon-nav:not([data-expanded="true"]) .atcon-nav__item.is-active .atcon-nav__active-dot { opacity: 1; }
-.atcon-nav[data-expanded="true"] .atcon-nav__item.is-active .atcon-nav__active-dot { display: none; }
+.atcon-nav:not([data-expanded="true"])
+  .atcon-nav__item.is-active
+  .atcon-nav__active-dot {
+  opacity: 1;
+}
+.atcon-nav[data-expanded="true"]
+  .atcon-nav__item.is-active
+  .atcon-nav__active-dot {
+  display: none;
+}
 
 /* Tooltip on collapsed hover — must escape ANY parent overflow */
 .atcon-nav,
@@ -549,7 +695,9 @@ aside.nav:not(.atcon-nav) {
 .atcon-nav__foot,
 .atcon-nav__group,
 .atcon-nav__list,
-.atcon-nav__list li { overflow: visible; }
+.atcon-nav__list li {
+  overflow: visible;
+}
 
 .atcon-nav:not([data-expanded="true"]) .atcon-nav__item:hover::after,
 .atcon-nav:not([data-expanded="true"]) .atcon-nav__toggle:hover::after,
@@ -570,7 +718,9 @@ aside.nav:not(.atcon-nav) {
   white-space: nowrap;
   pointer-events: none;
   z-index: 200;
-  box-shadow: 0 12px 28px -8px rgba(0,12,28,0.32), 0 2px 4px rgba(0,12,28,0.18);
+  box-shadow:
+    0 12px 28px -8px rgba(0, 12, 28, 0.32),
+    0 2px 4px rgba(0, 12, 28, 0.18);
   animation: atcon-fade-in 140ms ease both;
 }
 /* Little arrow on the tooltip pointing back at the icon */
@@ -598,16 +748,23 @@ aside.nav:not(.atcon-nav) {
   gap: 4px;
   position: relative;
 }
-.atcon-nav[data-expanded="true"] .atcon-nav__foot { padding: 10px 12px 14px; }
+.atcon-nav[data-expanded="true"] .atcon-nav__foot {
+  padding: 10px 12px 14px;
+}
 .atcon-nav__foot::before {
   content: "";
   position: absolute;
-  top: 0; left: 12px; right: 12px;
+  top: 0;
+  left: 12px;
+  right: 12px;
   height: 1px;
   background: var(--line);
 }
 .atcon-nav:not([data-expanded="true"]) .atcon-nav__foot::before {
-  left: 50%; right: auto; width: 24px; margin-left: -12px;
+  left: 50%;
+  right: auto;
+  width: 24px;
+  margin-left: -12px;
 }
 
 /* Toggle button — same shape as nav items */
@@ -628,10 +785,18 @@ aside.nav:not(.atcon-nav) {
   cursor: pointer;
   text-align: left;
   width: 100%;
-  transition: background 140ms ease, color 140ms ease, transform 120ms ease;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    transform 120ms ease;
 }
-.atcon-nav__toggle:hover { background: rgba(0,12,28,0.05); color: var(--fg); }
-.atcon-nav__toggle:active { transform: scale(0.98); }
+.atcon-nav__toggle:hover {
+  background: rgba(0, 12, 28, 0.05);
+  color: var(--fg);
+}
+.atcon-nav__toggle:active {
+  transform: scale(0.98);
+}
 .atcon-nav:not([data-expanded="true"]) .atcon-nav__toggle {
   width: 40px;
   height: 40px;
@@ -652,7 +817,9 @@ aside.nav:not(.atcon-nav) {
   color: var(--fg);
   transition: background 140ms ease;
 }
-.atcon-nav__profile:hover { background: rgba(0,12,28,0.05); }
+.atcon-nav__profile:hover {
+  background: rgba(0, 12, 28, 0.05);
+}
 .atcon-nav:not([data-expanded="true"]) .atcon-nav__profile {
   justify-content: center;
   padding: 0;
@@ -674,7 +841,7 @@ aside.nav:not(.atcon-nav) {
   font-weight: 600;
   font-size: 12.5px;
   flex-shrink: 0;
-  box-shadow: 0 4px 10px -4px rgba(0,12,28,0.35);
+  box-shadow: 0 4px 10px -4px rgba(0, 12, 28, 0.35);
 }
 .atcon-nav__live {
   position: absolute;
@@ -694,7 +861,9 @@ aside.nav:not(.atcon-nav) {
   overflow: hidden;
   max-width: 0;
   opacity: 0;
-  transition: max-width 240ms var(--ease-snap), opacity 240ms var(--ease-snap);
+  transition:
+    max-width 240ms var(--ease-snap),
+    opacity 240ms var(--ease-snap);
   white-space: nowrap;
 }
 .atcon-nav[data-expanded="true"] .atcon-nav__profile-meta {
@@ -709,7 +878,7 @@ aside.nav:not(.atcon-nav) {
 .atcon-nav__profile-sub {
   font-family: var(--font-mono);
   font-size: 9.5px;
-  letter-spacing: 0.10em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted-fg);
   margin-top: 2px;
@@ -723,7 +892,7 @@ aside.nav:not(.atcon-nav) {
 }
 .atcon-nav__item--logout:hover {
   color: var(--danger);
-  background: rgba(229,72,77,0.06);
+  background: rgba(229, 72, 77, 0.06);
 }
 
 /* -------------------------------------------------------------------------
@@ -733,9 +902,11 @@ aside.nav:not(.atcon-nav) {
 .atcon-mobile-trigger {
   display: none;
   position: fixed;
-  top: 14px; left: 14px;
+  top: 14px;
+  left: 14px;
   z-index: 70;
-  width: 42px; height: 42px;
+  width: 42px;
+  height: 42px;
   border-radius: 12px;
   border: 2px solid var(--border);
   background: var(--card);
@@ -744,12 +915,21 @@ aside.nav:not(.atcon-nav) {
   cursor: pointer;
   align-items: center;
   justify-content: center;
-  transition: background 140ms ease, transform 140ms ease;
+  transition:
+    background 140ms ease,
+    transform 140ms ease;
 }
-.atcon-mobile-trigger:active { transform: scale(0.95); }
-/* No mobile hamburger (the rail is always visible), so the page header no
-   longer reserves 72px of left padding for one. The trigger element itself is
-   force-hidden globally further down. */
+.atcon-mobile-trigger:active {
+  transform: scale(0.95);
+}
+@media (max-width: 900px) {
+  .atcon-mobile-trigger {
+    display: inline-flex;
+  }
+  .app-header {
+    padding-left: 72px !important;
+  }
+}
 
 /* -------------------------------------------------------------------------
    6. App header + step-nav (breadcrumb)
@@ -786,10 +966,14 @@ aside.nav:not(.atcon-nav) {
   font-size: 12px;
   font-weight: 500;
   text-decoration: none;
-  transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
 }
 .step-nav a:hover {
-  background: rgba(0,101,237,0.06);
+  background: rgba(0, 101, 237, 0.06);
   border-color: var(--accent);
   color: var(--accent-deep);
   transform: translateY(-1px);
@@ -800,21 +984,35 @@ aside.nav:not(.atcon-nav) {
   color: #fff;
   font-weight: 600;
 }
-.step-nav__separator { color: var(--muted-fg); opacity: 0.5; font-size: 12px; }
+.step-nav__separator {
+  color: var(--muted-fg);
+  opacity: 0.5;
+  font-size: 12px;
+}
 
 /* =============================================================================
    GLOBALS / DOC EDIT — settings pages with tabs (Site Settings etc.)
    ============================================================================= */
 
-/* Hide the entire doc-tabs strip — Edit/API tabs aren't useful.
-   The page title + breadcrumb already tell you where you are; the API
-   "tab" is dev-only; and Edit is where you already are. */
-.doc-tabs,
-.doc-tabs__tabs-container,
-.doc-tabs__tabs,
-[class*="doc-tabs"] { display: none !important; }
+/* The doc-tabs strip used to be hidden wholesale here (`display: none`), on the
+   reasoning that Edit/API tabs aren't useful. That also hid the "Live Preview"
+   tab (src/lib/livePreviewTab.ts), leaving editors with no way to reach live
+   preview at all. The strip is shown again; the two genuinely noisy tabs are
+   suppressed individually below instead.
+
+   NOTE: Payload 3.84 renders each tab with the class `doc-tab` (see
+   @payloadcms/next DefaultDocumentTab), not `doc-tabs__tab`. Rules below carry
+   both so they keep working either way. */
+
+/* API tab is dev-only — keep it out of the editor's way. */
+.doc-tab[href$="/api"],
+.doc-tab[href*="/api/"],
+.doc-tabs__tab[href$="/api"] {
+  display: none !important;
+}
 
 /* Refine the doc-tabs underline — thin accent line, not a thick band */
+.doc-tab--active::after,
 .doc-tabs__tab--active::after {
   height: 2px !important;
   background: var(--accent) !important;
@@ -849,7 +1047,9 @@ aside.nav:not(.atcon-nav) {
 .collapsible-field::before {
   content: "";
   position: absolute;
-  top: 0; left: 0; right: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 1px;
   background: var(--line);
 }
@@ -901,7 +1101,9 @@ aside.nav:not(.atcon-nav) {
   justify-content: space-between;
   gap: 12px;
 }
-.doc-controls__controls { margin-left: auto; }
+.doc-controls__controls {
+  margin-left: auto;
+}
 .doc-controls__autosave-status,
 .doc-controls__last-saved {
   font-family: var(--font-mono);
@@ -912,7 +1114,9 @@ aside.nav:not(.atcon-nav) {
 
 /* Sub-tabs inside doc views (General / SEO / Insights page / etc.) —
    refined underline-tabs layout: full-width, sticky, with active accent. */
-.tabs-field { margin: 0 0 28px; }
+.tabs-field {
+  margin: 0 0 28px;
+}
 .tabs-field__tabs {
   display: flex;
   gap: 2px;
@@ -926,7 +1130,9 @@ aside.nav:not(.atcon-nav) {
   scrollbar-width: none;
   padding-left: 36px;
 }
-.tabs-field__tabs::-webkit-scrollbar { display: none; }
+.tabs-field__tabs::-webkit-scrollbar {
+  display: none;
+}
 .tabs-field__tab-button {
   position: relative;
   flex-shrink: 0;
@@ -947,13 +1153,17 @@ aside.nav:not(.atcon-nav) {
 .tabs-field__tab-button::after {
   content: "";
   position: absolute;
-  left: 16px; right: 16px; bottom: 0;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
   height: 2px;
   background: var(--accent);
   border-radius: 2px 2px 0 0;
   opacity: 0;
   transform: scaleX(0.6);
-  transition: opacity 160ms ease, transform 200ms var(--ease-snap);
+  transition:
+    opacity 160ms ease,
+    transform 200ms var(--ease-snap);
 }
 .tabs-field__tab-button:hover {
   color: var(--fg) !important;
@@ -970,7 +1180,9 @@ aside.nav:not(.atcon-nav) {
   opacity: 1;
   transform: scaleX(1);
 }
-.tabs-field__content { padding-top: 0 !important; }
+.tabs-field__content {
+  padding-top: 0 !important;
+}
 
 /* -------------------------------------------------------------------------
    7. Hide redundant chrome (API / locale / auto-generated noise)
@@ -989,13 +1201,20 @@ button[aria-label*="API URL" i],
 .doc-tabs__tab--api {
   display: none !important;
 }
-.field-description--auto-generated { display: none !important; }
+.field-description--auto-generated {
+  display: none !important;
+}
 
 /* -------------------------------------------------------------------------
    8. Typography — Geist all the way down (no italics, no serif)
    ------------------------------------------------------------------------- */
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-sans);
   color: var(--fg);
   letter-spacing: -0.02em;
@@ -1003,17 +1222,29 @@ h1, h2, h3, h4, h5, h6 {
 }
 [data-theme="dark"] h1,
 [data-theme="dark"] h2,
-[data-theme="dark"] h3 { color: #fff; }
+[data-theme="dark"] h3 {
+  color: #fff;
+}
 
 /* RAG display style — Geist *Regular* at large sizes */
-h1, .dashboard h1, .doc-header h1 {
+h1,
+.dashboard h1,
+.doc-header h1 {
   font-weight: 400;
   font-size: clamp(28px, 3vw, 40px);
   line-height: 1.05;
   letter-spacing: -0.025em;
 }
-h2 { font-weight: 600; font-size: 18px; letter-spacing: -0.015em; }
-h3 { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+h2 {
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: -0.015em;
+}
+h3 {
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
 
 /* Eyebrow + mono-label — RAG signature small caps */
 .dashboard__group-label,
@@ -1030,7 +1261,12 @@ h3 { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
 /* Brand gradient text helper */
 .text-gradient,
 .brand-gradient-text {
-  background-image: linear-gradient(90deg, #0046A8 0%, #196cdd 55%, #2F7A52 100%);
+  background-image: linear-gradient(
+    90deg,
+    #0046a8 0%,
+    #196cdd 55%,
+    #2f7a52 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -1061,7 +1297,9 @@ h3 { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
 /* Dashboard cards: hover lift */
 .dashboard__card {
   padding: 22px 24px !important;
-  transition: transform 200ms var(--ease-snap), box-shadow 200ms var(--ease-snap);
+  transition:
+    transform 200ms var(--ease-snap),
+    box-shadow 200ms var(--ease-snap);
 }
 .dashboard__card:hover {
   transform: translateY(-2px);
@@ -1089,44 +1327,101 @@ h3 { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
    EDIT VIEW — polish Payload's default doc form
    ============================================================================= */
 
-/* Doc header — title + "Creating new ..." breadcrumb */
-.doc-header {
-  margin: 0 0 24px;
-  padding: 12px 0 16px;
-  border-bottom: 1px solid var(--line);
+/* ---------------------------------------------------------------------------
+   Shared page head — lists (.atcon-list) + document edit (.doc-header)
+   One title system so Jobs / Pages / globals feel like the same CMS.
+   --------------------------------------------------------------------------- */
+.atcon-page-head {
   position: relative;
-  padding-left: 18px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 0 4px;
+  margin: 0 0 4px;
 }
-.doc-header::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 16px;
-  bottom: 16px;
-  width: 3px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--accent) 0%, var(--brand-green) 55%, var(--lime) 100%);
+.atcon-page-head__eyebrow,
+.atcon-list__eyebrow {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8a92a0;
+  margin-bottom: 6px;
+  background: none;
+  -webkit-background-clip: unset;
+  background-clip: unset;
 }
+.atcon-page-head__title,
+.atcon-list__title,
+.doc-header h1,
 .doc-header__title {
   font-family: var(--font-sans) !important;
-  font-weight: 500 !important;
-  font-size: clamp(22px, 2.4vw, 30px) !important;
-  letter-spacing: -0.022em !important;
-  color: var(--fg);
+  font-weight: 650 !important;
+  font-size: 26px !important;
+  letter-spacing: -0.03em !important;
+  color: #001025 !important;
   margin: 0 !important;
   line-height: 1.1 !important;
+  font-style: normal !important;
+}
+.atcon-page-head__lead {
+  margin: 8px 0 0;
+  max-width: 52rem;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #5b6472;
+  font-weight: 400;
+}
+.atcon-page-head__meta,
+.atcon-list__sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  color: #5b6472;
+  flex-wrap: wrap;
+}
+.atcon-page-head__where {
+  color: #5b6472;
+}
+
+/* Editor training cards removed — styles kept inert if any DOM remnants exist */
+.atcon-edit-guide {
+  display: none !important;
+}
+
+/* Doc header — match list heads (no lime rail) */
+.doc-header {
+  margin: 0 0 16px;
+  padding: 0 0 4px;
+  border-bottom: 0;
+  position: relative;
+  padding-left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.doc-header::before {
+  display: none;
+}
+.doc-header .atcon-page-head__eyebrow {
+  order: -1;
 }
 
 /* The "Creating new ..." subtitle if present */
 .doc-header__subtitle,
 .doc-header > p {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.10em;
-  text-transform: uppercase;
-  color: var(--muted-fg);
-  margin-top: 4px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #5b6472;
+  margin-top: 6px;
 }
 
 /* Save bar — transparent strip, Save button floats right.
@@ -1165,7 +1460,9 @@ h3 { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
 /* Hide the empty/path label that Payload renders next to the Save button —
    it's just the doc path, redundant with the page title above. */
 .doc-controls__content > *:empty,
-.doc-controls__header-content:empty { display: none !important; }
+.doc-controls__header-content:empty {
+  display: none !important;
+}
 .doc-controls__content,
 .doc-controls__header {
   display: flex !important;
@@ -1187,8 +1484,8 @@ h3 { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
   padding: 28px 36px !important;
   box-shadow:
     0 1px 0 var(--border) inset,
-    0 1px 2px rgba(0,12,28,0.04),
-    0 12px 28px -20px rgba(0,12,28,0.10);
+    0 1px 2px rgba(0, 12, 28, 0.04),
+    0 12px 28px -20px rgba(0, 12, 28, 0.1);
   max-width: 1240px;
 }
 
@@ -1196,26 +1493,35 @@ h3 { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
 .field-type {
   max-width: 900px;
 }
-.doc-fields input,
+.doc-fields input:not([id*="react-select"]),
 .doc-fields textarea,
 .doc-fields select,
 .doc-fields .rs__control,
-.render-fields input,
+.render-fields input:not([id*="react-select"]),
 .render-fields textarea,
 .render-fields select,
 .render-fields .rs__control,
-.field-type input,
+.field-type input:not([id*="react-select"]),
 .field-type textarea,
 .field-type select,
 .field-type .rs__control {
   max-width: 760px !important;
 }
+.doc-fields .rs__control input,
+.render-fields .rs__control input,
+.field-type .rs__control input {
+  max-width: none !important;
+}
 
 @media (max-width: 700px) {
   .doc-fields,
   .collection-edit__fields,
-  .render-fields { padding: 20px 18px !important; }
-  .doc-header { padding-left: 14px; }
+  .render-fields {
+    padding: 20px 18px !important;
+  }
+  .doc-header {
+    padding-left: 14px;
+  }
 }
 
 /* Field row — vertical layout, NO container box (Payload's default styles
@@ -1233,7 +1539,9 @@ h3 { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
   margin-bottom: 22px !important;
   max-width: 720px;
 }
-.field-type:last-child { margin-bottom: 0 !important; }
+.field-type:last-child {
+  margin-bottom: 0 !important;
+}
 
 /* Field labels — quieter, with the asterisk in accent blue */
 .field-type__label,
@@ -1249,10 +1557,13 @@ h3 { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
   gap: 4px;
 }
 .field-type__label .required,
-.required { color: var(--accent) !important; }
+.required {
+  color: var(--accent) !important;
+}
 
-/* Inputs — slim border, soft focus, narrower max-width */
-.doc-fields input[type="text"],
+/* Inputs — slim border, soft focus, narrower max-width.
+   Do not style react-select search inputs here (type=text + id=react-select-*). */
+.doc-fields input[type="text"]:not([id*="react-select"]),
 .doc-fields input[type="email"],
 .doc-fields input[type="password"],
 .doc-fields input[type="number"],
@@ -1262,9 +1573,9 @@ h3 { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
 .doc-fields input[type="date"],
 .doc-fields input[type="datetime-local"],
 .doc-fields textarea,
-.doc-fields select,
+.doc-fields select:not([class*="rs__"]),
 .doc-fields .rs__control,
-.render-fields input[type="text"],
+.render-fields input[type="text"]:not([id*="react-select"]),
 .render-fields input[type="email"],
 .render-fields input[type="password"],
 .render-fields input[type="number"],
@@ -1274,11 +1585,19 @@ h3 { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
 .render-fields input[type="date"],
 .render-fields input[type="datetime-local"],
 .render-fields textarea,
-.render-fields select,
+.render-fields select:not([class*="rs__"]),
 .render-fields .rs__control,
-.field-type input,
+.field-type input[type="text"]:not([id*="react-select"]),
+.field-type input[type="email"],
+.field-type input[type="password"],
+.field-type input[type="number"],
+.field-type input[type="tel"],
+.field-type input[type="url"],
+.field-type input[type="search"],
+.field-type input[type="date"],
+.field-type input[type="datetime-local"],
 .field-type textarea,
-.field-type select,
+.field-type select:not([class*="rs__"]),
 .field-type .rs__control {
   background: var(--card) !important;
   border: 1px solid var(--border) !important;
@@ -1290,7 +1609,9 @@ h3 { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
   box-shadow: none !important;
   width: 100%;
   max-width: 640px;
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 .field-type input:focus,
 .field-type textarea:focus,
@@ -1336,17 +1657,18 @@ h3 { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
   margin-top: 4px !important;
 }
 .rs__option--is-focused {
-  background: rgba(0,101,237,0.06) !important;
+  background: rgba(0, 101, 237, 0.06) !important;
 }
 .rs__option--is-selected {
   background: var(--accent) !important;
   color: #fff !important;
 }
 
-/* Array field — slim cards instead of heavy outlines */
+/* Array field — full form width (was max-width: 720px crushing LP split) */
 .array-field__rows,
 .array-field {
-  max-width: 720px;
+  max-width: none;
+  width: 100%;
 }
 .array-field__row {
   background: var(--surface-card);
@@ -1368,7 +1690,7 @@ h3 { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
 .upload__dropzone:hover,
 .dropzone:hover {
   border-color: var(--accent) !important;
-  background: rgba(0,101,237,0.04) !important;
+  background: rgba(0, 101, 237, 0.04) !important;
 }
 
 /* Tabs in document views (Atcon Settings, etc.) */
@@ -1391,11 +1713,14 @@ h3 { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
   padding: 8px 14px !important;
   font-weight: 500;
   font-size: 12.5px !important;
-  transition: background 140ms, border-color 140ms, color 140ms;
+  transition:
+    background 140ms,
+    border-color 140ms,
+    color 140ms;
 }
 .array-field__add-row:hover,
 .blocks-field__add-button:hover {
-  background: rgba(0,101,237,0.04) !important;
+  background: rgba(0, 101, 237, 0.04) !important;
   border-color: var(--accent) !important;
 }
 
@@ -1441,10 +1766,12 @@ h3 { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  transition: background 160ms ease, color 160ms ease,
-              transform 160ms var(--ease-snap),
-              box-shadow 200ms var(--ease-snap),
-              filter 200ms ease;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms var(--ease-snap),
+    box-shadow 200ms var(--ease-snap),
+    filter 200ms ease;
 }
 
 .btn--style-primary,
@@ -1458,9 +1785,11 @@ h3 { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
   background: var(--accent-deep) !important;
   filter: brightness(1.05);
   transform: translateY(-1px);
-  box-shadow: 0 16px 36px -14px rgba(0,101,237,0.55);
+  box-shadow: 0 16px 36px -14px rgba(0, 101, 237, 0.55);
 }
-.btn--style-primary:active { transform: translateY(0); }
+.btn--style-primary:active {
+  transform: translateY(0);
+}
 .btn--style-primary:focus-visible {
   outline: none;
   box-shadow: var(--brand-ring), var(--brand-glow);
@@ -1472,25 +1801,37 @@ h3 { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
   border: 2px solid var(--border) !important;
 }
 .btn--style-secondary:hover {
-  background: rgba(0,101,237,0.06) !important;
+  background: rgba(0, 101, 237, 0.06) !important;
   border-color: var(--accent) !important;
   color: var(--accent-deep) !important;
   transform: translateY(-1px);
 }
 
-.btn--icon-style-without-border:not(.btn--style-primary):not(.btn--style-secondary) {
+/* Square icon-only buttons. Must exclude `.btn--style-tab`: Payload's document
+   tabs are rendered as `<Button buttonStyle="tab">` and therefore also carry
+   `btn--icon-style-without-border`, so without this exclusion every doc tab
+   (Edit / Live Preview / Versions) collapses to a 38x38 square and its label
+   overflows. */
+.btn--icon-style-without-border:not(.btn--style-primary):not(
+    .btn--style-secondary
+  ):not(.btn--style-tab) {
   background: transparent;
   color: var(--muted-fg);
   border-radius: 12px;
-  width: 38px; height: 38px;
+  width: 38px;
+  height: 38px;
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background 140ms ease, color 140ms ease;
+  transition:
+    background 140ms ease,
+    color 140ms ease;
 }
-.btn--icon-style-without-border:not(.btn--style-primary):not(.btn--style-secondary):hover {
-  background: rgba(0,12,28,0.04);
+.btn--icon-style-without-border:not(.btn--style-primary):not(
+    .btn--style-secondary
+  ):not(.btn--style-tab):hover {
+  background: rgba(0, 12, 28, 0.04);
   color: var(--fg);
 }
 
@@ -1513,7 +1854,10 @@ button:disabled,
    12. Inputs — 2px brand-tinted border, blue focus
    ------------------------------------------------------------------------- */
 
-input[type="text"],
+/* 12. Inputs — 2px brand-tinted border, blue focus
+   ------------------------------------------------------------------------- */
+
+input[type="text"]:not([id*="react-select"]),
 input[type="email"],
 input[type="password"],
 input[type="number"],
@@ -1523,22 +1867,28 @@ input[type="search"],
 input[type="date"],
 input[type="datetime-local"],
 textarea,
-select,
+select:not([class*="rs__"]),
 .rs__control,
-.field-type__wrap input,
-.field-type__wrap textarea {
+.field-type__wrap > input:not([id*="react-select"]),
+.field-type__wrap > textarea {
   background: var(--card);
-  border: 2px solid var(--border) !important;
+  border: 1px solid var(--border) !important;
   border-radius: var(--r-md);
   font-family: var(--font-sans);
   font-size: 14px;
   color: var(--fg);
   padding: 10px 14px;
-  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease;
   box-shadow: none !important;
 }
 input::placeholder,
-textarea::placeholder { color: var(--muted-fg); opacity: 0.65; }
+textarea::placeholder {
+  color: var(--muted-fg);
+  opacity: 0.65;
+}
 
 input:hover,
 textarea:hover,
@@ -1556,7 +1906,8 @@ select:focus,
   outline: none !important;
 }
 
-label, .field-label {
+label,
+.field-label {
   font-family: var(--font-sans);
   font-weight: 500;
   font-size: 12.5px;
@@ -1565,7 +1916,9 @@ label, .field-label {
   margin-bottom: 6px;
   display: inline-block;
 }
-.required { color: var(--accent); }
+.required {
+  color: var(--accent);
+}
 
 .field-description {
   font-family: var(--font-sans);
@@ -1576,13 +1929,20 @@ label, .field-label {
 }
 
 /* Password eye toggle */
-.atcon-pw-wrap { position: relative; display: block; }
-.atcon-pw-wrap input { padding-right: 46px !important; }
+.atcon-pw-wrap {
+  position: relative;
+  display: block;
+}
+.atcon-pw-wrap input {
+  padding-right: 46px !important;
+}
 .atcon-pw-toggle {
   position: absolute;
-  right: 8px; top: 50%;
+  right: 8px;
+  top: 50%;
   transform: translateY(-50%);
-  width: 34px; height: 34px;
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
   border: 0;
   background: transparent;
@@ -1591,17 +1951,22 @@ label, .field-label {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background 120ms ease, color 120ms ease;
+  transition:
+    background 120ms ease,
+    color 120ms ease;
 }
 .atcon-pw-toggle:hover {
-  background: rgba(0,101,237,0.10);
+  background: rgba(0, 101, 237, 0.1);
   color: var(--accent);
 }
 .atcon-pw-toggle:focus-visible {
   outline: none;
   box-shadow: var(--brand-ring);
 }
-.atcon-pw-toggle svg { width: 16px; height: 16px; }
+.atcon-pw-toggle svg {
+  width: 16px;
+  height: 16px;
+}
 
 /* -------------------------------------------------------------------------
    13. List view — capped search, soft rows
@@ -1632,7 +1997,9 @@ label, .field-label {
 }
 @media (max-width: 700px) {
   .list-controls__search,
-  .search-filter { max-width: 100%; }
+  .search-filter {
+    max-width: 100%;
+  }
 }
 
 /* Table */
@@ -1647,7 +2014,7 @@ label, .field-label {
   font-family: var(--font-mono);
   font-weight: 500;
   color: var(--muted-fg);
-  letter-spacing: 0.10em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   font-size: 11px;
   padding: 14px 16px 10px;
@@ -1662,8 +2029,12 @@ label, .field-label {
   transition: background 140ms ease;
   cursor: pointer;
 }
-.table tbody tr:hover { background: rgba(0,101,237,0.04); }
-.table tbody tr:last-child td { border-bottom: 0; }
+.table tbody tr:hover {
+  background: rgba(0, 101, 237, 0.04);
+}
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
 
 .collection-list,
 .list-controls__wrapper,
@@ -1697,7 +2068,7 @@ label, .field-label {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 4px 10px;
-  background: rgba(0,101,237,0.10);
+  background: rgba(0, 101, 237, 0.1);
   color: var(--accent-deep);
   display: inline-flex;
   align-items: center;
@@ -1708,7 +2079,7 @@ label, .field-label {
 .pill--style-published,
 [data-pill="success"],
 [data-status="published"] {
-  background: rgba(16,185,129,0.14);
+  background: rgba(16, 185, 129, 0.14);
   color: hsl(152, 69%, 30%);
 }
 .pill--style-light,
@@ -1720,7 +2091,7 @@ label, .field-label {
 }
 .pill--style-error,
 [data-pill="error"] {
-  background: rgba(220,38,38,0.10);
+  background: rgba(220, 38, 38, 0.1);
   color: var(--danger);
 }
 
@@ -1731,10 +2102,21 @@ label, .field-label {
 .template-minimal {
   background: var(--bg);
   background-image:
-    radial-gradient(70% 50% at 20% 110%, rgba(132,188,136,0.14) 0%, transparent 60%),
-    radial-gradient(70% 60% at 80% 0%, rgba(0,101,237,0.12) 0%, transparent 55%),
-    radial-gradient(circle, rgba(0,12,28,0.06) 1px, transparent 1px);
-  background-size: auto, auto, 24px 24px;
+    radial-gradient(
+      70% 50% at 20% 110%,
+      rgba(132, 188, 136, 0.14) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      70% 60% at 80% 0%,
+      rgba(0, 101, 237, 0.12) 0%,
+      transparent 55%
+    ),
+    radial-gradient(circle, rgba(0, 12, 28, 0.06) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    24px 24px;
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -1766,9 +2148,13 @@ label, .field-label {
 
 /* Hide our custom nav on login screens */
 body:has(.template-minimal) .atcon-nav,
-body:has(.template-minimal) .atcon-mobile-trigger { display: none !important; }
+body:has(.template-minimal) .atcon-mobile-trigger {
+  display: none !important;
+}
 body:has(.template-minimal) .template-default__wrap,
-body:has(.template-minimal) .template-default__main { margin-left: 0 !important; }
+body:has(.template-minimal) .template-default__main {
+  margin-left: 0 !important;
+}
 
 /* -------------------------------------------------------------------------
    16. Doc tabs (Edit / Versions)
@@ -1779,6 +2165,7 @@ body:has(.template-minimal) .template-default__main { margin-left: 0 !important;
   border-bottom: 1px solid var(--line) !important;
   padding: 0 var(--shell-pad-x);
 }
+.doc-tab,
 .doc-tabs__tab {
   position: relative;
   padding: 12px 16px;
@@ -1789,17 +2176,27 @@ body:has(.template-minimal) .template-default__main { margin-left: 0 !important;
   border: 0;
   background: transparent;
   border-radius: 10px 10px 0 0;
-  transition: color 160ms ease, background 160ms ease;
+  transition:
+    color 160ms ease,
+    background 160ms ease;
 }
-.doc-tabs__tab:hover { color: var(--fg); background: rgba(0,12,28,0.04); }
+.doc-tab:hover,
+.doc-tabs__tab:hover {
+  color: var(--fg);
+  background: rgba(0, 12, 28, 0.04);
+}
+.doc-tab--active,
 .doc-tabs__tab--active {
   color: var(--fg) !important;
   font-weight: 600;
 }
+.doc-tab--active::after,
 .doc-tabs__tab--active::after {
   content: "";
   position: absolute;
-  bottom: -1px; left: 12px; right: 12px;
+  bottom: -1px;
+  left: 12px;
+  right: 12px;
   height: 2px;
   background: var(--accent);
   border-radius: 2px;
@@ -1814,7 +2211,9 @@ body:has(.template-minimal) .template-default__main { margin-left: 0 !important;
   font-weight: 500;
   font-size: 13px;
   color: var(--muted-fg);
-  transition: color 160ms ease, border-color 160ms ease;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease;
 }
 .tabs-field__tab-button--active {
   color: var(--fg) !important;
@@ -1841,17 +2240,85 @@ body:has(.template-minimal) .template-default__main { margin-left: 0 !important;
 }
 
 /* -------------------------------------------------------------------------
-   19. Rich text editor (Lexical)
+   19. Rich text editor (Lexical) — match public Geist body + Inter headings
    ------------------------------------------------------------------------- */
 
 .rich-text-lexical {
   border: 2px solid var(--border);
   border-radius: var(--r-md);
   background: var(--card);
+  font-family: var(--font-sans) !important;
 }
 .rich-text-lexical:focus-within {
   border-color: var(--accent);
   box-shadow: var(--brand-ring);
+}
+
+/* Lexical content area — same families as privacy/site pages (scaled for form) */
+.rich-text-lexical,
+.rich-text-lexical .ContentEditable__root,
+.rich-text-lexical [contenteditable="true"],
+.lexical-rich-text-input,
+.lexical-editor,
+.document-fields .rich-text-lexical {
+  font-family: var(--font-sans) !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  color: #555 !important;
+  letter-spacing: normal !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+.document-fields .rich-text-lexical :is(p, li),
+.rich-text-lexical :is(p, li) {
+  font-family: var(--font-sans) !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  color: #555 !important;
+}
+
+/* Section-style headings inside rich text → Inter 700 (privacy page) */
+.document-fields .rich-text-lexical :is(h1, h2, h3, h4),
+.rich-text-lexical :is(h1, h2, h3, h4),
+.rich-text-lexical [class*="LexicalTheme__h"] {
+  font-family: var(--font-heading) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.04em !important;
+  color: #000 !important;
+  line-height: 1.3 !important;
+}
+.document-fields .rich-text-lexical h2,
+.rich-text-lexical h2 {
+  font-size: 18px !important;
+}
+.document-fields .rich-text-lexical h3,
+.rich-text-lexical h3 {
+  font-size: 16px !important;
+}
+
+/* Title / plain text fields use same face as live site headlines */
+.document-fields input[type="text"],
+.document-fields input[type="email"],
+.document-fields input[type="url"],
+.document-fields textarea,
+.document-fields .field-type.textarea textarea,
+.field-type input[type="text"],
+.field-type textarea {
+  font-family: var(--font-sans) !important;
+}
+
+/* Group / section labels in the form — Inter like privacy section titles */
+.document-fields .group-field__title,
+.document-fields .group-field h3,
+.document-fields .tabs-field__tab-button {
+  font-family: var(--font-heading) !important;
+}
+
+/* Doc title large type stays Geist (site H1 family) */
+.doc-header__title {
+  font-family: var(--font-sans) !important;
 }
 
 /* -------------------------------------------------------------------------
@@ -1865,40 +2332,56 @@ body:has(.template-minimal) .template-default__main { margin-left: 0 !important;
 }
 
 .payload-dialog,
-[role="dialog"] { z-index: 100; }
+[role="dialog"] {
+  z-index: 100;
+}
 
 .payload__app,
-.template-default { overflow-x: hidden; }
+.template-default {
+  overflow-x: hidden;
+}
 
 /* =============================================================================
    FIX: Hide Payload chrome duplicates + redundant collapse buttons
    ============================================================================= */
 
 /* Payload's default top-left collapse/back arrow — we provide our own
-   Collapse button at the bottom of the nav, so this is a duplicate. */
+   Collapse button at the bottom of the nav, so this is a duplicate.
+   Matched by class only. This list used to include
+   `button[aria-label*="collapse" i]:not(.atcon-nav__toggle)`, which hid our own
+   rail control with !important: its aria-label is "Collapse sidebar", and the
+   :not() guarded a class name (.atcon-nav__toggle) that no longer exists — the
+   button is .atcon-sb__collapse. A label-matching selector cannot tell our
+   buttons from Payload's, so it has no business in a hide list. */
 .nav-toggler,
 .payload-app-header__nav-collapse,
 .app-header__nav-collapse,
 .app-header__collapse-button,
 .collapse-sidebar,
-button[aria-label*="Collapse sidebar" i]:not(.atcon-nav__toggle),
-button[aria-label*="collapse" i]:not(.atcon-nav__toggle):not(.atcon-nav__item),
-.template-default__nav-collapse { display: none !important; }
+.template-default__nav-collapse {
+  display: none !important;
+}
 
 /* Empty step-nav home/pills (they render as empty rounded chips otherwise) */
 .step-nav a:empty,
 .step-nav__home:empty,
 .step-nav__pill:empty,
-.step-nav__last:empty { display: none !important; }
+.step-nav__last:empty {
+  display: none !important;
+}
 
 /* Avatar fallback duplicates in Payload's top-right account widget */
 .account__avatar:empty,
 .template-default .account__avatar,
 [class*="account__avatar"]:empty,
-.payload-app-header__account .account__avatar { display: none !important; }
+.payload-app-header__account .account__avatar {
+  display: none !important;
+}
 
 /* Mobile trigger — fully suppressed (user has the bottom Collapse button) */
-.atcon-mobile-trigger { display: none !important; }
+.atcon-mobile-trigger {
+  display: none !important;
+}
 
 /* App-header — keep only the step-nav (breadcrumb), hide everything else
    (the duplicate avatar, the collapse arrow, etc.) */
@@ -1915,10 +2398,20 @@ button[aria-label*="collapse" i]:not(.atcon-nav__toggle):not(.atcon-nav__item),
 /* =============================================================================
    PREMIUM PAGE BACKGROUND — radial blobs, RAG style
    ============================================================================= */
-body:has(.atcon-list) {
+body:has(.atcon-list),
+body:has(.collection-edit),
+body:has(.global-edit) {
   background:
-    radial-gradient(70% 60% at 88% -10%, rgba(132,188,136,0.10) 0%, transparent 55%),
-    radial-gradient(60% 50% at 0% 110%, rgba(0,101,237,0.08) 0%, transparent 60%),
+    radial-gradient(
+      70% 60% at 88% -10%,
+      rgba(132, 188, 136, 0.1) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      60% 50% at 0% 110%,
+      rgba(0, 101, 237, 0.08) 0%,
+      transparent 60%
+    ),
     var(--bg) !important;
 }
 
@@ -1927,73 +2420,48 @@ body:has(.atcon-list) {
    eventually by every collection. Pixel-tight, hand-crafted layout.
    ============================================================================= */
 
+/* Align custom lists with dashboard canvas */
 .atcon-list {
-  padding: 24px var(--shell-pad-x) 96px !important;
-  max-width: none !important;
-  width: auto !important;
-  margin: 0 !important;
+  padding: 16px 0 64px !important;
+  max-width: 1280px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
   animation: atcon-stagger 0.5s var(--ease-snap) both;
 }
-.atcon-list > * + * { margin-top: 20px; }
+.atcon-list > * + * {
+  margin-top: 16px;
+}
 
-/* Header — eyebrow + title + actions, with a thin gradient brand bar on the left */
+/* Header — shared with .atcon-page-head (see edit view section) */
 .atcon-list__header {
   position: relative;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 24px;
-  padding: 8px 0 8px 22px;
+  gap: 20px;
+  padding: 0 0 4px;
+  margin-bottom: 4px;
 }
-/* Signature: vertical brand bar on the left of the header — lime → green → blue */
 .atcon-list__header::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 14px;
-  bottom: 14px;
-  width: 3px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--accent) 0%, var(--brand-green) 55%, var(--lime) 100%);
-  opacity: 0.85;
+  display: none;
 }
-.atcon-list__heading { min-width: 0; }
-.atcon-list__eyebrow {
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-weight: 600;
-  font-size: 10.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  background-image: linear-gradient(90deg, #84bc88 0%, #196cdd 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  margin-bottom: 6px;
+.atcon-list__heading {
+  min-width: 0;
 }
-.atcon-list__title {
-  font-family: var(--font-sans) !important;
-  font-weight: 500 !important;
-  font-size: clamp(26px, 2.8vw, 34px) !important;
-  letter-spacing: -0.025em !important;
-  color: var(--fg);
-  margin: 0 !important;
-  line-height: 1.05 !important;
-  font-style: normal !important;
+.atcon-list__sub-strong {
+  color: #001025;
+  font-weight: 500;
 }
-.atcon-list__sub {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 6px 0 0;
-  font-size: 12.5px;
-  color: var(--muted-fg);
-  flex-wrap: wrap;
+.atcon-list__sub [aria-hidden] {
+  color: #8a92a0;
+  opacity: 0.7;
 }
-.atcon-list__sub-strong { color: var(--fg); font-weight: 500; }
-.atcon-list__sub [aria-hidden] { color: var(--muted-fg); opacity: 0.4; }
 
-.atcon-list__header-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.atcon-list__header-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
 
 /* Primary / ghost buttons used by this view */
 .atcon-btn {
@@ -2011,19 +2479,31 @@ body:has(.atcon-list) {
   cursor: pointer;
   text-decoration: none !important;
   white-space: nowrap;
-  transition: background 160ms ease, color 160ms ease, transform 160ms var(--ease-snap), box-shadow 200ms var(--ease-snap), filter 200ms ease;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms var(--ease-snap),
+    box-shadow 200ms var(--ease-snap),
+    filter 200ms ease;
 }
 .atcon-btn--primary {
   background: var(--accent);
   color: #fff !important;
-  box-shadow: 0 1px 0 rgba(255,255,255,0.18) inset, 0 10px 24px -10px rgba(0,101,237,0.55);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 10px 24px -10px rgba(0, 101, 237, 0.55);
 }
 .atcon-btn--primary:hover {
   background: var(--accent-deep);
   transform: translateY(-1px);
-  box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset, 0 14px 30px -10px rgba(0,101,237,0.6);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.22) inset,
+    0 14px 30px -10px rgba(0, 101, 237, 0.6);
 }
-.atcon-btn--primary:active { transform: translateY(0); filter: brightness(0.97); }
+.atcon-btn--primary:active {
+  transform: translateY(0);
+  filter: brightness(0.97);
+}
 
 .atcon-btn--ghost {
   background: var(--card);
@@ -2031,43 +2511,69 @@ body:has(.atcon-list) {
   border: 1px solid var(--border);
 }
 .atcon-btn--ghost:hover {
-  background: rgba(0,101,237,0.06);
+  background: rgba(0, 101, 237, 0.06);
   border-color: var(--accent);
   color: var(--accent-deep) !important;
 }
 
-/* KPI strip — compact, single horizontal card; auto-distributes by count
-   so 3 KPIs fill the row as well as 4 (no empty tile). */
+/* KPI strip — compact row of quiet tiles (aligned with dashboard cards) */
 .atcon-kpi {
-  display: flex;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  overflow: hidden;
-  box-shadow: var(--shadow-soft);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
 }
 .atcon-kpi__tile {
-  flex: 1 1 0;
+  flex: unset;
   min-width: 0;
+  background: #fff;
+  border: 1px solid rgba(1, 16, 37, 0.07);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(1, 16, 37, 0.03);
 }
 @media (max-width: 900px) {
-  .atcon-kpi { flex-wrap: wrap; }
-  .atcon-kpi__tile { flex: 1 1 50%; }
+  .atcon-kpi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .atcon-kpi__tile {
+    flex: unset;
+  }
 }
 .atcon-kpi__tile {
   position: relative;
-  padding: 14px 18px 16px;
+  padding: 14px 16px 15px;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  transition: background 160ms ease;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
 }
-.atcon-kpi__tile + .atcon-kpi__tile { border-left: 1px solid var(--line); }
+.atcon-kpi__tile + .atcon-kpi__tile {
+  /* Each tile is its own card; no shared-strip divider */
+  border-left: 1px solid rgba(1, 16, 37, 0.07);
+}
+/* Cards already have full perimeter border from .atcon-kpi__tile */
+.atcon-kpi > .atcon-kpi__tile + .atcon-kpi__tile {
+  border-left: 1px solid rgba(1, 16, 37, 0.07);
+}
 @media (max-width: 900px) {
-  .atcon-kpi__tile:nth-child(2n+1) { border-left: 0; }
-  .atcon-kpi__tile:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .atcon-kpi__tile:nth-child(2n + 1) {
+    border-left: 1px solid rgba(1, 16, 37, 0.07);
+  }
+  .atcon-kpi__tile:nth-child(n + 3) {
+    border-top: 0;
+  }
 }
-.atcon-kpi__tile:hover { background: var(--surface-card); }
+.atcon-kpi__tile:hover {
+  background: #fff;
+  border-color: rgba(0, 101, 237, 0.14);
+  box-shadow: 0 8px 22px -14px rgba(1, 16, 37, 0.16);
+}
 .atcon-kpi__label {
   display: inline-flex;
   align-items: center;
@@ -2075,7 +2581,7 @@ body:has(.atcon-list) {
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
-  letter-spacing: 0.10em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted-fg);
 }
@@ -2087,9 +2593,18 @@ body:has(.atcon-list) {
   background: var(--muted-fg);
   opacity: 0.4;
 }
-.atcon-kpi__tile--success .atcon-kpi__label::before { background: hsl(152, 69%, 45%); opacity: 1; }
-.atcon-kpi__tile--brand .atcon-kpi__label::before { background: var(--accent); opacity: 1; }
-.atcon-kpi__tile--ink .atcon-kpi__label::before { background: var(--fg); opacity: 1; }
+.atcon-kpi__tile--success .atcon-kpi__label::before {
+  background: hsl(152, 69%, 45%);
+  opacity: 1;
+}
+.atcon-kpi__tile--brand .atcon-kpi__label::before {
+  background: var(--accent);
+  opacity: 1;
+}
+.atcon-kpi__tile--ink .atcon-kpi__label::before {
+  background: var(--fg);
+  opacity: 1;
+}
 .atcon-kpi__value {
   font-family: var(--font-sans);
   font-weight: 500;
@@ -2120,7 +2635,10 @@ body:has(.atcon-list) {
   padding: 0 14px 0 40px;
   flex: 1 1 320px;
   max-width: 480px;
-  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease;
 }
 .atcon-list__search:focus-within {
   border-color: var(--accent);
@@ -2129,7 +2647,8 @@ body:has(.atcon-list) {
 }
 .atcon-list__search-icon {
   position: absolute;
-  left: 14px; top: 50%;
+  left: 14px;
+  top: 50%;
   transform: translateY(-50%);
   color: var(--muted-fg);
   pointer-events: none;
@@ -2146,8 +2665,13 @@ body:has(.atcon-list) {
   box-shadow: none !important;
   height: 38px;
 }
-.atcon-list__search input::placeholder { color: var(--muted-fg); opacity: 0.6; }
-.atcon-list__search input::-webkit-search-cancel-button { display: none; }
+.atcon-list__search input::placeholder {
+  color: var(--muted-fg);
+  opacity: 0.6;
+}
+.atcon-list__search input::-webkit-search-cancel-button {
+  display: none;
+}
 .atcon-list__search-kbd {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -2159,7 +2683,8 @@ body:has(.atcon-list) {
   line-height: 1;
 }
 .atcon-list__search-clear {
-  width: 24px; height: 24px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   background: var(--surface-card);
   color: var(--muted-fg);
@@ -2168,9 +2693,14 @@ body:has(.atcon-list) {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
+  transition:
+    background 120ms ease,
+    color 120ms ease;
 }
-.atcon-list__search-clear:hover { background: rgba(0,12,28,0.08); color: var(--fg); }
+.atcon-list__search-clear:hover {
+  background: rgba(0, 12, 28, 0.08);
+  color: var(--fg);
+}
 
 /* Filter pills */
 .atcon-list__pills {
@@ -2195,14 +2725,19 @@ body:has(.atcon-list) {
   font-weight: 500;
   color: var(--muted-fg);
   text-decoration: none !important;
-  transition: background 140ms ease, color 140ms ease;
+  transition:
+    background 140ms ease,
+    color 140ms ease;
 }
-.atcon-list__pill:hover { color: var(--fg); background: rgba(0,12,28,0.04); }
+.atcon-list__pill:hover {
+  color: var(--fg);
+  background: rgba(0, 12, 28, 0.04);
+}
 .atcon-list__pill.is-active {
   background: var(--fg);
   color: #fff;
   font-weight: 600;
-  box-shadow: 0 4px 12px -6px rgba(0,12,28,0.35);
+  box-shadow: 0 4px 12px -6px rgba(0, 12, 28, 0.35);
 }
 .atcon-list__pill-count {
   font-family: var(--font-mono);
@@ -2211,7 +2746,9 @@ body:has(.atcon-list) {
   opacity: 0.75;
   letter-spacing: 0.04em;
 }
-.atcon-list__pill.is-active .atcon-list__pill-count { opacity: 0.9; }
+.atcon-list__pill.is-active .atcon-list__pill-count {
+  opacity: 0.9;
+}
 
 /* Table — denser rows, hover left-bar accent, hairline dividers */
 .atcon-table {
@@ -2248,18 +2785,26 @@ body:has(.atcon-list) {
   border-bottom: 1px solid var(--line);
   transition: background 160ms ease;
 }
-.atcon-table__row:last-child { border-bottom: 0; }
+.atcon-table__row:last-child {
+  border-bottom: 0;
+}
 .atcon-table__row::before {
   content: "";
   position: absolute;
-  left: 0; top: 0; bottom: 0;
+  left: 0;
+  top: 0;
+  bottom: 0;
   width: 2px;
   background: var(--accent);
   opacity: 0;
   transition: opacity 160ms ease;
 }
-.atcon-table__row:hover { background: rgba(0,101,237,0.035); }
-.atcon-table__row:hover::before { opacity: 1; }
+.atcon-table__row:hover {
+  background: rgba(0, 101, 237, 0.035);
+}
+.atcon-table__row:hover::before {
+  opacity: 1;
+}
 .atcon-table__link {
   display: grid;
   grid-template-columns: 1fr 140px 120px 110px;
@@ -2301,7 +2846,9 @@ body:has(.atcon-list) {
   text-overflow: ellipsis;
   max-width: 100%;
 }
-.atcon-table__cell--cat { color: var(--muted-fg) !important; }
+.atcon-table__cell--cat {
+  color: var(--muted-fg) !important;
+}
 .atcon-table__cell--date {
   font-family: var(--font-mono) !important;
   font-size: 12px !important;
@@ -2318,7 +2865,10 @@ body:has(.atcon-list) {
   color: var(--muted-fg);
   opacity: 0;
   transform: translateX(-4px);
-  transition: opacity 160ms ease, transform 160ms ease, color 160ms ease;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease,
+    color 160ms ease;
   display: inline-flex;
 }
 .atcon-table__row:hover .atcon-table__chev {
@@ -2382,24 +2932,28 @@ img.atcon-thumb {
   white-space: nowrap;
 }
 .atcon-status__dot {
-  width: 6px; height: 6px;
+  width: 6px;
+  height: 6px;
   border-radius: 999px;
   display: inline-block;
 }
 .atcon-status--live {
-  background: rgba(16,185,129,0.10);
+  background: rgba(16, 185, 129, 0.1);
   color: hsl(152, 69%, 28%);
 }
 .atcon-status--live .atcon-status__dot {
   background: hsl(152, 69%, 45%);
-  box-shadow: 0 0 0 2px rgba(16,185,129,0.18);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18);
   animation: atcon-pulse-dot 1.8s ease-in-out infinite;
 }
 .atcon-status--draft {
   background: var(--muted);
   color: var(--muted-fg);
 }
-.atcon-status--draft .atcon-status__dot { background: var(--muted-fg); opacity: 0.6; }
+.atcon-status--draft .atcon-status__dot {
+  background: var(--muted-fg);
+  opacity: 0.6;
+}
 
 /* Seed tools — quiet utility row, not a hero card */
 .atcon-seed {
@@ -2429,7 +2983,10 @@ img.atcon-thumb {
   letter-spacing: -0.005em;
   border: 0;
   cursor: pointer;
-  transition: background 140ms ease, color 140ms ease, transform 140ms ease;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    transform 140ms ease;
 }
 .atcon-seed__btn--primary {
   background: var(--card);
@@ -2447,17 +3004,25 @@ img.atcon-thumb {
   border: 1px solid transparent;
 }
 .atcon-seed__btn--danger:hover {
-  background: var(--danger-soft, rgba(229,72,77,0.08));
-  border-color: rgba(229,72,77,0.18);
+  background: var(--danger-soft, rgba(229, 72, 77, 0.08));
+  border-color: rgba(229, 72, 77, 0.18);
 }
-.atcon-seed__btn:disabled { opacity: 0.5; cursor: wait !important; transform: none !important; }
+.atcon-seed__btn:disabled {
+  opacity: 0.5;
+  cursor: wait !important;
+  transform: none !important;
+}
 .atcon-seed__status {
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.04em;
 }
-.atcon-seed__status.is-ok { color: hsl(152, 69%, 30%); }
-.atcon-seed__status.is-err { color: var(--danger); }
+.atcon-seed__status.is-ok {
+  color: hsl(152, 69%, 30%);
+}
+.atcon-seed__status.is-err {
+  color: var(--danger);
+}
 
 /* Empty state */
 .atcon-empty {
@@ -2475,7 +3040,11 @@ img.atcon-thumb {
   width: 64px;
   height: 64px;
   border-radius: 18px;
-  background: linear-gradient(135deg, rgba(0,101,237,0.10), rgba(132,188,136,0.10));
+  background: linear-gradient(
+    135deg,
+    rgba(0, 101, 237, 0.1),
+    rgba(132, 188, 136, 0.1)
+  );
   color: var(--accent);
   display: inline-flex;
   align-items: center;
@@ -2534,9 +3103,14 @@ img.atcon-thumb {
   font-weight: 500;
   color: var(--fg);
   text-decoration: none !important;
-  transition: background 140ms ease, color 140ms ease;
+  transition:
+    background 140ms ease,
+    color 140ms ease;
 }
-.atcon-list__pager-btn:hover { background: rgba(0,101,237,0.06); color: var(--accent-deep); }
+.atcon-list__pager-btn:hover {
+  background: rgba(0, 101, 237, 0.06);
+  color: var(--accent-deep);
+}
 .atcon-list__pager-btn.is-disabled {
   color: var(--muted-fg);
   pointer-events: none;
@@ -2564,9 +3138,16 @@ img.atcon-thumb {
     grid-template-columns: 1fr 120px;
   }
   .atcon-table__cell--cat,
-  .atcon-table__cell--date { display: none; }
-  .atcon-list__header { flex-direction: column; align-items: stretch; }
-  .atcon-list__header-actions { justify-content: flex-end; }
+  .atcon-table__cell--date {
+    display: none;
+  }
+  .atcon-list__header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .atcon-list__header-actions {
+    justify-content: flex-end;
+  }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -2623,7 +3204,12 @@ img.atcon-thumb {
   justify-content: space-between;
   padding: clamp(36px, 4vw, 68px);
   overflow: hidden;
-  background: radial-gradient(125% 125% at 0% 0%, #eaf1fc 0%, #f4f7fc 48%, #eef6f1 100%);
+  background: radial-gradient(
+    125% 125% at 0% 0%,
+    #eaf1fc 0%,
+    #f4f7fc 48%,
+    #eef6f1 100%
+  );
 }
 /* Soft, slowly-drifting brand light-blooms */
 .atcon-login__hero-mesh {
@@ -2631,9 +3217,21 @@ img.atcon-thumb {
   inset: -14%;
   pointer-events: none;
   background:
-    radial-gradient(40% 36% at 14% 18%, rgba(0, 101, 237, 0.22) 0%, transparent 70%),
-    radial-gradient(48% 44% at 78% 84%, rgba(132, 188, 136, 0.20) 0%, transparent 72%),
-    radial-gradient(34% 30% at 48% 56%, rgba(235, 255, 57, 0.15) 0%, transparent 70%);
+    radial-gradient(
+      40% 36% at 14% 18%,
+      rgba(0, 101, 237, 0.22) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      48% 44% at 78% 84%,
+      rgba(132, 188, 136, 0.2) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      34% 30% at 48% 56%,
+      rgba(235, 255, 57, 0.15) 0%,
+      transparent 70%
+    );
   filter: blur(10px);
   animation: atcon-login-bloom 20s ease-in-out infinite alternate;
 }
@@ -2656,9 +3254,18 @@ img.atcon-thumb {
   bottom: 0;
   width: 1px;
   z-index: 2;
-  background: linear-gradient(180deg, transparent, rgba(0, 12, 28, 0.08) 24%, rgba(0, 12, 28, 0.08) 76%, transparent);
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(0, 12, 28, 0.08) 24%,
+    rgba(0, 12, 28, 0.08) 76%,
+    transparent
+  );
 }
-.atcon-login__brand { position: relative; z-index: 1; }
+.atcon-login__brand {
+  position: relative;
+  z-index: 1;
+}
 .atcon-login__headline {
   position: relative;
   z-index: 1;
@@ -2669,9 +3276,22 @@ img.atcon-thumb {
   line-height: 1.05;
   letter-spacing: -0.025em;
 }
-.atcon-login__accent { color: var(--accent, #0065ed); }
-.atcon-login__hero-foot { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px; }
-.atcon-login__tagline { margin: 0; font-size: clamp(16px, 1.6vw, 20px); font-weight: 400; color: var(--fg); }
+.atcon-login__accent {
+  color: var(--accent, #0065ed);
+}
+.atcon-login__hero-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.atcon-login__tagline {
+  margin: 0;
+  font-size: clamp(16px, 1.6vw, 20px);
+  font-weight: 400;
+  color: var(--fg);
+}
 .atcon-login__copyright {
   margin: 0;
   display: flex;
@@ -2709,8 +3329,8 @@ img.atcon-thumb {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
     0 1px 2px rgba(0, 12, 28, 0.05),
-    0 18px 40px -22px rgba(0, 12, 28, 0.20),
-    0 50px 90px -52px rgba(0, 12, 28, 0.30);
+    0 18px 40px -22px rgba(0, 12, 28, 0.2),
+    0 50px 90px -52px rgba(0, 12, 28, 0.3);
 }
 .atcon-login .atcon-login__title {
   margin: 0 0 6px;
@@ -2742,17 +3362,27 @@ img.atcon-thumb {
   border-radius: 14px;
   text-decoration: none;
   box-shadow: 0 1px 2px rgba(0, 12, 28, 0.05);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
 }
 .atcon-login__msbtn:hover {
   border-color: rgba(0, 101, 237, 0.45);
   box-shadow:
-    0 0 0 4px rgba(0, 101, 237, 0.10),
+    0 0 0 4px rgba(0, 101, 237, 0.1),
     0 10px 22px -10px rgba(0, 101, 237, 0.35);
   transform: translateY(-1px);
 }
-.atcon-login__msbtn:active { transform: translateY(0); }
-.atcon-login__note { margin: 20px 0 0; font-size: 12.5px; text-align: center; color: var(--muted-fg, #616772); }
+.atcon-login__msbtn:active {
+  transform: translateY(0);
+}
+.atcon-login__note {
+  margin: 20px 0 0;
+  font-size: 12.5px;
+  text-align: center;
+  color: var(--muted-fg, #616772);
+}
 .atcon-login__error {
   margin: 0 0 20px;
   padding: 11px 13px;
@@ -2777,30 +3407,2989 @@ img.atcon-thumb {
 
 /* ── Responsive: stack hero above card ── */
 @media (max-width: 900px) {
-  .atcon-login { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .atcon-login__hero { padding: 28px 24px 36px; gap: 28px; min-height: 38vh; }
-  .atcon-login__headline { font-size: clamp(32px, 8vw, 44px); }
-  .atcon-login__secured { position: static; margin-top: 18px; justify-content: center; }
-  .atcon-login__panel { flex-direction: column; }
+  .atcon-login {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .atcon-login__hero {
+    padding: 28px 24px 36px;
+    gap: 28px;
+    min-height: 38vh;
+  }
+  .atcon-login__headline {
+    font-size: clamp(32px, 8vw, 44px);
+  }
+  .atcon-login__secured {
+    position: static;
+    margin-top: 18px;
+    justify-content: center;
+  }
+  .atcon-login__panel {
+    flex-direction: column;
+  }
 }
 
 /* ── Login: premium entrance + ambient motion ── */
 @keyframes atcon-login-rise {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes atcon-login-bloom {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to   { transform: translate3d(2.5%, -2.5%, 0) scale(1.06); }
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2.5%, -2.5%, 0) scale(1.06);
+  }
 }
-.atcon-login__brand     { animation: atcon-login-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both 0.05s; }
-.atcon-login__headline  { animation: atcon-login-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both 0.13s; }
-.atcon-login__hero-foot { animation: atcon-login-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both 0.21s; }
-.atcon-login__card      { animation: atcon-login-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both 0.17s; }
+.atcon-login__brand {
+  animation: atcon-login-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both 0.05s;
+}
+.atcon-login__headline {
+  animation: atcon-login-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both 0.13s;
+}
+.atcon-login__hero-foot {
+  animation: atcon-login-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both 0.21s;
+}
+.atcon-login__card {
+  animation: atcon-login-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both 0.17s;
+}
 @media (prefers-reduced-motion: reduce) {
   .atcon-login__brand,
   .atcon-login__headline,
   .atcon-login__hero-foot,
   .atcon-login__card,
-  .atcon-login__hero-mesh { animation: none; }
+  .atcon-login__hero-mesh {
+    animation: none;
+  }
+}
+
+/* Local-development email/password sign-in (never rendered in production —
+   gated on ALLOW_PASSWORD_LOGIN in the login view). Deliberately quieter than
+   the Microsoft button so Entra stays the obvious primary path. */
+.atcon-login__dev {
+  display: flex;
+  flex-direction: column;
+  margin: 22px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--border, rgba(1, 13, 29, 0.1));
+}
+.atcon-login__devnote {
+  margin-bottom: 14px;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted-fg, #616772);
+  text-align: center;
+}
+.atcon-login__label {
+  margin-bottom: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted-fg, #616772);
+}
+.atcon-login__input {
+  margin-bottom: 13px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  background: var(--card, #fff);
+  border: 1px solid var(--border, rgba(1, 13, 29, 0.16));
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.atcon-login__input:focus {
+  border-color: #196cdd;
+}
+.atcon-login__devbtn {
+  margin-top: 4px;
+  padding: 11px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: #001025;
+  border: 1px solid #001025;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.atcon-login__devbtn:hover {
+  opacity: 0.88;
+}
+.atcon-login__devbtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =============================================================================
+   21. ATCON admin sidebar (src/components/AdminNav.tsx)
+   -----------------------------------------------------------------------------
+   Layout note — how the content offset is computed here:
+   Payload's DefaultTemplate is a CSS grid (`.template-default`) whose first
+   column is the nav, sized by its own `--nav-width` custom property and only
+   applied while `.template-default--nav-open` is present. Section 3 above
+   already flattens that grid (`display: block !important`) and pins
+   `--nav-width: 0px`, so `--nav-width` no longer drives anything: the shipped
+   CSS in @payloadcms/next only reads it from `grid-template-columns` and from
+   `.nav` (Payload's own nav, which this component replaces). The single source
+   of truth for the offset is therefore `margin-left` on
+   `.template-default__wrap`, which we re-point at `--atcon-sb-w` below. One
+   offset only — the sidebar is `position: fixed`, so no grid column is
+   reserved behind it and there is no double gutter.
+   ============================================================================= */
+
+:root {
+  --atcon-sb-w: 250px;
+  /* Same plane as page canvas — no floating “card above page” look */
+  --atcon-sb-top: #eef2f8;
+  --atcon-sb-bottom: #eef2f8;
+  --atcon-sb-hover: rgba(0, 101, 237, 0.06);
+  --atcon-sb-active: rgba(0, 101, 237, 0.11);
+  --atcon-sb-border: rgba(1, 16, 37, 0.07);
+}
+
+/* Re-point the shell offset at the sidebar width (overrides section 3's
+   --nav-rail margin; same selector, later in the cascade). */
+.template-default__wrap {
+  margin-left: var(--atcon-sb-w) !important;
+  background: transparent;
+}
+
+/* ── Shell — flush with page (same bg, hairline only, no elevation) ───── */
+.atcon-sb {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  width: var(--atcon-sb-w);
+  background: var(--atcon-sb-top);
+  border-right: 1px solid var(--atcon-sb-border);
+  box-shadow: none;
+  font-family: var(--font-sans);
+  pointer-events: auto !important;
+}
+
+/* ── 1. Brand lockup: [A mark] + ATCON wordmark + CMS ─────────────────────
+   The mark must never use CSS that only paints one path. Both SVG fills are
+   solid in Icon.tsx. Give the mark its own box so it can’t cover the wordmark. */
+.atcon-sb__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  height: 64px;
+  padding: 0 14px;
+  color: #001025;
+  text-decoration: none;
+  border-radius: var(--r-xs);
+  overflow: visible;
+  min-width: 0;
+  position: relative;
+  z-index: 2;
+}
+.atcon-sb__mark {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+  color: #001025;
+  line-height: 0;
+}
+.atcon-sb__mark svg {
+  width: 22px !important;
+  height: 22px !important;
+  display: block !important;
+  overflow: visible !important;
+  max-width: none !important;
+  max-height: none !important;
+}
+.atcon-sb__mark svg path {
+  /* Never let theme/currentColor wipe a path */
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.atcon-sb__word {
+  display: inline-flex !important;
+  align-items: center;
+  flex: 0 0 auto;
+  min-width: 0;
+  overflow: visible;
+  color: #001025;
+  line-height: 0;
+}
+.atcon-sb__word svg {
+  display: block !important;
+  height: 15px !important;
+  width: auto !important;
+  /* size 16 → ~78px; keep room for CMS badge in 250px rail */
+  max-width: 90px;
+  overflow: visible !important;
+}
+.atcon-sb__word svg path {
+  fill: #001025 !important;
+  opacity: 1 !important;
+}
+.atcon-sb__sub {
+  margin-left: 0;
+  padding-left: 6px;
+  border-left: 1px solid rgba(1, 16, 37, 0.12);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #646d7d;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+/* ── 2. "Jump to…" filter ──────────────────────────────────────────────── */
+.atcon-sb__filter {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  margin: 0 12px 8px;
+  isolation: isolate;
+}
+.atcon-sb__filter-icon {
+  position: absolute;
+  left: 10px;
+  z-index: 1;
+  color: #646d7d;
+  opacity: 0.75;
+  pointer-events: none;
+}
+.atcon-sb__filter-input {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  /* Room for search icon left + ⌘K / clear right — never crush padding */
+  padding: 0 42px 0 32px !important;
+  margin: 0 !important;
+  font-family: inherit !important;
+  font-size: 12.5px !important;
+  line-height: 32px !important;
+  color: #001025 !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(1, 16, 37, 0.08) !important;
+  border-radius: var(--r-xs) !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+.atcon-sb__filter-input::placeholder {
+  color: #8a92a0;
+  opacity: 1;
+}
+.atcon-sb__filter-input:focus {
+  border-color: #0065ed !important;
+  box-shadow: 0 0 0 3px rgba(0, 101, 237, 0.14) !important;
+}
+.atcon-sb__filter-kbd {
+  position: absolute;
+  right: 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  padding: 0 6px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  color: #646d7d;
+  background: #eef2f8;
+  border: 1px solid rgba(1, 16, 37, 0.06);
+  border-radius: 5px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.atcon-sb__filter-clear {
+  position: absolute;
+  right: 6px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  padding: 0;
+  color: #646d7d;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.atcon-sb__filter-clear:hover {
+  background: #eef2f8;
+  color: #001025;
+}
+
+/* ── 3. Scroll area + group labels ─────────────────────────────────────── */
+.atcon-sb__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 12px 14px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(97, 103, 114, 0.28) transparent;
+  overscroll-behavior: contain;
+}
+.atcon-sb__scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.atcon-sb__scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.atcon-sb__scroll::-webkit-scrollbar-thumb {
+  background: rgba(97, 103, 114, 0.22);
+  border-radius: 999px;
+}
+.atcon-sb__scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(97, 103, 114, 0.4);
+}
+
+.atcon-sb__group {
+  margin: 0 0 10px;
+}
+.atcon-sb__group:last-child {
+  margin-bottom: 0;
+}
+
+.atcon-sb__group-label {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 8px 8px 5px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-fg);
+  background: rgba(248, 251, 255, 0.9);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.atcon-sb__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.atcon-sb__empty {
+  margin: 14px 8px;
+  font-size: 12.5px;
+  color: var(--muted-fg);
+}
+
+/* ── 4. Item rows ──────────────────────────────────────────────────────── */
+.atcon-sb__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--r-xs);
+  color: var(--muted-fg);
+  font-size: 13.5px;
+  font-weight: 450;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  transition:
+    background-color 130ms ease,
+    color 130ms ease;
+}
+.atcon-sb__item:hover {
+  background: var(--atcon-sb-hover);
+  color: var(--fg);
+}
+.atcon-sb__item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  opacity: 0.9;
+}
+.atcon-sb__item-icon svg {
+  display: block;
+}
+.atcon-sb__item-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Active: white pill on shared canvas — reads without elevating the rail */
+.atcon-sb__item.is-active {
+  background: #ffffff;
+  color: var(--fg-soft);
+  font-weight: 550;
+  box-shadow: 0 0 0 1px rgba(1, 16, 37, 0.06);
+}
+.atcon-sb__item.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #84bc88, #196cdd);
+}
+.atcon-sb__item.is-active .atcon-sb__item-icon {
+  opacity: 1;
+  color: var(--accent-deep);
+}
+
+/* ── 5. Footer — two clear rows, no fighting ──────────────────────────── */
+.atcon-sb__foot {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 10px 10px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--atcon-sb-top);
+}
+.atcon-sb__foot-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 4px 2px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.55);
+}
+.atcon-sb__me {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+.atcon-sb__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #84bc88, #196cdd);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+.atcon-sb__me-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+.atcon-sb__me-email {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #001025;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  line-height: 1.25;
+}
+.atcon-sb__role {
+  display: inline-flex;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 1px 6px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  color: var(--muted-fg);
+  background: var(--muted);
+  line-height: 1.4;
+}
+.atcon-sb__role.is-admin {
+  color: #0065ed;
+  background: rgba(0, 101, 237, 0.12);
+}
+.atcon-sb__role.is-editor {
+  color: hsl(124, 40%, 32%);
+  background: rgba(132, 188, 136, 0.22);
+}
+.atcon-sb__role.is-viewer {
+  color: var(--muted-fg);
+  background: var(--muted);
+}
+
+.atcon-sb__logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: #646d7d;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background-color 130ms ease,
+    color 130ms ease,
+    border-color 130ms ease;
+}
+.atcon-sb__logout:hover {
+  color: var(--danger);
+  background: rgba(229, 72, 77, 0.08);
+  border-color: rgba(229, 72, 77, 0.2);
+}
+.atcon-sb__logout:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Neutral loading skeleton for the identity row. */
+.atcon-sb__skel-dot,
+.atcon-sb__skel-line {
+  background: var(--muted);
+  animation: atcon-pulse-dot 1.4s ease-in-out infinite;
+}
+.atcon-sb__skel-line {
+  display: block;
+  height: 8px;
+  width: 110px;
+  border-radius: 999px;
+}
+.atcon-sb__skel-line.is-short {
+  width: 46px;
+  height: 7px;
+}
+
+/* ── Focus rings ───────────────────────────────────────────────────────── */
+.atcon-sb a:focus-visible,
+.atcon-sb button:focus-visible,
+.atcon-sb input:focus-visible,
+.atcon-sb-burger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Mobile: off-canvas drawer on phones only (≤767px) ───────────────────
+   Tablets and desktops always get the full labeled sidebar. The earlier
+   1024px break hid the rail on many laptop windows and left only the
+   hamburger + Payload header — the regression users reported. */
+.atcon-sb-burger {
+  display: none;
+  position: fixed;
+  top: 13px;
+  left: 13px;
+  z-index: 80;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--fg);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+}
+.atcon-sb-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(0, 12, 28, 0.42);
+  backdrop-filter: blur(2px);
+  animation: atcon-fade-in 180ms ease both;
+}
+
+/* Desktop / tablet shell — persistent sidebar, never off-canvas. */
+@media (min-width: 768px) {
+  aside.atcon-sb {
+    display: flex !important;
+    visibility: visible !important;
+    transform: none !important;
+    width: var(--atcon-sb-w, 250px) !important;
+    left: 0 !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    z-index: 50 !important;
+  }
+  .atcon-sb-burger {
+    display: none !important;
+  }
+  .atcon-sb-backdrop {
+    display: none !important;
+  }
+  .template-default__wrap {
+    margin-left: var(--atcon-sb-w, 250px) !important;
+  }
+  /* Payload's own toggler is redundant when the rail is always on. */
+  .template-default__nav-toggler-wrapper,
+  .template-default__nav-toggler-container,
+  .template-default__nav-toggler {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  /* No reserved gutter — the drawer floats above the content. */
+  .template-default__wrap {
+    margin-left: 0 !important;
+  }
+  .app-header {
+    padding-left: 66px !important;
+  }
+
+  aside.atcon-sb {
+    width: min(84vw, 280px) !important;
+    transform: translateX(-101%);
+    transition: transform 260ms var(--ease-snap);
+    box-shadow: 0 24px 60px -18px rgba(0, 12, 28, 0.28);
+  }
+  aside.atcon-sb[data-open="true"] {
+    transform: none !important;
+  }
+  .atcon-sb-burger {
+    display: inline-flex !important;
+  }
+  .atcon-sb-backdrop {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atcon-sb,
+  .atcon-sb__item,
+  .atcon-sb__filter-input,
+  .atcon-sb__logout {
+    transition: none;
+  }
+  .atcon-sb-backdrop {
+    animation: none;
+  }
+  .atcon-sb__skel-dot,
+  .atcon-sb__skel-line {
+    animation: none;
+  }
+}
+
+/* Dark theme is not the shipped admin theme (admin.theme === "light"), but keep
+   the sidebar coherent if a user forces it. */
+[data-theme="dark"] .atcon-sb {
+  background: var(--card);
+  border-right-color: var(--border);
+}
+[data-theme="dark"] .atcon-sb__group-label {
+  background: rgba(12, 26, 44, 0.9);
+}
+[data-theme="dark"] .atcon-sb__item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* =============================================================================
+   SIDEBAR — COLLAPSED STATE
+   The rail narrows to icons only. AdminNav publishes `--atcon-sb-w` through its
+   own <style> element (not on <html> — Payload renders that with
+   suppressHydrationWarning={false}, so a script touching it is a hydration
+   error), and the shell offset already reads that property, so it follows
+   automatically — still exactly one offset, no gutter.
+   Labels, the filter and group headings are hidden rather than unmounted, so
+   expanding restores state without a re-render. Each item keeps a native
+   tooltip (title attr) so icons stay identifiable.
+   ============================================================================= */
+
+/* Animate the reflow so collapsing doesn't snap the content sideways — but only
+   after AdminNav has mounted and applied the stored width (it adds
+   .atcon-sb-ready). Without that gate, restoring a collapsed rail plays as a
+   220ms slide on every single page load. */
+.atcon-sb-ready .template-default__wrap {
+  transition: margin-left 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.atcon-sb-ready .atcon-sb {
+  transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Collapsed rail ───────────────────────────────────────────────────── */
+.atcon-sb[data-collapsed="true"] {
+  /* text that is hidden must not be reachable by keyboard or screen readers */
+  .atcon-sb__word,
+  .atcon-sb__sub,
+  .atcon-sb__filter,
+  .atcon-sb__group-label,
+  .atcon-sb__item-label,
+  .atcon-sb__empty,
+  .atcon-sb__meta {
+    display: none;
+  }
+
+  /* Keep compact Icon when collapsed; wordmark/sub already hidden above */
+  .atcon-sb__mark {
+    display: inline-flex !important;
+    color: #001025 !important;
+  }
+
+  .atcon-sb__brand {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .atcon-sb__item {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* Groups still read as groups: a hairline replaces the text heading. */
+  .atcon-sb__group + .atcon-sb__group {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(1, 13, 29, 0.075);
+  }
+
+  .atcon-sb__foot {
+    justify-content: center;
+  }
+  .atcon-sb__logout {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atcon-sb,
+  .template-default__wrap,
+  .atcon-sb__collapse {
+    transition: none;
+  }
+}
+
+/* ── Collapse control: full-width row above identity (see .atcon-sb__foot) ─ */
+.atcon-sb__collapse {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 9px 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: #5b6472;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.atcon-sb__collapse:hover {
+  color: #001025;
+  background: var(--atcon-sb-hover, rgba(0, 101, 237, 0.055));
+}
+.atcon-sb__collapse:focus-visible {
+  outline: 2px solid #0065ed;
+  outline-offset: 2px;
+}
+.atcon-sb__collapse-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+}
+.atcon-sb__collapse-label {
+  flex: 1 1 auto;
+}
+.atcon-sb__collapse-kbd {
+  flex: none;
+  padding: 1px 5px;
+  font-family: inherit;
+  font-size: 10.5px;
+  /* #8b93a1 measured 2.88:1 on the rail — below AA. This is 4.85:1. */
+  color: #646d7d;
+  background: rgba(1, 13, 29, 0.05);
+  border-radius: 4px;
+}
+/* Collapsed: icon only, centred, no label or hint. */
+.atcon-sb[data-collapsed="true"] .atcon-sb__collapse {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+.atcon-sb[data-collapsed="true"] .atcon-sb__collapse-label,
+.atcon-sb[data-collapsed="true"] .atcon-sb__collapse-kbd {
+  display: none;
+}
+
+/* =============================================================================
+   22. EDITING SPACE — REDESIGN
+   -----------------------------------------------------------------------------
+   The problem was never the fields — it was the chrome above them. Measured on
+   /admin/globals/home-page before this section existed:
+
+     .app-header      56px   every child renders 0x0 — a band of pure void
+     .doc-header     114px   of which a 352x49 .doc-tabs with zero <li>
+     .doc-controls    80px   a 56px row padded to 80 and a divider
+     ------------------------
+                     250px   before the first label, in three separate bands
+
+   …and nothing shared a left edge: the title sat at the far left of a 1344px
+   band while the form was centred at 900px, and Payload narrowed the active
+   tab panel to 704px inside its own 824px parent.
+
+   The redesign is subtractive. One measure everything aligns to, one card, and
+   quiet type — the panel is the only elevated surface on the page:
+
+     canvas   the page ground, no card
+     title    name + one muted line, on the canvas at the measure
+     bar      ONE 52px sticky row: status left, actions right
+     tabs     one non-wrapping quiet row, underline for active, sticky under bar
+     panel    the active tab is the single white card
+     section  groups are small-caps labels over a hairline, never nested cards
+
+   Type: labels 12.5/500 mid-grey so they recede and the values read first;
+   group labels 11px caps; inputs 14.5. Payload's CSS loads after this file, so
+   structural rules carry !important — deliberately, not defensively.
+
+   Scoped to the document view; list views and the dashboard are untouched.
+   ============================================================================= */
+
+.template-default__wrap {
+  --ed-measure: 1120px;
+  --ed-pad: 36px;
+  --ed-bar: 52px;
+  --ed-canvas: #eef2f8;
+  --ed-sheet: #fff;
+  --ed-line: rgba(1, 13, 29, 0.075);
+  --ed-line-2: rgba(1, 13, 29, 0.135);
+  --ed-ink: #0d1725;
+  --ed-mid: #495260;
+  /* #6c7684 measured 4.33:1 on the canvas — just under AA. This is 5.1:1. */
+  --ed-mute: #646d7d;
+  --ed-accent: #0065ed;
+  --ed-radius: 9px;
+}
+
+/* ── Reclaim the void ─────────────────────────────────────────────────────
+   The app header's children (step-nav, actions, account) are all hidden by
+   §7 — the rail owns that job — so at desktop it is 56px of nothing. Kept at
+   narrow widths because the mobile nav toggler lives inside it.
+   The doc-tabs container is conditional: :has() removes it only while its
+   list is genuinely empty, so it reappears by itself if tabs ever render. */
+@media (min-width: 1100px) {
+  .template-default__wrap > .app-header {
+    display: none !important;
+  }
+}
+/* `:empty` is wrong here — the list carries whitespace and comment nodes, so it
+   is never empty in the CSS sense. Absence of an <li> is the real test. */
+.doc-header .doc-tabs:not(:has(li)) {
+  display: none !important;
+}
+
+/* ── Canvas ─────────────────────────────────────────────────────────────── */
+.doc-header,
+.collection-edit,
+.document-fields,
+.document-fields__main {
+  background: var(--ed-canvas) !important;
+}
+
+/* ── One measure. Header rows, action bar, tab row and card all resolve to
+      the same left edge — this alignment is most of the perceived calm. ─── */
+.doc-header,
+.doc-controls,
+.document-fields__edit {
+  padding-inline: 0 !important;
+}
+.doc-header__header,
+.doc-header__after-header,
+.doc-controls__wrapper,
+.document-fields .document-fields__fields {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--ed-measure) !important;
+  margin-inline: auto !important;
+  padding-inline: var(--ed-pad) !important;
+}
+
+/* ── Title block: a name and one line, sitting on the canvas ───────────── */
+.doc-header {
+  padding: 26px 0 14px !important;
+  margin-bottom: 18px !important;
+  border: 0 !important;
+}
+.doc-header__header {
+  align-items: center;
+  min-height: 0 !important;
+}
+.doc-header__title {
+  margin: 0 !important;
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  line-height: 1.16;
+  letter-spacing: -0.022em;
+  color: var(--ed-ink) !important;
+}
+.doc-header__after-header {
+  min-height: 0 !important;
+  margin-top: 0 !important;
+  padding-block: 0 !important;
+}
+.custom-view-description {
+  max-width: 720px;
+  margin: 5px 0 0 !important;
+  font-size: 13.5px !important;
+  line-height: 1.5;
+  color: var(--ed-mute) !important;
+}
+
+/* Doc header padding when preview is open already overrides title size —
+   keep canvas token aligned with shell. */
+.doc-controls {
+  display: block !important;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: rgba(238, 242, 248, 0.9) !important;
+  backdrop-filter: saturate(180%) blur(12px);
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--ed-line) !important;
+}
+.doc-controls__wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--ed-bar);
+  min-height: var(--ed-bar) !important;
+  padding-block: 0 !important;
+}
+.doc-controls__content {
+  flex: 1 1 auto;
+  padding: 0 !important;
+}
+.doc-controls__controls-wrapper {
+  flex: 0 0 auto;
+  padding: 0 !important;
+}
+.doc-controls__divider {
+  display: none !important;
+}
+.doc-controls__meta {
+  margin: 0 !important;
+  gap: 10px;
+}
+
+/* "Status: Published" → a quiet pill reading just "Published". Payload emits
+   the label in its own span, so the prefix can go without touching markup. */
+.doc-controls__status .status__label {
+  display: none !important;
+}
+.doc-controls__status .status__value {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.002em;
+  color: var(--ed-mid);
+  background: rgba(1, 13, 29, 0.05);
+  border-radius: 999px;
+}
+
+/* ── Tab row: one line, never wrapping. A 2-row pill block was the single
+      noisiest element on the page — 93px of chrome for a nav. Quiet text with
+      an underline for active reads as an index instead. ─────────────────── */
+.document-fields
+  .document-fields__fields
+  > .tabs-field
+  > .tabs-field__tabs-wrap {
+  position: sticky;
+  top: var(--ed-bar);
+  z-index: 6;
+  display: block;
+  padding: 0 !important;
+  margin: 0 0 18px !important;
+  background: var(--ed-canvas);
+}
+.document-fields
+  .document-fields__fields
+  > .tabs-field
+  > .tabs-field__tabs-wrap
+  .tabs-field__tabs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 0;
+  /* Payload bleeds this row -36px into the gutter; the row has to share the
+     card's left edge or the alignment the measure buys is thrown away. */
+  margin: 0 !important;
+  /* 24px so the first tab's text lands on the card's content edge rather than
+     its border — the tabs read as a heading for the fields, not for the card.
+     (24 + the button's own 13px padding = the card's 36px, near enough.) */
+  padding: 12px 0 0 24px !important;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--ed-line) !important;
+  border-radius: 0 !important;
+}
+.document-fields .tabs-field__tabs::-webkit-scrollbar {
+  display: none;
+}
+/* A 60px block pseudo-element from the old segmented-control design pushed the
+   first tab off the card's left edge; the row's own padding controls spacing. */
+.document-fields .tabs-field__tabs::before,
+.document-fields .tabs-field__tabs::after {
+  content: none !important;
+}
+.document-fields .tabs-field__tabs .tabs-field__tab-button {
+  position: relative;
+  flex: 0 0 auto;
+  /* A 20px right margin on each of 11 tabs overflowed the row by 220px. */
+  margin: 0 !important;
+  padding: 7px 13px 11px !important;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--ed-mute);
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+/* The active marker sits on the row's own hairline rather than adding one. */
+.document-fields .tabs-field__tabs .tabs-field__tab-button::after {
+  content: "";
+  position: absolute;
+  inset: auto 13px -1px 13px;
+  height: 2px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+.document-fields .tabs-field__tabs .tabs-field__tab-button:hover {
+  color: var(--ed-mid);
+}
+.document-fields .tabs-field__tabs .tabs-field__tab-button--active {
+  color: var(--ed-ink) !important;
+}
+.document-fields .tabs-field__tabs .tabs-field__tab-button--active::after {
+  background: var(--ed-ink);
+}
+
+/* ── The card: exactly one elevated surface ───────────────────────────────
+      With tabs, the active panel is the card and the fields container is bare
+      canvas. Without tabs (collections), the fields container is the card. */
+.document-fields .document-fields__fields {
+  margin-bottom: 44px !important;
+}
+.document-fields .document-fields__fields:has(> .tabs-field) {
+  padding-block: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.document-fields .document-fields__fields:not(:has(> .tabs-field)),
+.document-fields
+  .document-fields__fields
+  > .tabs-field
+  > .tabs-field__content-wrap {
+  padding: 32px 36px 36px !important;
+  background: var(--ed-sheet) !important;
+  border: 1px solid var(--ed-line) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 2px rgba(1, 13, 29, 0.035) !important;
+}
+
+/* Payload narrows the panel and its own fields; let both fill the card so the
+   measure is decided in one place. */
+.document-fields .field-type,
+.document-fields .tabs-field,
+.document-fields .tabs-field__content-wrap,
+.document-fields .tabs-field__tab {
+  width: 100%;
+  max-width: none !important;
+}
+
+/* Payload pads .render-fields 28px/36px at every nesting level, so a field two
+   groups deep sat 72px past the card's own padding and nothing shared an edge.
+   The card owns the horizontal space; groups are flattened to sections here and
+   carry no indent of their own. Array/block rows keep theirs — the inset is
+   what makes a row read as nested — hence the two specific parents. */
+.document-fields .tabs-field__tab > .render-fields,
+.document-fields .group-field__wrap > .render-fields {
+  padding: 0 !important;
+}
+
+/* §9 gives .render-fields the .data-card treatment — white fill, 22px radius and
+   a drop shadow. Inside the card that painted a stack of ghost rounded boxes,
+   one per nesting level: the exact clutter this section exists to remove. The
+   card is the only surface, so every nested field list is transparent.
+   Descendants only — the fields container itself carries BOTH classes, so an
+   unscoped rule strips the card's own border and shadow right back off. */
+.document-fields .document-fields__fields .render-fields {
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ── Vertical rhythm ─────────────────────────────────────────────────────── */
+.document-fields .render-fields > .field-type {
+  margin-bottom: 26px;
+}
+.document-fields .render-fields > .field-type:last-child {
+  margin-bottom: 0;
+}
+
+/* ── Type: labels recede, values lead ───────────────────────────────────── */
+.document-fields .field-label {
+  margin-bottom: 6px;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0;
+  color: var(--ed-mid) !important;
+}
+.document-fields .field-description {
+  margin-top: 6px;
+  font-size: 12.5px !important;
+  line-height: 1.5;
+  color: var(--ed-mute) !important;
+}
+
+/* ── Controls ─────────────────────────────────────────────────────────────
+   Never style react-select’s internal search <input> here — that paints the
+   empty white pill over Category / relationship selected labels. Chrome only
+   on the .rs__control shell (and real text fields). */
+.document-fields input[type="text"]:not([id*="react-select"]),
+.document-fields input[type="email"],
+.document-fields input[type="number"],
+.document-fields input[type="password"],
+.document-fields input[type="url"],
+.document-fields input[type="search"],
+.document-fields
+  input:not([type]):not([id*="react-select"]):not([class*="rs__"]),
+.document-fields textarea,
+.document-fields .rs__control,
+.document-fields
+  .date-time-picker__input-wrapper
+  input:not([id*="react-select"]) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 42px !important;
+  font-size: 14.5px !important;
+  color: var(--ed-ink) !important;
+  background: #fff !important;
+  border: 1px solid var(--ed-line-2) !important;
+  border-radius: var(--ed-radius) !important;
+  box-shadow: none !important;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+/* Undo accidental full-field chrome if any global input rule still matches */
+.document-fields .rs__control input,
+.document-fields .rs__input-container input,
+.document-fields input[id*="react-select"],
+.field-type.select input[id*="react-select"],
+.field-type.relationship input[id*="react-select"] {
+  width: auto !important;
+  max-width: none !important;
+  min-width: 2px !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+}
+.document-fields textarea {
+  padding-top: 11px !important;
+  line-height: 1.55;
+  min-height: 88px !important;
+}
+.document-fields input:focus:not([id*="react-select"]),
+.document-fields textarea:focus,
+.document-fields .rs__control--is-focused {
+  border-color: var(--ed-accent) !important;
+  box-shadow: 0 0 0 3px rgba(0, 101, 237, 0.13) !important;
+  outline: none !important;
+}
+
+/* Override Payload / early-theme baby-blue input chrome entirely on edit sheets.
+   Skip react-select internals (id contains react-select) so labels stay visible. */
+.document-fields
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+    [type="file"]
+  ):not([type="hidden"]):not(.toolbar-input):not(
+    [name="live-preview-width"]
+  ):not([name="live-preview-height"]):not([id*="react-select"]):not(.rs__input),
+.document-fields textarea,
+.document-fields .rs__control {
+  border: 1px solid var(--ed-line-2) !important;
+  border-radius: var(--ed-radius, 9px) !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+/* Label + Href pairs in button groups — two SHORT text fields side-by-side.
+   Never force columns when an array/blocks/upload is present (Trusted-by logos
+   etc. were crushed to half-width → "LOGO/S" and mid-word "Client" wraps). */
+.document-fields
+  .group-field__wrap
+  > .render-fields:has(> .field-type:nth-child(2)):not(
+    :has(> .field-type:nth-child(5))
+  ):not(:has(> .array-field)):not(:has(> .blocks-field)):not(
+    :has(> .upload)
+  ):not(:has(> .field-type.array-field)):not(
+    :has(> .field-type.blocks-field)
+  ):not(:has(> .field-type.upload)) {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px !important;
+  align-items: start;
+}
+.document-fields
+  .group-field__wrap
+  > .render-fields:has(> .field-type:nth-child(2)):not(
+    :has(> .field-type:nth-child(5))
+  ):not(:has(> .array-field)):not(:has(> .blocks-field)):not(
+    :has(> .upload)
+  ):not(:has(> .field-type.array-field)):not(
+    :has(> .field-type.blocks-field)
+  ):not(:has(> .field-type.upload))
+  > .field-type {
+  margin-bottom: 0 !important;
+  max-width: none !important;
+}
+
+/* ── Sections: a small-caps label over a hairline. Cards inside a card were
+      the clutter; a label and a rule carry the same structure for free. ─── */
+.document-fields .field-type.group-field {
+  margin-bottom: 30px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+.document-fields .field-type.group-field + .field-type.group-field {
+  padding-top: 26px !important;
+  border-top: 1px solid var(--ed-line) !important;
+}
+.document-fields .field-type.group-field > .group-field__wrap {
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+.document-fields .group-field__header {
+  margin-bottom: 4px !important;
+}
+.document-fields .group-field__title,
+.document-fields .group-field h3 {
+  margin: 0 0 8px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.075em;
+  text-transform: uppercase !important;
+  color: var(--ed-mute) !important;
+}
+
+/* ── Rows: quiet until hovered, flat by default ─────────────────────────── */
+.document-fields .array-field__draggable-rows,
+.document-fields .blocks-field__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.document-fields .array-field__row,
+.document-fields .blocks-field__row {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--ed-line);
+  border-radius: 10px;
+  transition: border-color 0.15s ease;
+}
+.document-fields .array-field__row:hover,
+.document-fields .blocks-field__row:hover {
+  border-color: var(--ed-line-2);
+}
+.document-fields .collapsible__header {
+  padding: 11px 14px !important;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ed-ink);
+  background: transparent !important;
+}
+.document-fields .collapsible--collapsed .collapsible__header {
+  background: rgba(1, 13, 29, 0.014) !important;
+}
+.document-fields .collapsible__content {
+  padding: 4px 14px 14px !important;
+}
+/* Drag handles stay visible — reordering is a feature editors have to be able
+   to find, and a control that only appears on hover is a control most people
+   never discover. Quiet at rest, definite on approach.
+   (Payload's class here is .collapsible__drag, not .drag-handle.) */
+.document-fields .collapsible__drag {
+  opacity: 0.42;
+  cursor: grab;
+  transition: opacity 0.15s ease;
+}
+.document-fields .array-field__row:hover .collapsible__drag,
+.document-fields .blocks-field__row:hover .collapsible__drag,
+.document-fields .collapsible__drag:focus-visible {
+  opacity: 1;
+}
+.document-fields .collapsible__drag:active {
+  cursor: grabbing;
+}
+.document-fields .array-field__add-row,
+.document-fields .blocks-field__add-button {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ── Upload fields ──────────────────────────────────────────────────────── */
+.document-fields .upload__dropzone,
+.document-fields .file-details {
+  background: rgba(1, 13, 29, 0.012) !important;
+  border-color: var(--ed-line-2) !important;
+  border-radius: 11px !important;
+}
+
+@media (max-width: 1099.98px) {
+  .doc-header {
+    padding-top: 20px !important;
+  }
+  .template-default__wrap {
+    --ed-pad: 18px;
+  }
+  .document-fields .document-fields__fields:not(:has(> .tabs-field)),
+  .document-fields
+    .document-fields__fields
+    > .tabs-field
+    > .tabs-field__content-wrap {
+    padding: 22px 20px 26px !important;
+    border-radius: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .document-fields *,
+  .doc-controls {
+    transition: none !important;
+  }
+}
+
+/* =============================================================================
+   15. Edit calm pass — kill leftover card-in-card chrome
+   =============================================================================
+   Nested Payload wrappers still paint hairline boxes around groups, arrays and
+   rich-text that the section above flattens incompletely. One sheet, labels +
+   hairlines only. Live Preview pane gets a minimum so the preview is usable. */
+
+/* Nested fields that leaked residual elevation. */
+.document-fields .field-type.row,
+.document-fields .field-type.collapsible,
+.document-fields .blocks-field,
+.document-fields .array-field {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Descriptions wrap by words — "anywhere" broke titles mid-word ("LOGO/S"). */
+.document-fields .field-description,
+.document-fields .field-label {
+  overflow-wrap: break-word;
+  word-break: normal;
+  max-width: 100%;
+}
+
+/* Array headers & row titles stay on one line */
+.document-fields .array-field__header-wrap {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-width: 0;
+  width: 100%;
+}
+.document-fields .array-field__header-actions {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.document-fields .array-field__header-action {
+  white-space: nowrap !important;
+  margin-left: 0 !important;
+  font-size: 12.5px !important;
+  color: var(--ed-mid, #495260) !important;
+}
+.document-fields .array-field__title,
+.document-fields .array-field__header .field-label,
+.document-fields .array-field h3 {
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1 1 auto;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+.document-fields .array-field__row-header,
+.document-fields .collapsible__header,
+.document-fields .array-field__row .row-label,
+.document-fields .array-field__row .collapsible__toggle {
+  min-width: 0;
+}
+.document-fields .array-field__row-header,
+.document-fields .array-field__row .collapsible__header-text,
+.document-fields .array-field__row .row-label {
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+.document-fields .array-field,
+.document-fields .field-type.array-field {
+  max-width: none !important;
+  width: 100% !important;
+  min-width: 0;
+}
+/* Groups that contain arrays: stack full-width, never half-column squeeze */
+.document-fields .group-field__wrap > .render-fields:has(> .array-field),
+.document-fields
+  .group-field__wrap
+  > .render-fields:has(> .field-type.array-field) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+}
+.document-fields
+  .group-field__wrap
+  > .render-fields:has(> .array-field)
+  > .field-type,
+.document-fields
+  .group-field__wrap
+  > .render-fields:has(> .field-type.array-field)
+  > .field-type {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+/* When Live Preview is open, bias the split so the form stays readable and the
+   iframe gets a real canvas instead of a thin strip.
+   Never min-height the iframe itself — that fights device WxH and scale-to-fit. */
+.live-preview-window {
+  min-height: min(70vh, 720px);
+}
+.template-default__wrap:has([class*="live-preview"]) .document-fields__edit,
+.template-default__wrap:has(.live-preview) .document-fields__edit {
+  max-width: none !important;
+}
+
+/* Prefer side-by-side on wide screens without stacking two navs. */
+@media (min-width: 1280px) {
+  .live-preview__main,
+  [class*="LivePreview"] {
+    /* leave room — Payload owns the grid; we only prevent collapse */
+    min-width: 0;
+  }
+}
+
+/* =============================================================================
+   LIVE PREVIEW — fix 7×7 size fields + solid split editor layout
+   Global input styles (padding/width) crushed .toolbar-input (50px shell).
+   Responsive mode measured a near-zero frame during layout. Prefer devices +
+   restore the toolbar chrome; denser form column when preview is open.
+   ============================================================================= */
+
+/* ── Size inputs in the preview toolbar (Responsive / WxH / zoom) ───────── */
+.live-preview-toolbar input,
+.live-preview-toolbar-controls input,
+.toolbar-input,
+input.toolbar-input,
+input[name="live-preview-width"],
+input[name="live-preview-height"] {
+  box-sizing: border-box !important;
+  width: 56px !important;
+  min-width: 56px !important;
+  max-width: 56px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 6px !important;
+  margin: 0 !important;
+  border: 1px solid var(--theme-elevation-200, #e0e4ea) !important;
+  border-radius: 6px !important;
+  background: var(--theme-elevation-50, #fff) !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  font-variant-numeric: tabular-nums !important;
+  line-height: 1 !important;
+  color: var(--theme-text, #0d1725) !important;
+  text-align: center !important;
+  appearance: textfield !important;
+  -moz-appearance: textfield !important;
+}
+
+/* Hide number spinners — they steal all remaining space in a 50px field */
+.live-preview-toolbar input[type="number"]::-webkit-outer-spin-button,
+.live-preview-toolbar input[type="number"]::-webkit-inner-spin-button,
+.toolbar-input::-webkit-outer-spin-button,
+.toolbar-input::-webkit-inner-spin-button,
+input[name="live-preview-width"]::-webkit-outer-spin-button,
+input[name="live-preview-width"]::-webkit-inner-spin-button,
+input[name="live-preview-height"]::-webkit-outer-spin-button,
+input[name="live-preview-height"]::-webkit-inner-spin-button {
+  -webkit-appearance: none !important;
+  margin: 0 !important;
+  height: 0 !important;
+  width: 0 !important;
+}
+
+.live-preview-toolbar-controls {
+  gap: 10px !important;
+  flex-wrap: nowrap !important;
+}
+.live-preview-toolbar-controls__device-size {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+.live-preview-toolbar-controls__size-divider {
+  display: inline-flex !important;
+  width: 12px !important;
+  opacity: 0.45;
+}
+.live-preview-toolbar-controls__breakpoint .popup-button,
+.live-preview-toolbar-controls__zoom .popup-button {
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  gap: 4px !important;
+  white-space: nowrap !important;
+}
+
+.live-preview-toolbar {
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 10px !important;
+  border-bottom: 1px solid var(--theme-elevation-100, #eef1f5) !important;
+  background: #fff !important;
+}
+
+/* Preview pane: stable canvas */
+.live-preview-window {
+  background: #eef2f8 !important;
+  border-left: 1px solid var(--ed-line, rgba(1, 13, 29, 0.08)) !important;
+  min-width: 0 !important;
+  min-height: min(70vh, 720px);
+}
+/* Base; width/height for live mode are refined later (sticky viewport). */
+.live-preview-window--is-live-previewing {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 320px !important;
+}
+.live-preview-window__wrapper {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+.live-preview-window__main {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow: auto !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  padding: 12px !important;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(1, 13, 29, 0.05) 1px, transparent 0)
+      0 0 / 14px 14px,
+    #eef2f8 !important;
+}
+
+.live-preview-iframe,
+iframe.live-preview-iframe,
+iframe.iframe-loader__iframe,
+#live-preview-iframe {
+  /* No min-width: 1280 device scale uses true device size + CSS scale */
+  min-width: 0 !important;
+  min-height: 0 !important;
+  background: #fff !important;
+  border: 1px solid rgba(1, 13, 29, 0.1) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 8px 28px rgba(1, 13, 29, 0.08) !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Device stage: left origin so fit-scale aligns cleanly */
+.live-preview-window__main > div {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  transform-origin: top left;
+}
+.live-preview-window__main .iframe-loader__container {
+  min-height: 0 !important;
+}
+
+/* Form half when live preview is open — width driven by --atcon-form-pct
+   (resizable; default 38% form so preview has real canvas). */
+:root {
+  --atcon-form-pct: 38%;
+  --atcon-preview-pct: 62%;
+  --atcon-surface: #ffffff;
+  --atcon-canvas: #eef2f8;
+  --atcon-line: rgba(1, 16, 37, 0.08);
+  --atcon-line-2: rgba(1, 13, 29, 0.135);
+  --atcon-radius: 14px;
+  --atcon-radius-sm: 9px;
+  --atcon-ink: #001025;
+  --atcon-mid: #5b6472;
+  --atcon-mute: #8a92a0;
+  --atcon-accent: #0065ed;
+}
+
+.collection-edit__main-wrapper,
+.global-edit__main-wrapper {
+  display: flex !important;
+  align-items: stretch !important;
+  min-height: calc(100vh - 120px);
+}
+.collection-edit__main-wrapper.atcon-lp-split,
+.global-edit__main-wrapper.atcon-lp-split,
+.collection-edit--is-live-previewing .collection-edit__main-wrapper,
+.global-edit--is-live-previewing .global-edit__main-wrapper,
+.collection-edit__main-wrapper:has(> .live-preview-window--is-live-previewing),
+.global-edit__main-wrapper:has(> .live-preview-window--is-live-previewing) {
+  gap: 0 !important;
+  min-width: 0 !important;
+}
+
+/* Form main pane — works with or without .atcon-lp-split (JS adds the rail). */
+.collection-edit__main--is-live-previewing,
+.global-edit__main--is-live-previewing,
+.collection-edit__main-wrapper.atcon-lp-split > .collection-edit__main,
+.global-edit__main-wrapper.atcon-lp-split > .global-edit__main,
+.collection-edit--is-live-previewing .collection-edit__main,
+.global-edit--is-live-previewing .global-edit__main,
+.collection-edit__main-wrapper:has(> .live-preview-window--is-live-previewing)
+  > .collection-edit__main,
+.global-edit__main-wrapper:has(> .live-preview-window--is-live-previewing)
+  > .global-edit__main,
+.collection-edit--is-live-previewing
+  .collection-edit__main-wrapper
+  > div:first-child:not(.live-preview-window):not(.atcon-lp-resizer) {
+  width: var(--atcon-form-pct, 38%) !important;
+  min-width: 280px !important;
+  max-width: none !important;
+  flex: 0 0 var(--atcon-form-pct, 38%) !important;
+  overflow: auto !important;
+  min-height: 0 !important;
+}
+.collection-edit__main--is-live-previewing::after,
+.global-edit__main--is-live-previewing::after {
+  display: none !important;
+}
+
+/* When preview is open, drop the 1120px “measure” centering that leaves a
+   skinny form column with huge dead gutter and half a preview. */
+body:has(.live-preview-window--is-live-previewing) {
+  .doc-header__header,
+  .doc-header__after-header,
+  .doc-controls__wrapper,
+  .document-fields .document-fields__fields {
+    max-width: none !important;
+    margin-inline: 0 !important;
+    padding-inline: 16px !important;
+  }
+  .document-fields
+    .document-fields__fields
+    > .tabs-field
+    > .tabs-field__tabs-wrap
+    .tabs-field__tabs {
+    padding-left: 12px !important;
+  }
+  .field-type {
+    max-width: none !important;
+  }
+  .render-fields input[type="text"]:not([id*="react-select"]),
+  .render-fields input[type="email"],
+  .render-fields input[type="url"],
+  .render-fields input[type="password"],
+  .render-fields input[type="number"],
+  .render-fields input[type="tel"],
+  .render-fields textarea,
+  .render-fields select:not([class*="rs__"]),
+  .render-fields .rs__control,
+  .field-type input[type="text"]:not([id*="react-select"]),
+  .field-type input[type="email"],
+  .field-type input[type="url"],
+  .field-type input[type="password"],
+  .field-type input[type="number"],
+  .field-type input[type="tel"],
+  .field-type textarea,
+  .field-type select:not([class*="rs__"]),
+  .field-type .rs__control {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  /* Live-preview width:100% must never crush select chips */
+  .render-fields .rs__control input,
+  .field-type .rs__control input,
+  .render-fields input[id*="react-select"],
+  .field-type input[id*="react-select"] {
+    width: auto !important;
+    max-width: none !important;
+    min-width: 2px !important;
+  }
+}
+
+/* Drag rail between form and preview */
+.atcon-lp-resizer {
+  position: relative;
+  flex: 0 0 8px !important;
+  width: 8px !important;
+  min-width: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  cursor: col-resize;
+  touch-action: none;
+  background: transparent;
+  z-index: 5;
+  align-self: stretch;
+}
+.atcon-lp-resizer::before {
+  content: "";
+  position: absolute;
+  inset: 0 2px;
+  border-radius: 99px;
+  background: rgba(1, 16, 37, 0.08);
+  transition:
+    background 140ms ease,
+    inset 140ms ease;
+}
+.atcon-lp-resizer::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 28px;
+  transform: translate(-50%, -50%);
+  border-radius: 99px;
+  background: rgba(1, 16, 37, 0.18);
+  box-shadow:
+    0 -5px 0 rgba(1, 16, 37, 0.12),
+    0 5px 0 rgba(1, 16, 37, 0.12);
+  opacity: 0.7;
+}
+.atcon-lp-resizer:hover::before,
+.atcon-lp-resizer:focus-visible::before,
+body.atcon-lp-resizing .atcon-lp-resizer::before {
+  inset: 0 1px;
+  background: rgba(0, 101, 237, 0.45);
+}
+.atcon-lp-resizer:hover::after,
+.atcon-lp-resizer:focus-visible::after,
+body.atcon-lp-resizing .atcon-lp-resizer::after {
+  background: #0065ed;
+  box-shadow: none;
+  opacity: 1;
+  height: 36px;
+  width: 3px;
+}
+body.atcon-lp-resizing {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+body.atcon-lp-resizing iframe {
+  pointer-events: none !important;
+}
+
+.live-preview-window--is-live-previewing {
+  display: flex !important;
+  flex-direction: column !important;
+  width: var(--atcon-preview-pct, 62%) !important;
+  flex: 1 1 var(--atcon-preview-pct, 62%) !important;
+  min-width: 320px !important;
+  max-width: none !important;
+  position: sticky !important;
+  top: 0 !important;
+  align-self: flex-start !important;
+  height: 100vh !important;
+  min-height: 100vh !important;
+  max-height: 100vh !important;
+}
+
+/* Scale-to-fit is applied in JS; keep the stage from blowing the pane open. */
+.live-preview-window__main [data-atcon-lp-scaled="1"] {
+  will-change: transform;
+}
+.live-preview-window__main {
+  overflow: auto !important;
+}
+
+/* In split mode: collapse long helper copy so fields stay on-screen */
+.collection-edit__main--is-live-previewing .custom-view-description,
+.global-edit__main--is-live-previewing .custom-view-description,
+body:has(.live-preview-window--is-live-previewing) .custom-view-description {
+  display: none !important;
+}
+body:has(.live-preview-window--is-live-previewing) .doc-header {
+  padding: 14px 0 6px !important;
+  margin-bottom: 6px !important;
+}
+body:has(.live-preview-window--is-live-previewing) .doc-header__title {
+  font-size: 22px !important;
+  letter-spacing: -0.025em !important;
+}
+body:has(.live-preview-window--is-live-previewing)
+  .document-fields
+  .render-fields
+  > .field-type {
+  margin-bottom: 14px !important;
+}
+body:has(.live-preview-window--is-live-previewing)
+  .document-fields
+  .field-description {
+  display: none !important;
+}
+body:has(.live-preview-window--is-live-previewing)
+  .document-fields
+  .field-label {
+  margin-bottom: 4px !important;
+  font-size: 12px !important;
+}
+body:has(.live-preview-window--is-live-previewing)
+  .document-fields
+  .tabs-field__content-wrap,
+body:has(.live-preview-window--is-live-previewing)
+  .document-fields
+  .document-fields__fields
+  > .tabs-field
+  > .tabs-field__content-wrap {
+  padding: 16px 18px 22px !important;
+  border-radius: 12px !important;
+}
+body:has(.live-preview-window--is-live-previewing)
+  .document-fields
+  .field-type.group-field
+  + .field-type.group-field {
+  padding-top: 14px !important;
+  margin-bottom: 12px !important;
+}
+body:has(.live-preview-window--is-live-previewing)
+  .document-fields
+  input[type="text"],
+body:has(.live-preview-window--is-live-previewing)
+  .document-fields
+  input[type="email"],
+body:has(.live-preview-window--is-live-previewing) .document-fields textarea,
+body:has(.live-preview-window--is-live-previewing)
+  .document-fields
+  .rs__control {
+  min-height: 38px !important;
+  font-size: 13.5px !important;
+  max-width: 100% !important;
+  width: 100% !important;
+}
+body:has(.live-preview-window--is-live-previewing) .document-fields textarea {
+  min-height: 72px !important;
+}
+
+/* Section tabs: horizontal scroll, never wrap into two noisy rows */
+body:has(.live-preview-window--is-live-previewing)
+  .document-fields
+  .tabs-field__tabs {
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  scrollbar-width: thin;
+}
+
+@media (max-width: 1100px) {
+  .collection-edit__main--is-live-previewing,
+  .global-edit__main--is-live-previewing {
+    width: 100% !important;
+    max-width: none !important;
+    flex: 1 1 auto !important;
+  }
+  .live-preview-window--is-live-previewing {
+    width: 100% !important;
+    flex: 1 1 auto !important;
+    position: relative !important;
+    height: min(55vh, 520px) !important;
+  }
+  .atcon-lp-resizer {
+    display: none !important;
+  }
+  .collection-edit__main-wrapper,
+  .global-edit__main-wrapper {
+    flex-direction: column !important;
+  }
+}
+
+/* Array rows: no second surface inside the row content, only the outer border. */
+.document-fields .array-field__row .render-fields,
+.document-fields .blocks-field__row .render-fields {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding-inline: 0 !important;
+}
+
+/* Publish button — one strong action; stop it growing into a second chrome bar. */
+.doc-controls .btn--style-primary,
+.doc-controls button[type="submit"] {
+  border-radius: 9px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Tab doc strip (Edit / Live Preview / Versions) — keep single quiet line. */
+.doc-header .doc-tabs {
+  margin-top: 10px !important;
+  border-bottom: 1px solid var(--ed-line) !important;
+}
+.doc-header .doc-tab,
+.doc-header .doc-tabs__tab {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: var(--ed-mute) !important;
+  padding: 8px 14px 10px !important;
+}
+.doc-header .doc-tab--active,
+.doc-header .doc-tabs__tab--active {
+  color: var(--ed-ink) !important;
+  font-weight: 600 !important;
+}
+
+/* Prevent sticky bar + sticky tabs from stealing half the viewport on laptop. */
+@media (max-height: 820px) {
+  .document-fields
+    .document-fields__fields
+    > .tabs-field
+    > .tabs-field__tabs-wrap {
+    position: static !important;
+  }
+}
+
+/* =============================================================================
+   CMS UX polish — inbox badges, quieter system group
+   ============================================================================= */
+
+.atcon-sb__item-badge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  text-align: center;
+  color: #fff;
+  background: hsl(214, 90%, 48%);
+  box-shadow: 0 0 0 2px transparent;
+}
+
+.atcon-sb[data-collapsed="true"] .atcon-sb__item-badge {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  min-width: 8px;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  font-size: 0;
+  line-height: 0;
+  box-shadow: 0 0 0 2px var(--atcon-sb-top, #f8fbff);
+}
+
+.atcon-sb__group.is-muted {
+  opacity: 0.88;
+}
+
+.atcon-sb__group.is-muted .atcon-sb__group-label {
+  letter-spacing: 0.12em;
+}
+
+/* =============================================================================
+   BUGFIX — select "white boxes" covering text
+   Global input styles also hit react-select's internal <input>, drawing a full
+   bordered pill inside every dropdown and hiding the selected label.
+   (See also final REACT-SELECT block at end of file for full layout fix.)
+   ============================================================================= */
+
+.rs__control input,
+.rs__input-container > input,
+.rs__value-container input,
+.react-select__control input,
+div[class*="rs__"] input,
+.document-fields .rs__control input,
+.field-type .rs__control input,
+.render-fields .rs__control input {
+  border: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-width: none !important;
+  width: auto !important;
+  border-radius: 0 !important;
+  opacity: 1 !important;
+}
+
+/* Chrome belongs on the control shell only — never on value/indicator pieces */
+.rs__value-container,
+.rs__single-value,
+.rs__placeholder,
+.rs__indicators,
+.rs__indicator,
+.rs__input-container {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.rs__control,
+.document-fields .rs__control,
+.field-type .rs__control {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 42px !important;
+  padding: 2px 10px !important;
+  max-width: 100% !important;
+}
+
+.rs__single-value,
+.rs__placeholder {
+  margin: 0 !important;
+  position: static !important;
+  transform: none !important;
+  max-width: 100% !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  opacity: 1 !important;
+}
+
+/* =============================================================================
+   BUGFIX — page editor header (floating "Home Page" chip + wasted space)
+   Payload's step-nav pill reappears over the big title; long admin.description
+   pushes sections down. Sidebar owns navigation — hide app-header chips.
+   ============================================================================= */
+
+/* Always hide the top app-header when our custom sidebar is present */
+body:has(.atcon-sb) .template-default__wrap > .app-header,
+body:has(.atcon-sb) .app-header {
+  display: none !important;
+}
+
+/* Kill leftover accent bar + heavy spacing from the older § edit styles */
+.doc-header {
+  position: relative !important;
+  padding: 12px 0 8px !important;
+  margin: 0 0 8px !important;
+  border: 0 !important;
+  padding-left: 0 !important;
+}
+.doc-header::before {
+  display: none !important;
+  content: none !important;
+}
+.doc-header__title {
+  font-size: 22px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.15 !important;
+  margin: 0 !important;
+}
+.doc-header__header {
+  min-height: 0 !important;
+  align-items: center !important;
+}
+.doc-header__after-header {
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+/* Long collection/global blurb — one quiet line, not a paragraph block */
+.custom-view-description,
+.doc-header .custom-view-description,
+.doc-header p.custom-view-description {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 1 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  max-width: 42rem !important;
+  margin: 4px 0 0 !important;
+  font-size: 12.5px !important;
+  line-height: 1.4 !important;
+  color: var(--ed-mute, #646d7d) !important;
+}
+
+/* Tighten sticky publish row so edit content starts higher */
+.doc-controls {
+  top: 0 !important;
+}
+.doc-controls__wrapper {
+  height: 48px !important;
+  min-height: 48px !important;
+}
+
+/* Sticky tabs sit under the publish bar without extra canvas gaps */
+.document-fields
+  .document-fields__fields
+  > .tabs-field
+  > .tabs-field__tabs-wrap {
+  top: 48px !important;
+  margin-bottom: 10px !important;
+  padding-top: 0 !important;
+}
+
+/* Undo later "group as card" restyles that reintroduced nested boxes */
+.document-fields .field-type.group-field,
+.document-fields .group-field {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin-bottom: 22px !important;
+  border-radius: 0 !important;
+}
+.document-fields .field-type.group-field + .field-type.group-field {
+  padding-top: 18px !important;
+  border-top: 1px solid var(--ed-line, rgba(1, 13, 29, 0.075)) !important;
+}
+.document-fields .group-field__header {
+  border-bottom: 0 !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 6px !important;
+}
+.document-fields .group-field__title,
+.document-fields .group-field h3 {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.075em !important;
+  text-transform: uppercase !important;
+  color: var(--ed-mute, #646d7d) !important;
+  margin: 0 0 6px !important;
+}
+
+/* Prefer a single clean tab underline row — kill dual pill+sheet chrome */
+.document-fields
+  .document-fields__fields
+  > .tabs-field
+  > .tabs-field__tabs-wrap
+  .tabs-field__tabs,
+.document-fields .tabs-field__tabs {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--ed-line, rgba(1, 13, 29, 0.075)) !important;
+  border-radius: 0 !important;
+  padding: 0 0 0 2px !important;
+  gap: 0 !important;
+  box-shadow: none !important;
+}
+.document-fields .tabs-field__tab-button,
+.document-fields .tabs-field__tabs .tabs-field__tab-button {
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 8px 12px 10px !important;
+}
+.document-fields .tabs-field__tab-button--active,
+.document-fields .tabs-field__tab-button[aria-selected="true"] {
+  background: none !important;
+  box-shadow: none !important;
+}
+
+/* Single content sheet */
+.document-fields
+  .document-fields__fields
+  > .tabs-field
+  > .tabs-field__content-wrap {
+  margin-top: 0 !important;
+  padding: 24px 28px 32px !important;
+  border-radius: 12px !important;
+}
+
+/* Array / block rows keep one border — not double chrome on inputs */
+.document-fields .array-field__row .rs__control,
+.document-fields .blocks-field__row .rs__control {
+  max-width: 100% !important;
+}
+
+/* =============================================================================
+   SIDEBAR polish — less mist when collapsed, no floating foot leftovers
+   ============================================================================= */
+
+.atcon-sb[data-collapsed="true"] {
+  .atcon-sb__word,
+  .atcon-sb__sub {
+    display: none !important;
+  }
+  .atcon-sb__mark {
+    display: inline-flex !important;
+  }
+  .atcon-sb__collapse-label,
+  .atcon-sb__collapse-kbd,
+  .atcon-sb__me-meta,
+  .atcon-sb__role {
+    display: none !important;
+  }
+  .atcon-sb__collapse {
+    justify-content: center;
+    padding: 9px 0;
+  }
+  .atcon-sb__foot {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .atcon-sb__foot-row {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .atcon-sb__avatar {
+    margin: 0 auto;
+  }
+  .atcon-sb__logout {
+    margin: 0 auto;
+  }
+}
+
+/* Expanded rail: keep filter + rows crisp */
+.atcon-sb__scroll {
+  scrollbar-width: thin;
+}
+
+@media (min-width: 1400px) {
+  .template-default__wrap {
+    --ed-measure: 1120px;
+  }
+}
+
+@media (max-width: 900px) {
+  .template-default__wrap {
+    --ed-measure: 100%;
+    --ed-pad: 20px;
+  }
+}
+
+/* =============================================================================
+   Design system consistency — one surface language across list, dashboard, edit
+   ============================================================================= */
+.data-card,
+.dashboard__card,
+.table,
+.list-controls,
+.table thead,
+.collection-list {
+  border-color: var(--atcon-line) !important;
+  border-radius: var(--atcon-radius) !important;
+}
+.data-card,
+.dashboard__card {
+  background: var(--atcon-surface) !important;
+  box-shadow: none !important;
+  border: 1px solid var(--atcon-line) !important;
+}
+
+/* List tables — match edit sheet edges */
+.table {
+  background: var(--atcon-surface);
+  overflow: hidden;
+  border: 1px solid var(--atcon-line) !important;
+}
+.table th {
+  background: rgba(1, 16, 37, 0.02) !important;
+  color: var(--atcon-mid) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  border-bottom: 1px solid var(--atcon-line) !important;
+}
+.table td {
+  border-bottom: 1px solid rgba(1, 16, 37, 0.05) !important;
+  color: var(--atcon-ink) !important;
+}
+
+/* Shared control language outside document-fields too */
+.list-controls input,
+.search-filter__input,
+.where-builder input {
+  border: 1px solid var(--atcon-line-2) !important;
+  border-radius: var(--atcon-radius-sm) !important;
+  background: var(--atcon-surface) !important;
+  box-shadow: none !important;
+}
+.list-controls input:focus,
+.search-filter__input:focus {
+  border-color: var(--atcon-accent) !important;
+  box-shadow: 0 0 0 3px rgba(0, 101, 237, 0.12) !important;
+}
+
+/* Primary actions — one radius */
+.btn--style-primary,
+button.btn--style-primary {
+  border-radius: var(--atcon-radius-sm) !important;
+  background: var(--atcon-accent) !important;
+  box-shadow: none !important;
+}
+
+/* Align edit canvas tokens with global system */
+.template-default__wrap {
+  --ed-canvas: var(--atcon-canvas);
+  --ed-sheet: var(--atcon-surface);
+  --ed-line: var(--atcon-line);
+  --ed-line-2: var(--atcon-line-2);
+  --ed-ink: var(--atcon-ink);
+  --ed-radius: var(--atcon-radius-sm);
+}
+
+/* Kill leftover global form clamps + Next.js “1 Issue” overlay in admin.
+   Exclude react-select search inputs (they must stay width:auto / 2px). */
+.doc-fields input:not([id*="react-select"]),
+.doc-fields textarea,
+.doc-fields select,
+.doc-fields .rs__control,
+.render-fields input:not([id*="react-select"]),
+.render-fields textarea,
+.render-fields select,
+.render-fields .rs__control,
+.field-type input:not([id*="react-select"]),
+.field-type textarea,
+.field-type select,
+.field-type .rs__control {
+  max-width: 100% !important;
+}
+.doc-fields .rs__control input,
+.render-fields .rs__control input,
+.field-type .rs__control input {
+  max-width: none !important;
+}
+
+body:has(.atcon-sb) nextjs-portal,
+body:has(.payload__app) nextjs-portal {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  opacity: 0 !important;
+}
+
+/* =============================================================================
+   DASHBOARD — quieter chrome, tighter alignment with the rest of the shell
+   ============================================================================= */
+body:has(.atcon-dash) .template-default__doc {
+  padding-top: 22px !important;
+  max-width: 1320px !important;
+}
+body:has(.atcon-dash) .app-header {
+  display: none !important;
+}
+/* Panel titles: less noise */
+.atcon-panel-head h2,
+.atcon-panel .atcon-panel-head > * {
+  font-weight: 600;
+}
+
+/* =============================================================================
+   UI REPAIR — upload / media edit, form width, drawers, text clip
+   ============================================================================= */
+
+/* Full-width form when live preview is NOT open — no dead right gap */
+.collection-edit__main-wrapper:not(
+  :has(> .live-preview-window--is-live-previewing)
+),
+.global-edit__main-wrapper:not(
+  :has(> .live-preview-window--is-live-previewing)
+) {
+  display: block !important;
+}
+.collection-edit__main-wrapper:not(
+    :has(> .live-preview-window--is-live-previewing)
+  )
+  > .collection-edit__main,
+.collection-edit__main-wrapper:not(
+    :has(> .live-preview-window--is-live-previewing)
+  )
+  > .global-edit__main,
+.global-edit__main-wrapper:not(:has(> .live-preview-window--is-live-previewing))
+  > .collection-edit__main,
+.global-edit__main-wrapper:not(:has(> .live-preview-window--is-live-previewing))
+  > .global-edit__main {
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: none !important;
+  min-width: 0 !important;
+}
+.collection-edit__main-wrapper:not(
+    :has(> .live-preview-window--is-live-previewing)
+  )
+  > .atcon-lp-resizer,
+.global-edit__main-wrapper:not(:has(> .live-preview-window--is-live-previewing))
+  > .atcon-lp-resizer {
+  display: none !important;
+}
+
+/* Kill horizontal clip on edit canvas + array rows that hold media */
+.template-default__wrap,
+.template-default__doc,
+.collection-edit,
+.document-fields,
+.document-fields__main,
+.document-fields__edit,
+.document-fields .render-fields {
+  overflow-x: visible !important;
+  min-width: 0;
+}
+.document-fields .array-field__row,
+.document-fields .blocks-field__row,
+.document-fields .collapsible__content {
+  overflow: visible !important;
+}
+
+/* ── File / media card ─────────────────────────────────────────────────── */
+.file-details,
+.file-field,
+.upload-field-card {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+.file-details header {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+  position: relative !important;
+  padding-right: 40px !important;
+  min-width: 0 !important;
+}
+.file-details__main-detail {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  flex: 1 1 220px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: auto !important;
+  padding: 12px 14px !important;
+  overflow: visible !important;
+}
+.file-details__remove {
+  position: absolute !important;
+  top: 10px !important;
+  right: 10px !important;
+  z-index: 3 !important;
+  margin: 0 !important;
+}
+
+.file-meta {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+.file-meta__url {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+.file-meta__url a {
+  display: inline-block !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  position: static !important;
+  font-weight: 600 !important;
+  color: #0065ed !important;
+}
+.file-meta__size-type {
+  white-space: normal !important;
+  overflow: visible !important;
+  line-height: 1.4 !important;
+  color: #646d7d !important;
+  font-size: 12px !important;
+}
+
+/* Upload action pills — wrap, never stack on “View” / filename */
+.file-field__upload-actions,
+.file-details .file-field__upload-actions,
+.document-fields .file-field__upload-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-top: 4px !important;
+  position: static !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+.file-field__upload-actions .btn,
+.file-field__edit,
+.file-field__previewSizes,
+.document-fields .file-field__upload-actions .btn {
+  position: static !important;
+  float: none !important;
+  margin: 0 !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 30px !important;
+  padding: 6px 12px !important;
+  white-space: nowrap !important;
+  border-radius: 999px !important;
+  line-height: 1.2 !important;
+  transform: none !important;
+  z-index: auto !important;
+}
+.file-field__upload-actions .btn--style-pill {
+  background: #fff !important;
+  color: #0065ed !important;
+  border: 1.5px solid rgba(0, 101, 237, 0.45) !important;
+  box-shadow: none !important;
+}
+.file-field__upload-actions .btn--style-pill:hover {
+  background: rgba(0, 101, 237, 0.06) !important;
+  transform: none !important;
+}
+
+.file-field__upload {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: stretch !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: visible !important;
+}
+.file-field__thumbnail-wrap {
+  flex: 0 0 140px !important;
+  max-width: 40% !important;
+  min-width: 100px !important;
+}
+.file-field__file-adjustments {
+  flex: 1 1 220px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  padding: 14px !important;
+  overflow: visible !important;
+}
+.file-field__filename {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+.upload-field-card {
+  flex-wrap: wrap !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+.upload-field-card .btn,
+.upload-field-card a {
+  position: static !important;
+  flex-shrink: 0 !important;
+}
+
+/* Drawers / edit image modal stay on-screen and scrollable */
+.drawer__content,
+.document-drawer__content {
+  max-width: min(96vw, 1100px) !important;
+  max-height: min(92vh, 900px) !important;
+  overflow: auto !important;
+}
+.edit-upload {
+  overflow: auto !important;
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+  padding: 12px !important;
+}
+
+/* Labels must not clip first characters */
+.document-fields .group-field__title,
+.document-fields .group-field h3,
+.document-fields .field-label,
+.document-fields .field-type__label,
+.collapsible__header,
+.collapsible__header-wrap {
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  max-width: 100% !important;
+}
+
+/* Tabs stay inside the sheet and scroll horizontally */
+.document-fields
+  .document-fields__fields
+  > .tabs-field
+  > .tabs-field__tabs-wrap
+  .tabs-field__tabs {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.document-fields .tabs-field__tab-button {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+body:not(:has(.live-preview-window--is-live-previewing)) {
+  .doc-header__header,
+  .doc-header__after-header,
+  .doc-controls__wrapper,
+  .document-fields .document-fields__fields {
+    max-width: min(1120px, 100%) !important;
+    margin-inline: auto !important;
+    padding-inline: 28px !important;
+    box-sizing: border-box !important;
+  }
+}
+
+.file-field__upload-actions .btn:focus-visible,
+.file-details a:focus-visible {
+  outline: 2px solid #0065ed !important;
+  outline-offset: 2px !important;
+}
+
+/* =============================================================================
+   REACT-SELECT — selected value never becomes an empty white pill
+   --------------------------------------------------------------------------
+   Broad form input styles were painting full border/background/width onto
+   react-select’s internal <input>, covering .rs__single-value (Category,
+   relationship, filter, multi-select chips, etc.).
+   This block wins cascade at end-of-file; keep it last for selects.
+   ============================================================================= */
+
+.field-type.select .rs__control,
+.field-type.relationship .rs__control,
+.document-fields .rs__control,
+.field-type .rs__control,
+.render-fields .rs__control,
+.list-controls .rs__control,
+.where-builder .rs__control {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 42px !important;
+  height: auto !important;
+  padding: 4px 8px 4px 12px !important;
+  overflow: visible !important;
+  background: #fff !important;
+  border: 1px solid var(--ed-line-2, rgba(1, 13, 29, 0.14)) !important;
+  border-radius: 9px !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+.rs__value-container,
+.document-fields .rs__value-container,
+.field-type .rs__value-container {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 4px 0 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  position: relative !important;
+}
+
+.rs__single-value,
+.document-fields .rs__single-value,
+.field-type .rs__single-value {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  transform: none !important;
+  display: block !important;
+  flex: 0 1 auto !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #001025 !important;
+  font-family: var(--font-sans) !important;
+  font-size: 14.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.rs__placeholder,
+.document-fields .rs__placeholder {
+  position: static !important;
+  transform: none !important;
+  margin: 0 !important;
+  color: #8a92a0 !important;
+  font-size: 14.5px !important;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+}
+
+.rs__multi-value,
+.document-fields .rs__multi-value {
+  display: inline-flex !important;
+  align-items: center !important;
+  max-width: 100% !important;
+  margin: 2px 4px 2px 0 !important;
+  border: 1px solid rgba(1, 16, 37, 0.1) !important;
+  border-radius: 6px !important;
+  background: #eef2f8 !important;
+  overflow: hidden !important;
+}
+.rs__multi-value__label {
+  max-width: 28ch !important;
+  padding: 3px 8px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #001025 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+.rs__multi-value__remove {
+  padding: 0 6px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #646d7d !important;
+  cursor: pointer;
+}
+
+/* Hidden search input — the empty pill. No border / bg / forced width.
+   Target only the <input>, never .rs__input-container (that wraps the value). */
+.rs__control input,
+.rs__input input,
+.rs__input-container > input,
+.rs__value-container input,
+.document-fields .rs__control input,
+.document-fields .rs__input-container input,
+.document-fields .rs__value-container input,
+.document-fields input[id*="react-select"],
+.field-type .rs__control input,
+.field-type .rs__input-container input,
+.field-type input[id*="react-select"],
+.render-fields .rs__control input,
+.render-fields input[id*="react-select"],
+.list-controls .rs__control input,
+.where-builder .rs__control input,
+div[class*="rs__"] input {
+  border: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+  height: 20px !important;
+  max-width: none !important;
+  width: 2px !important;
+  min-width: 2px !important;
+  border-radius: 0 !important;
+  opacity: 1 !important;
+  color: #001025 !important;
+  font-family: var(--font-sans) !important;
+  font-size: 14.5px !important;
+  line-height: 20px !important;
+  caret-color: #0065ed !important;
+}
+
+/* Some Payload builds put class rs__input on a wrapper div — no input chrome */
+.rs__input:not(input),
+.document-fields .rs__input:not(input) {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+}
+
+/* Grow only while typing to filter */
+.rs__control--is-focused .rs__input-container input,
+.rs__control--menu-is-open .rs__input-container input,
+.rs__control--is-focused input[id*="react-select"],
+.rs__control--menu-is-open input[id*="react-select"] {
+  width: auto !important;
+  min-width: 2ch !important;
+  flex: 1 1 auto !important;
+}
+
+.rs__input-container,
+.document-fields .rs__input-container,
+.field-type .rs__input-container {
+  display: inline-grid !important;
+  flex: 1 1 auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  min-width: 2px !important;
+}
+
+.rs__indicators {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  margin: 0 !important;
+  padding: 0 0 0 4px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.rs__indicator,
+.rs__clear-indicator,
+.rs__dropdown-indicator {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 4px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #646d7d !important;
+  cursor: pointer;
+}
+.rs__indicator-separator {
+  margin: 0 2px !important;
+  background: rgba(1, 16, 37, 0.12) !important;
+  align-self: stretch !important;
+}
+
+.rs__menu {
+  z-index: 50 !important;
+  border: 1px solid rgba(1, 16, 37, 0.1) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 12px 32px rgba(1, 13, 29, 0.12) !important;
+  overflow: hidden !important;
+  background: #fff !important;
+}
+.rs__option {
+  font-family: var(--font-sans) !important;
+  font-size: 14px !important;
+  color: #001025 !important;
+  padding: 10px 12px !important;
+  cursor: pointer;
+}
+.rs__option--is-focused {
+  background: rgba(0, 101, 237, 0.08) !important;
+}
+.rs__option--is-selected {
+  background: rgba(0, 101, 237, 0.14) !important;
+  color: #001025 !important;
+  font-weight: 600 !important;
 }

@@ -1,10 +1,18 @@
 import Link from "next/link";
 
-import { INSIGHT_CATEGORIES, type InsightCategory } from "@/lib/insights";
+import type { InsightCategory } from "@/lib/insights";
 
 import styles from "./CategoryFilter.module.css";
 
-export function CategoryFilter({ active }: { active: InsightCategory | null }) {
+export function CategoryFilter({
+  active,
+  categories,
+  allLabel = "All",
+}: {
+  active: InsightCategory | null;
+  categories: { value: InsightCategory; label: string }[];
+  allLabel?: string;
+}) {
   return (
     <nav className={styles.wrap} aria-label="Filter insights by category">
       <ul className={styles.list}>
@@ -16,10 +24,10 @@ export function CategoryFilter({ active }: { active: InsightCategory | null }) {
             aria-current={active === null ? "page" : undefined}
             scroll={false}
           >
-            All
+            {allLabel}
           </Link>
         </li>
-        {INSIGHT_CATEGORIES.map((cat) => {
+        {categories.map((cat) => {
           const isActive = active === cat.value;
           return (
             <li key={cat.value}>

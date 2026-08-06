@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import styles from "./page.module.css";
+
+/** Segment 404 for unknown insight slugs — must stay noindex. */
+export const metadata: Metadata = {
+  title: "Insight not found",
+  robots: { index: false, follow: true },
+};
 
 export default function InsightNotFound() {
   return (

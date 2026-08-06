@@ -1,36 +1,31 @@
 import type { GlobalAfterChangeHook, GlobalConfig } from "payload";
 import { revalidatePath } from "next/cache";
+import { isEditor } from "../access/roles";
 
-const revalidateStaticPages: GlobalAfterChangeHook = ({ doc }) => {
+const revalidateEverything: GlobalAfterChangeHook = ({ doc }) => {
   try {
-    // The Framer pages (/, /career, /contact-us, /privacy-policy) and the
-    // framer-bundle/* .mjs routes are now force-dynamic — they read the CMS on
-    // every request, so they need no revalidation here.
-    //
-    // The /insights pages are the only cached (ISR/SSG) routes whose shared
-    // layout renders CMS-driven footer/header. Refresh them on every settings
-    // save so footer/branding edits appear immediately; ISR (revalidate=60) is
-    // the backstop. The [slug] articles are SSG, so revalidate the whole
-    // dynamic route with type "page" to cover every article.
-    revalidatePath("/insights");
-    revalidatePath("/insights/[slug]", "page");
+    revalidatePath("/", "layout");
   } catch {
-    // Hook may run outside a Next.js request (CLI / migration / seed).
+    /* CLI / migration */
   }
   return doc;
 };
 
 export const SiteSettings: GlobalConfig = {
   slug: "site-settings",
+  label: "Site Settings",
   admin: {
+    group: "Settings",
     description:
-      "Global site configuration: footer copy, navigation, social links, and analytics.",
+      "Site-wide chrome: header, footer, logos, notifications, SEO defaults, analytics, chatbot, and 404 page. Page body copy lives in each page’s own global.",
   },
   access: {
     read: () => true,
+    update: isEditor,
   },
+  versions: { max: 50 },
   hooks: {
-    afterChange: [revalidateStaticPages],
+    afterChange: [revalidateEverything],
   },
   fields: [
     {
@@ -38,84 +33,282 @@ export const SiteSettings: GlobalConfig = {
       tabs: [
         {
           label: "General",
-          description: "Header + footer text that appears on every page. Saves are patched into Framer's shared bundle and applied across all routes.",
+          description:
+            "Header, footer, logos, and the shared hero background video.",
           fields: [
             {
-              name: "footerEmail",
-              type: "email",
+              name: "heroBackgroundVideo",
+              type: "upload",
+              relationTo: "media",
               admin: {
                 description:
-                  "Email shown in the footer and used as the mailto link.",
+                  "Background video behind the big page heroes. Home Page can override for the home hero only.",
               },
             },
             {
-              name: "branding",
+              name: "header",
               type: "group",
               admin: {
                 description:
-                  "Footer call-to-action and header button text. Applies to all pages.",
+                  "Sticky navigation bar on every page (desktop + mobile).",
               },
               fields: [
                 {
-                  name: "headerCta",
-                  type: "text",
-                  maxLength: 20,
+                  name: "logo",
+                  type: "upload",
+                  relationTo: "media",
                   admin: {
                     description:
-                      "Right-side header button. Keep ≤ 20 chars to avoid wrapping. Leave blank to keep \"Let's talk\".",
+                      "Header logo. Leave empty to use the built-in ATCON SVG.",
                   },
                 },
                 {
-                  name: "footerEyebrow",
+                  name: "logoAlt",
                   type: "text",
-                  maxLength: 50,
+                  defaultValue: "Atcon",
                   admin: {
-                    description:
-                      "Small label above the footer heading (CSS uppercases it). Leave blank to keep \"Let's BUILD Your Digital Future\".",
+                    description: "Alt text for the header logo.",
                   },
                 },
                 {
-                  name: "footerCtaButton",
-                  type: "text",
-                  maxLength: 40,
+                  name: "logoWidth",
+                  type: "number",
+                  defaultValue: 131,
                   admin: {
+                    description: "Displayed width in pixels (height scales).",
+                  },
+                },
+                {
+                  name: "navLinks",
+                  type: "array",
+                  labels: { singular: "Nav link", plural: "Nav links" },
+                  admin: {
+                    components: {
+                      RowLabel: "/components/ArrayRowLabel.tsx#ArrayRowLabel",
+                    },
+                    initCollapsed: true,
                     description:
-                      "Pill button below the footer heading. Keep ≤ 40 chars. Leave blank to keep \"Coffee's on us, let's talk\".",
+                      "Top nav links (desktop and mobile menu). Drag to reorder.",
+                  },
+                  defaultValue: [
+                    { label: "HOME", href: "/" },
+                    { label: "INSIGHTS", href: "/insights/" },
+                    { label: "CAREER", href: "/career/" },
+                    { label: "CONTACT US", href: "/contact-us/" },
+                  ],
+                  fields: [
+                    { name: "label", type: "text", required: true },
+                    { name: "href", type: "text", required: true },
+                  ],
+                },
+                {
+                  name: "ctaLabel",
+                  type: "text",
+                  maxLength: 30,
+                  defaultValue: "Let’s talk",
+                  admin: {
+                    description: "Header button text.",
+                  },
+                },
+                {
+                  name: "ctaHref",
+                  type: "text",
+                  defaultValue: "/contact-us/",
+                  admin: {
+                    description: "Header button link (path or full URL).",
                   },
                 },
               ],
             },
             {
-              name: "contact",
+              name: "footer",
               type: "group",
               admin: {
                 description:
-                  "Contact details shown in the footer and on the Contact Us page.",
+                  "Footer CTA, contact block, navigation column, and brand wordmark.",
               },
               fields: [
                 {
+                  name: "eyebrow",
+                  type: "text",
+                  maxLength: 80,
+                  defaultValue: "Let’s BUILD Your Digital Future",
+                },
+                {
+                  name: "heading",
+                  type: "textarea",
+                  defaultValue: "Do you have\nany questions?",
+                },
+                {
+                  name: "ctaButton",
+                  type: "text",
+                  maxLength: 60,
+                  defaultValue: "Coffee’s on us, let’s talk",
+                },
+                {
+                  name: "ctaHref",
+                  type: "text",
+                  defaultValue: "/contact-us/",
+                  admin: {
+                    description: "Footer CTA button link.",
+                  },
+                },
+                {
+                  name: "email",
+                  type: "email",
+                  defaultValue: "connect@atconglobal.com",
+                },
+                {
+                  name: "addressLabel",
+                  type: "text",
+                  defaultValue: "Brussels, Belgium",
+                },
+                {
                   name: "address",
                   type: "text",
-                  admin: {
-                    description:
-                      "Street address line — replaces 'Avenue Louise 523, 1050 Brussels, Belgium' wherever it appears.",
-                  },
+                  defaultValue: "Avenue Louise 523, 1050 Brussels, Belgium",
                 },
                 {
                   name: "primaryPhone",
                   type: "text",
-                  admin: {
-                    description:
-                      "Primary phone — replaces '+32 470 20 45 12' wherever it appears.",
-                  },
+                  defaultValue: "+32 470 20 45 12",
                 },
                 {
                   name: "secondaryPhone",
                   type: "text",
                   admin: {
                     description:
-                      "Secondary phone — replaces '+1 890 123-52-61' wherever it appears.",
+                      "Optional second phone under Contact Number. Empty = hide.",
                   },
+                },
+                {
+                  name: "addressFieldLabel",
+                  type: "text",
+                  defaultValue: "Address",
+                  admin: {
+                    description:
+                      'Label above the address block (e.g. "Address").',
+                  },
+                },
+                {
+                  name: "phoneFieldLabel",
+                  type: "text",
+                  defaultValue: "Contact Number",
+                  admin: {
+                    description: "Label above phone numbers.",
+                  },
+                },
+                {
+                  name: "emailFieldLabel",
+                  type: "text",
+                  defaultValue: "Email",
+                  admin: {
+                    description: "Label above the email.",
+                  },
+                },
+                {
+                  name: "wordmark",
+                  type: "upload",
+                  relationTo: "media",
+                  admin: {
+                    description:
+                      "Large footer brand wordmark. Leave empty for the built-in PNG.",
+                  },
+                },
+                {
+                  name: "wordmarkAlt",
+                  type: "text",
+                  admin: {
+                    description:
+                      "Optional alt text for the wordmark. Leave empty if decorative.",
+                  },
+                },
+                {
+                  name: "navLinks",
+                  type: "array",
+                  labels: { singular: "Footer link", plural: "Footer links" },
+                  admin: {
+                    components: {
+                      RowLabel: "/components/ArrayRowLabel.tsx#ArrayRowLabel",
+                    },
+                    initCollapsed: true,
+                  },
+                  defaultValue: [
+                    { label: "HOME", href: "/" },
+                    { label: "INSIGHTS", href: "/insights/" },
+                    { label: "CAREER", href: "/career/" },
+                    { label: "CONTACT US", href: "/contact-us/" },
+                    { label: "PRIVACY & COOKIES", href: "/privacy-policy/" },
+                  ],
+                  fields: [
+                    { name: "label", type: "text", required: true },
+                    { name: "href", type: "text", required: true },
+                  ],
+                },
+              ],
+            },
+            {
+              name: "notFound",
+              type: "group",
+              label: "404 page",
+              admin: {
+                description:
+                  "Shown when a visitor hits a missing URL. Keeps header + footer from this layout.",
+              },
+              fields: [
+                {
+                  name: "heading",
+                  type: "text",
+                  defaultValue: "We couldn’t find that page",
+                },
+                {
+                  name: "body",
+                  type: "textarea",
+                  defaultValue:
+                    "The link may be out of date, or the page may have moved. Here are some places that might help.",
+                },
+                {
+                  name: "primaryLabel",
+                  type: "text",
+                  defaultValue: "Back to home",
+                },
+                {
+                  name: "primaryHref",
+                  type: "text",
+                  defaultValue: "/",
+                },
+                {
+                  name: "secondaryLabel",
+                  type: "text",
+                  defaultValue: "Talk to us",
+                },
+                {
+                  name: "secondaryHref",
+                  type: "text",
+                  defaultValue: "/contact-us/",
+                },
+                {
+                  name: "suggestedLinks",
+                  type: "array",
+                  labels: {
+                    singular: "Suggested link",
+                    plural: "Suggested links",
+                  },
+                  admin: {
+                    description: "“Popular pages” links under the buttons.",
+                    initCollapsed: true,
+                  },
+                  defaultValue: [
+                    { label: "Home", href: "/" },
+                    { label: "Insights", href: "/insights/" },
+                    { label: "Career", href: "/career/" },
+                    { label: "Contact us", href: "/contact-us/" },
+                    { label: "Privacy & cookies", href: "/privacy-policy/" },
+                  ],
+                  fields: [
+                    { name: "label", type: "text", required: true },
+                    { name: "href", type: "text", required: true },
+                  ],
                 },
               ],
             },
@@ -124,195 +317,153 @@ export const SiteSettings: GlobalConfig = {
         {
           label: "SEO",
           description:
-            "Per-page title and meta description. Leave blank to keep the current value baked into the static HTML.",
+            "Site-wide search defaults and organization/social graph hints.",
           fields: [
             {
-              name: "homeSeo",
+              name: "seoDefaults",
               type: "group",
-              label: "Home (/)",
+              label: "SEO defaults",
               fields: [
-                { name: "title", type: "text" },
-                { name: "description", type: "textarea" },
-              ],
-            },
-            {
-              name: "careerSeo",
-              type: "group",
-              label: "Career (/career)",
-              fields: [
-                { name: "title", type: "text" },
-                { name: "description", type: "textarea" },
-              ],
-            },
-            {
-              name: "contactSeo",
-              type: "group",
-              label: "Contact (/contact-us)",
-              fields: [
-                { name: "title", type: "text" },
-                { name: "description", type: "textarea" },
-              ],
-            },
-            {
-              name: "privacyPolicySeo",
-              type: "group",
-              label: "Privacy policy (/privacy-policy)",
-              fields: [
-                { name: "title", type: "text" },
-                { name: "description", type: "textarea" },
+                {
+                  name: "defaultTitle",
+                  type: "text",
+                  defaultValue:
+                    "Atcon — A trusted tech partner for business-led innovation",
+                },
+                {
+                  name: "titleTemplate",
+                  type: "text",
+                  defaultValue: "%s — Atcon",
+                },
+                {
+                  name: "defaultDescription",
+                  type: "textarea",
+                },
+                {
+                  name: "ogImage",
+                  type: "upload",
+                  relationTo: "media",
+                  admin: {
+                    description:
+                      "Default Open Graph image (1200×630). Pages without their own share image use this.",
+                  },
+                },
+                {
+                  name: "organizationName",
+                  type: "text",
+                  defaultValue: "Atcon Global",
+                  admin: {
+                    description: "Organization name for structured data / SEO.",
+                  },
+                },
+                {
+                  name: "linkedinUrl",
+                  type: "text",
+                  admin: {
+                    description: "Company LinkedIn URL (JSON-LD sameAs).",
+                  },
+                },
+                {
+                  name: "xUrl",
+                  type: "text",
+                  admin: {
+                    description: "X / Twitter profile URL (JSON-LD sameAs).",
+                  },
+                },
+                {
+                  name: "twitterHandle",
+                  type: "text",
+                  admin: {
+                    description: 'Twitter card site handle, e.g. "@atcon".',
+                  },
+                },
+                {
+                  name: "googleSiteVerification",
+                  type: "text",
+                  admin: {
+                    description:
+                      "Google Search Console verification token only (the content= value from the meta tag Google gives you — not the whole HTML tag).",
+                  },
+                },
               ],
             },
           ],
         },
         {
-          label: "Insights page",
+          label: "Notifications",
           description:
-            "Copy for the /insights page newsletter and resources sections. Leave any field blank to keep the current text.",
+            "Who gets email when a visitor submits a form. Falls back to FORM_NOTIFY_TO env if empty.",
           fields: [
             {
-              name: "newsletter",
+              name: "notifications",
               type: "group",
               fields: [
-                { name: "heading", type: "text", maxLength: 40, admin: { description: "Default: \"Stay Informed\"" } },
-                { name: "lead", type: "textarea", maxLength: 200, admin: { description: "Default: \"Get our latest insights on AI, digital transformation, and technology strategy delivered monthly.\"" } },
-                { name: "placeholder", type: "text", maxLength: 40, admin: { description: "Default: \"your.email@company.com\"" } },
-                { name: "submitLabel", type: "text", maxLength: 20, admin: { description: "Default: \"Subscribe\"" } },
-                { name: "note", type: "text", maxLength: 80, admin: { description: "Default: \"No spam. Unsubscribe anytime.\"" } },
-              ],
-            },
-            {
-              name: "resources",
-              type: "group",
-              fields: [
-                { name: "eyebrow", type: "text", maxLength: 30, admin: { description: "Default: \"RESOURCES\"" } },
-                { name: "heading", type: "text", maxLength: 60, admin: { description: "Default: \"Explore Our Resources\"" } },
-                { name: "lead", type: "textarea", maxLength: 200, admin: { description: "Default: \"Dive deeper into insights, tools, and guides to help you navigate the digital landscape\"" } },
-                { name: "cardCta", type: "text", maxLength: 20, admin: { description: "Per-card button label. Default: \"Download\"" } },
+                {
+                  name: "formNotifyTo",
+                  type: "array",
+                  labels: {
+                    singular: "Recipient",
+                    plural: "Form alert recipients",
+                  },
+                  admin: {
+                    description:
+                      "Inbox emails for contact, career, solution wizard, and newsletter signups.",
+                  },
+                  fields: [
+                    {
+                      name: "email",
+                      type: "email",
+                      required: true,
+                    },
+                  ],
+                },
               ],
             },
           ],
         },
         {
-          label: "Home page",
+          label: "Chatbot",
           description:
-            "Home page content. All fields below are CMS-editable via Framer JS bundle patching — Framer's React renders YOUR values from first paint with no flash.",
+            "Optional site-wide chat widget script (e.g. RAG assistant).",
           fields: [
             {
-              name: "home",
+              name: "chatbot",
               type: "group",
               fields: [
-                { name: "heroTitle", type: "textarea", maxLength: 120, admin: { description: "Home page hero headline. Default: \"A trusted tech partner for business-led innovation.\"" } },
-                { name: "heroSubtitle1", type: "textarea", maxLength: 140, admin: { description: "First line of hero subtitle. Default: \"We partner with ambitious businesses to remove complexity, automate intelligently,\"" } },
-                { name: "heroSubtitle2", type: "textarea", maxLength: 140, admin: { description: "Second line of hero subtitle. Default: \"and build scalable digital systems that support long-term growth.\"" } },
-                { name: "ctaPrimaryLabel", type: "text", maxLength: 30, admin: { description: "White pill button. Default: \"Start a Conversation\"" } },
-                { name: "ctaSecondaryLabel", type: "text", maxLength: 30, admin: { description: "Outlined button. Default: \"See How We Work\"" } },
-                { name: "trustedEyebrow", type: "text", maxLength: 80, admin: { description: "Eyebrow above logos strip. Default: \"Trusted by brands shaping the world\"" } },
-                { name: "service4Title", type: "text", maxLength: 30, admin: { description: "Service card title. Default: \"Build an app\"" } },
-                { name: "service5Title", type: "text", maxLength: 30, admin: { description: "Service card title. Default: \"Automate Operations\"" } },
-                { name: "processStep1", type: "textarea", maxLength: 120, admin: { description: "Default: \"Co-create solutions that align with your strategic goals\"" } },
-                { name: "processStep2", type: "textarea", maxLength: 120, admin: { description: "Default: \"Build and deploy with transparent milestones and accountability\"" } },
-                { name: "processStep3", type: "textarea", maxLength: 120, admin: { description: "Default: \"Continuously improve and scale based on real-world results\"" } },
-                { name: "pillarDeepPartnerships", type: "text", maxLength: 30, admin: { description: "Default: \"Deep Partnerships\"" } },
-                { name: "testimonialsHeading", type: "text", maxLength: 60, admin: { description: "Testimonials section heading (CSS may uppercase it). Default: \"WHAT PEOPLE HAVE TO SAY\"" } },
-                { name: "service5Description", type: "textarea", maxLength: 140, admin: { description: "Description for the \"Automate Operations\" service card. Default: \"Reduce friction and manual effort intelligently.\"" } },
-                { name: "growthHeading", type: "text", maxLength: 80, admin: { description: "Section heading above the problem grid. Default: \"GROWTH CREATES COMPLEXITY.\"" } },
-                { name: "problem01Label", type: "text", maxLength: 40, admin: { description: "Problem 01 label. Default: \"Too Many Tools\"" } },
-                { name: "problem02Label", type: "text", maxLength: 40, admin: { description: "Problem 02 label. Default: \"Too Many Opinions\"" } },
-                { name: "problem03Label", type: "text", maxLength: 40, admin: { description: "Problem 03 label. Default: \"Too Many Vendors\"" } },
-                { name: "problem04Label", type: "text", maxLength: 40, admin: { description: "Problem 04 label. Default: \"Not enough Ownership\"" } },
-                { name: "atconGapBody", type: "textarea", maxLength: 400, admin: { description: "Body copy under \"THIS IS WHERE ATCON COMES IN\". Default: \"We sit between strategy and execution. Most technology challenges fall into a gap too technical for business consultants, too strategic for dev teams. That's where ATCON operates.\"" } },
-                { name: "whatWeOfferHeading", type: "text", maxLength: 60, admin: { description: "Section heading for the services row. Default: \"WHAT WE OFFER?\"" } },
-                { name: "whatWeOfferSubline", type: "text", maxLength: 80, admin: { description: "Subline under WHAT WE OFFER. Default: \"Offering a complete range of tech solution\"" } },
-                { name: "pillar2Title", type: "text", maxLength: 40, admin: { description: "Pillar 2 title. Default: \"Simplify Technology\"" } },
-                { name: "pillar2Description", type: "textarea", maxLength: 140, admin: { description: "Pillar 2 description. Default: \"Create structural clarity across systems and vendors.\"" } },
-                { name: "pillar3Title", type: "text", maxLength: 40, admin: { description: "Pillar 3 title. Default: \"Embed Technology Partnership\"" } },
-                { name: "pillar3Description", type: "textarea", maxLength: 140, admin: { description: "Pillar 3 description. Default: \"Provide accountable leadership and execution oversight.\"" } },
-                { name: "pillar4Title", type: "text", maxLength: 40, admin: { description: "Pillar 4 title. Default: \"Scale Digital Systems\"" } },
-                { name: "pillar4Description", type: "textarea", maxLength: 140, admin: { description: "Pillar 4 description. Default: \"Design architecture that evolves with growth.\"" } },
-                { name: "pillar5Title", type: "text", maxLength: 40, admin: { description: "Pillar 5 title. Default: \"Structure Data Intelligence\"" } },
-                { name: "pillar5Description", type: "textarea", maxLength: 140, admin: { description: "Pillar 5 description. Default: \"Turn fragmented data into reliable decision support.\"" } },
-                { name: "pillar1Description", type: "textarea", maxLength: 160, admin: { description: "Pillar 1 (Deep Partnerships) description — pairs with pillarDeepPartnerships. Default: \"Long-term collaboration built on trust, ownership, and shared success.\"" } },
-                { name: "stat1Prefix", type: "text", maxLength: 40, admin: { description: "Stat 1 first line. Default: \"Client Satisfaction\"" } },
-                { name: "stat1Suffix", type: "text", maxLength: 40, admin: { description: "Stat 1 second line. Default: \"& Retention\"" } },
-                { name: "stat2Prefix", type: "text", maxLength: 40, admin: { description: "Stat 2 first line. Default: \"Technology Partners\"" } },
-                { name: "stat2Suffix", type: "text", maxLength: 40, admin: { description: "Stat 2 second line. Default: \"in our Network\"" } },
-                { name: "stat3Prefix", type: "text", maxLength: 40, admin: { description: "Stat 3 first line. Default: \"Software Projects\"" } },
-                { name: "stat3Suffix", type: "text", maxLength: 40, admin: { description: "Stat 3 second line. Default: \"Co Delivered\"" } },
-                { name: "stat4Prefix", type: "text", maxLength: 40, admin: { description: "Stat 4 first line. Default: \"Years navigating\"" } },
-                { name: "stat4Suffix", type: "text", maxLength: 40, admin: { description: "Stat 4 second line. Default: \"Expertise\"" } },
-              ],
-            },
-            {
-              name: "tailoredSolution",
-              type: "group",
-              label: "Custom Strategy / Tailored Solution card",
-              admin: {
-                description: "5-step questionnaire card on the home page. Text labels only — the option labels themselves are state-keys and must stay in sync with the wizard's recommendation logic, so they are not CMS-editable.",
-              },
-              fields: [
-                { name: "eyebrow", type: "text", maxLength: 60, admin: { description: "Small eyebrow above the headline. Default: \"CUSTOM STRATEGY\"" } },
-                { name: "headingLine1", type: "text", maxLength: 60, admin: { description: "First line of the headline (with trailing space). Default: \"Discover \"" } },
-                { name: "headingLine2", type: "text", maxLength: 60, admin: { description: "Second line of the headline. Default: \"your tailored solution\"" } },
-                { name: "step1Title", type: "text", maxLength: 120, admin: { description: "Step 1 question. Default: \"What's your primary business challenge?\"" } },
-                { name: "step2Title", type: "text", maxLength: 120, admin: { description: "Step 2 question. Default: \"What's your preferred timeline?\"" } },
-                { name: "step3Title", type: "text", maxLength: 120, admin: { description: "Step 3 question. Default: \"What's your team size?\"" } },
-                { name: "step4Title", type: "text", maxLength: 120, admin: { description: "Step 4 question. Default: \"What's your budget range?\"" } },
-                { name: "step5Title", type: "text", maxLength: 120, admin: { description: "Step 5 (contact) heading. Default: \"Let's connect\"" } },
-                { name: "optionsSubtitle", type: "text", maxLength: 200, admin: { description: "Shared subtitle for steps 1–4. Default: \"Select the option that best describes your situation\"" } },
-                { name: "step5Subtitle", type: "text", maxLength: 200, admin: { description: "Subtitle for step 5. Default: \"Share your details to receive your personalized recommendation\"" } },
-              ],
-            },
-          ],
-        },
-        {
-          label: "Career page",
-          description: "Career page hero + value-props copy. CMS-editable via Framer JS bundle patching.",
-          fields: [
-            {
-              name: "careerHero",
-              type: "group",
-              fields: [
-                { name: "title", type: "textarea", maxLength: 120, admin: { description: "Default: \"Work With People Who Solve Real Problems.\"" } },
-                { name: "subtitle", type: "textarea", maxLength: 200, admin: { description: "Default: \"We are a collective of senior experts, builders, and problem solvers — working together to deliver real outcomes for our clients.\"" } },
-                { name: "ctaPrimaryLabel", type: "text", maxLength: 30, admin: { description: "Default: \"Join Us\"" } },
-                { name: "ctaSecondaryLabel", type: "text", maxLength: 30, admin: { description: "Default: \"See Opportunities\"" } },
-              ],
-            },
-          ],
-        },
-        {
-          label: "Contact page",
-          description: "Contact page hero + intro copy. CMS-editable via Framer JS bundle patching.",
-          fields: [
-            {
-              name: "contactHero",
-              type: "group",
-              fields: [
-                { name: "title", type: "textarea", maxLength: 120, admin: { description: "Default: \"Let's Simplify What's Slowing You Down\"" } },
-                { name: "subtitle", type: "textarea", maxLength: 200, admin: { description: "Default: \"If operational complexity is increasing and your systems aren't keeping up, let's talk.\"" } },
-              ],
-            },
-            {
-              name: "contactContent",
-              type: "group",
-              fields: [
-                { name: "introHeading", type: "text", maxLength: 60, admin: { description: "Default: \"WHo we work with\"" } },
-                { name: "introBody", type: "textarea", maxLength: 240, admin: { description: "Default: \"We work best with leaders who see the gap between where they are and where they need to be and are serious about closing it.\"" } },
-                { name: "formHeading", type: "text", maxLength: 60, admin: { description: "Contact form heading. Default: \"Share your challenge.\"" } },
-                { name: "formSubmitLabel", type: "text", maxLength: 30, admin: { description: "Contact form submit button. Default: \"Send Inquiry\"" } },
-              ],
-            },
-          ],
-        },
-        {
-          label: "Privacy page",
-          description: "Privacy policy page metadata. Body text remains in the Framer export.",
-          fields: [
-            {
-              name: "privacyContent",
-              type: "group",
-              fields: [
-                { name: "lastUpdated", type: "text", maxLength: 60, admin: { description: "Default: \"Last updated 21/01/2026\"" } },
+                {
+                  name: "enabled",
+                  type: "checkbox",
+                  defaultValue: true,
+                  label: "Load chatbot script",
+                },
+                {
+                  name: "scriptSrc",
+                  type: "text",
+                  defaultValue:
+                    "https://ragdemostjsk35s.z50.web.core.windows.net/widget.js",
+                  admin: {
+                    condition: (_, s) => Boolean(s?.enabled),
+                  },
+                },
+                {
+                  name: "tenant",
+                  type: "text",
+                  defaultValue: "atconglobal",
+                  admin: {
+                    condition: (_, s) => Boolean(s?.enabled),
+                    description: "data-tenant attribute on the script tag.",
+                  },
+                },
+                {
+                  name: "apiUrl",
+                  type: "text",
+                  defaultValue:
+                    "https://ragdemo-backend.salmonmeadow-58a811a2.francecentral.azurecontainerapps.io",
+                  admin: {
+                    condition: (_, s) => Boolean(s?.enabled),
+                    description: "data-api attribute.",
+                  },
+                },
               ],
             },
           ],
@@ -320,15 +471,11 @@ export const SiteSettings: GlobalConfig = {
         {
           label: "Analytics",
           description:
-            "Privacy-aware analytics providers. Toggles take effect on the next page load — no code deploy needed.",
+            "Privacy-aware analytics. Toggles take effect on the next page load.",
           fields: [
             {
               name: "analytics",
               type: "group",
-              admin: {
-                description:
-                  "Configure one or more analytics providers. Each provider is opt-in via its own checkbox.",
-              },
               fields: [
                 {
                   type: "collapsible",
@@ -340,18 +487,12 @@ export const SiteSettings: GlobalConfig = {
                       type: "checkbox",
                       label: "Enable Plausible",
                       defaultValue: false,
-                      admin: {
-                        description:
-                          "Lightweight, privacy-friendly, cookie-less analytics. No GDPR banner needed in the EU.",
-                      },
                     },
                     {
                       name: "plausibleDomain",
                       type: "text",
                       label: "Plausible site domain",
                       admin: {
-                        description:
-                          "The site domain as configured in your Plausible account (e.g. atconglobal.com). Required when enabled.",
                         condition: (_, siblingData) =>
                           Boolean(siblingData?.plausibleEnabled),
                       },
@@ -362,8 +503,6 @@ export const SiteSettings: GlobalConfig = {
                       label: "Script source URL",
                       defaultValue: "https://plausible.io/js/script.js",
                       admin: {
-                        description:
-                          "Advanced — leave default unless self-hosting or using a feature variant (e.g. script.outbound-links.js to track outbound clicks).",
                         condition: (_, siblingData) =>
                           Boolean(siblingData?.plausibleEnabled),
                       },
@@ -380,27 +519,29 @@ export const SiteSettings: GlobalConfig = {
                       type: "checkbox",
                       label: "Enable Google Analytics 4",
                       defaultValue: false,
-                      admin: {
-                        description:
-                          "Adds gtag.js. Requires a cookie consent banner in EU/UK if you also enable advertising features.",
-                      },
                     },
                     {
                       name: "gaMeasurementId",
                       type: "text",
                       label: "Measurement ID",
                       admin: {
-                        description:
-                          "Starts with 'G-'. Find it in your GA4 property → Admin → Data Streams.",
                         placeholder: "G-XXXXXXXXXX",
                         condition: (_, siblingData) =>
                           Boolean(siblingData?.gaEnabled),
                       },
                       validate: (value: unknown, args: unknown) => {
-                        const siblingData = (args as { siblingData?: { gaEnabled?: boolean } } | undefined)?.siblingData;
+                        const siblingData = (
+                          args as
+                            | { siblingData?: { gaEnabled?: boolean } }
+                            | undefined
+                        )?.siblingData;
                         if (!siblingData?.gaEnabled) return true;
-                        if (!value) return "Measurement ID is required when GA4 is enabled.";
-                        if (typeof value !== "string" || !/^G-[A-Z0-9]{4,}$/i.test(value))
+                        if (!value)
+                          return "Measurement ID is required when GA4 is enabled.";
+                        if (
+                          typeof value !== "string" ||
+                          !/^G-[A-Z0-9]{4,}$/i.test(value)
+                        )
                           return "Measurement ID must look like 'G-XXXXXXXX'.";
                         return true;
                       },
@@ -417,26 +558,43 @@ export const SiteSettings: GlobalConfig = {
                       type: "checkbox",
                       label: "Enable Atcon built-in analytics",
                       defaultValue: false,
-                      admin: {
-                        description:
-                          "Records pageviews into your own Postgres. View aggregated stats at /stats (login required). $0/mo, no third-party. Privacy-friendly — stores only a daily-rotating salted hash, never raw IPs.",
-                      },
                     },
                   ],
                 },
                 {
                   type: "collapsible",
-                  label: "Privacy & behavior",
-                  admin: { initCollapsed: true },
+                  label: "Privacy & cookie banner",
+                  admin: { initCollapsed: false },
                   fields: [
                     {
                       name: "cookieConsentEnabled",
                       type: "checkbox",
                       label: "Show cookie consent banner",
                       defaultValue: false,
+                    },
+                    {
+                      name: "cookieBannerBody",
+                      type: "textarea",
+                      defaultValue:
+                        "We use cookies / analytics to understand how the site is used. You can accept or decline non-essential tracking.",
                       admin: {
-                        description:
-                          "When on, visitors see a consent banner and analytics scripts only load after they click Accept. Plausible is cookie-less and does not legally require consent — leave off if Plausible is your only provider.",
+                        condition: (_, s) => Boolean(s?.cookieConsentEnabled),
+                      },
+                    },
+                    {
+                      name: "cookieAcceptLabel",
+                      type: "text",
+                      defaultValue: "Accept",
+                      admin: {
+                        condition: (_, s) => Boolean(s?.cookieConsentEnabled),
+                      },
+                    },
+                    {
+                      name: "cookieDeclineLabel",
+                      type: "text",
+                      defaultValue: "Decline",
+                      admin: {
+                        condition: (_, s) => Boolean(s?.cookieConsentEnabled),
                       },
                     },
                     {
@@ -444,30 +602,18 @@ export const SiteSettings: GlobalConfig = {
                       type: "checkbox",
                       label: "Respect 'Do Not Track' browser signal",
                       defaultValue: true,
-                      admin: {
-                        description:
-                          "Skip loading any analytics scripts when the visitor's browser sends Do-Not-Track.",
-                      },
                     },
                     {
                       name: "productionOnly",
                       type: "checkbox",
                       label: "Only load on production hosts",
                       defaultValue: true,
-                      admin: {
-                        description:
-                          "Skip loading on localhost, 127.0.0.1, and *.local hosts. Keeps dev traffic out of your stats.",
-                      },
                     },
                     {
                       name: "debugLog",
                       type: "checkbox",
                       label: "Log analytics decisions to console",
                       defaultValue: false,
-                      admin: {
-                        description:
-                          "Useful while wiring things up. Prints which providers loaded and which were skipped (and why).",
-                      },
                     },
                   ],
                 },

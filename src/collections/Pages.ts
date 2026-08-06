@@ -5,11 +5,20 @@ import type {
 } from "payload";
 import { revalidatePath } from "next/cache";
 import { authenticatedOrPublished } from "../access/authenticatedOrPublished";
-import { buildPreviewUrl } from "../lib/preview";
+import { isEditor } from "../access/roles";
+import { pageBlocks } from "../blocks";
+import {
+  livePreviewBreakpoints,
+  livePreviewDocView,
+} from "../lib/livePreviewTab";
+import { isReservedPageSlug, slugifyPagePath } from "../lib/page-slugs";
+import { buildPreviewUrlFromReq } from "../lib/preview";
+import { seoSharedFields } from "../fields/seo";
 
-// Pages render at the site root as /<slug>. Bust that path's cache only when the
-// published state changes (draft autosaves leave the live site alone).
-const revalidateOnChange: CollectionAfterChangeHook = ({ doc, previousDoc }) => {
+const revalidateOnChange: CollectionAfterChangeHook = ({
+  doc,
+  previousDoc,
+}) => {
   if (doc?._status !== "published" && previousDoc?._status !== "published") {
     return doc;
   }
@@ -19,7 +28,7 @@ const revalidateOnChange: CollectionAfterChangeHook = ({ doc, previousDoc }) => 
       revalidatePath(`/${previousDoc.slug}`);
     }
   } catch {
-    // Payload may call hooks outside a Next.js request (seed/migration/CLI).
+    /* outside Next request */
   }
   return doc;
 };
@@ -28,34 +37,46 @@ const revalidateOnDelete: CollectionAfterDeleteHook = ({ doc }) => {
   try {
     if (doc?.slug) revalidatePath(`/${doc.slug}`);
   } catch {
-    // Payload may call hooks outside a Next.js request.
+    /* ignore */
   }
   return doc;
 };
 
+/**
+ * Pages an admin invents for new URLs — stacked from ready-made sections.
+ *
+ * Do not invent new Payload collections; invent structure here instead.
+ * Core marketing URLs (home, career, contact…) stay under “Main website pages”.
+ */
 export const Pages: CollectionConfig = {
   slug: "pages",
+  labels: {
+    singular: "Page",
+    plural: "Pages",
+  },
   admin: {
     useAsTitle: "title",
-    defaultColumns: ["title", "slug", "_status"],
-    description: "Editable legal/info pages (privacy-policy, etc.). Static HTML still ships from public/; this is for future migration.",
-    group: "Marketing",
+    defaultColumns: ["title", "slug", "_status", "updatedAt"],
+    description:
+      "Invent new website URLs and section layouts when the business needs them (About, services, campaigns…). Stack sections freely. You never invent technical collections — only content structure.",
+    group: "Pages",
     components: {
-      views: { list: { Component: "/views/lists/PagesList.tsx#default" } },
+      views: {
+        list: { Component: "/views/lists/PagesList.tsx#default" },
+        edit: livePreviewDocView,
+      },
     },
-    // Live Preview — renders the real /<slug> route in an admin iframe.
     livePreview: {
-      url: ({ data }) =>
-        buildPreviewUrl(process.env.NEXT_PUBLIC_SERVER_URL ?? "", "pages", String(data?.slug ?? "")),
-      breakpoints: [
-        { name: "mobile", label: "Mobile", width: 390, height: 844 },
-        { name: "tablet", label: "Tablet", width: 768, height: 1024 },
-        { name: "desktop", label: "Desktop", width: 1440, height: 900 },
-      ],
+      url: ({ data, req }) =>
+        buildPreviewUrlFromReq(req, "pages", String(data?.slug ?? "")),
+      breakpoints: livePreviewBreakpoints,
     },
   },
   access: {
     read: authenticatedOrPublished,
+    create: isEditor,
+    update: isEditor,
+    delete: isEditor,
   },
   versions: {
     drafts: {
@@ -68,20 +89,125 @@ export const Pages: CollectionConfig = {
   },
   fields: [
     {
-      name: "slug",
-      type: "text",
-      required: true,
-      unique: true,
-      index: true,
-    },
-    { name: "title", type: "text", required: true },
-    { name: "body", type: "richText" },
-    {
-      name: "seo",
-      type: "group",
-      fields: [
-        { name: "metaTitle", type: "text" },
-        { name: "metaDescription", type: "textarea" },
+      type: "tabs",
+      tabs: [
+        {
+          label: "Page",
+          description:
+            "Name, web address, and the stack of sections shown top to bottom.",
+          fields: [
+            {
+              name: "title",
+              type: "text",
+              required: true,
+              admin: {
+                description:
+                  "Internal name and default browser title. Example: “About us”.",
+              },
+            },
+            {
+              name: "slug",
+              type: "text",
+              required: true,
+              unique: true,
+              index: true,
+              admin: {
+                description:
+                  "Web address path after the domain. Example: about-us → yoursite.com/about-us/. Avoid paths already used by Home, Career, Contact, Insights, Privacy.",
+              },
+              hooks: {
+                beforeValidate: [
+                  ({ value, data }) => {
+                    const raw =
+                      typeof value === "string" && value.trim()
+                        ? value
+                        : typeof data?.title === "string"
+                          ? data.title
+                          : "";
+                    return slugifyPagePath(String(raw));
+                  },
+                ],
+              },
+              validate: (value: unknown) => {
+                if (typeof value !== "string" || !value.trim()) {
+                  return "Add a URL path for this page.";
+                }
+                if (isReservedPageSlug(value)) {
+                  return `"${slugifyPagePath(value)}" is already used by a main site page or system route. Pick another path.`;
+                }
+                return true;
+              },
+            },
+            {
+              name: "layout",
+              type: "blocks",
+              labels: {
+                singular: "Section",
+                plural: "Sections",
+              },
+              blocks: pageBlocks,
+              admin: {
+                description:
+                  "Invent the page layout: Add Section as many times as you need (hero, image + text, FAQ…). Drag to reorder. Draft while editing; Publish when the public should see it.",
+                initCollapsed: false,
+              },
+              defaultValue: [
+                {
+                  blockType: "hero",
+                  title: "Your headline here",
+                  subtitle:
+                    "One short sentence that explains who this page is for.",
+                  ctas: [
+                    {
+                      label: "Contact us",
+                      href: "/contact-us/",
+                      variant: "primary",
+                    },
+                  ],
+                },
+                {
+                  blockType: "ctaSection",
+                  eyebrow: "NEXT STEP",
+                  heading: "Ready to talk?",
+                  buttonLabel: "Get in touch",
+                  buttonHref: "/contact-us/",
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: "SEO",
+          description: "How this page appears in Google and social shares.",
+          fields: [
+            {
+              name: "seo",
+              type: "group",
+              admin: {
+                description:
+                  "Optional. Leave blank to use the page title and site-wide SEO defaults.",
+              },
+              fields: [
+                {
+                  name: "metaTitle",
+                  type: "text",
+                  admin: {
+                    description:
+                      'Search result title. Shown as "<your title> — Atcon" unless you use a full custom string in templates.',
+                  },
+                },
+                {
+                  name: "metaDescription",
+                  type: "textarea",
+                  admin: {
+                    description: "Snippet under the title (~155 characters).",
+                  },
+                },
+                ...seoSharedFields,
+              ],
+            },
+          ],
+        },
       ],
     },
   ],

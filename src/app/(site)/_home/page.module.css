@@ -1,0 +1,1549 @@
+/* Home page — rebuilt 1:1 from the Framer export (WIP behind /home-preview).
+   Hero is rendered by the shared <PageHero>; section styles are added below as
+   each section is built. */
+
+.page {
+  position: relative;
+  /* Background lives on the fixed .backdrop layer (light↔dark crossfade),
+     exactly like the live site's fixed variant div behind the content. */
+  background: transparent;
+  /* Own stacking context. Without it the z-index:-1 .backdrop below escapes to
+     the root stacking context and is painted *under* the opaque
+     `body { background: var(--color-bg) }` from globals.css — so the dark wash
+     never appeared and §5/§8 rendered white-on-white. Isolating here keeps the
+     backdrop behind this page's content but above the body background.
+     (`isolation` — not `z-index` — so `position: fixed` keeps its viewport
+     containing block.) */
+  isolation: isolate;
+  --scroll-tint: 0;
+}
+
+/* Fixed backdrop — smooth fade using scroll tint. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #f1f4f9;
+  pointer-events: none;
+}
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #001025;
+  opacity: var(--scroll-tint);
+  will-change: opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  .backdrop::after {
+    transition: none;
+  }
+}
+
+.heroFade {
+  /* Home Framer wash: sits *over* the hero video (z-index above .bgVideo via
+     being a descendant of home hero), tall ~143.5svh so lime+white continue
+     past the hero into the problems section. Home hero must use
+     overflow:visible (data-home-hero) — with overflow:hidden the tall fade
+     was clipped and the video’s 90% edge showed as a hard neon cut. */
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 143.5vh;
+  height: 143.5svh;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 17, 42, 0) 0%,
+    rgb(0, 101, 237) 50.2201%,
+    rgb(216, 255, 102) 81.5315%,
+    rgb(241, 244, 249) 96%
+  );
+}
+
+/* Home hero: transparent shell, do not clip the tall over-video fade. */
+.page :global(section[data-home-hero="true"]) {
+  background: transparent;
+  overflow: visible;
+}
+.trigger {
+  width: 100%;
+  height: 1px;
+  overflow: clip;
+}
+
+/* ---------- hero client-logo strip (bottomSlot of PageHero) ----------
+   Live framer-il5pwn @ 1440: 152px tall, gap 32, cells 200×100, logos ≈147×80,
+   50px/s marquee. Mobile keeps the same cell size (Framer does not shrink). */
+.logoStrip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+  padding: 0 0 8px;
+  box-sizing: border-box;
+}
+.logoStripLabelRow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 56%;
+  max-width: 720px;
+}
+.logoStripLine {
+  flex: 1 0 0;
+  height: 1px;
+  opacity: 0.5;
+  background: linear-gradient(90deg, #fff 0%, rgba(255, 255, 255, 0) 100%);
+}
+.logoStripLine[data-flip] {
+  transform: rotate(180deg);
+}
+.logoStripLabel {
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: #fff;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+.logoTickerViewport {
+  width: 100%;
+  height: 100px;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+}
+.logoTickerTrack {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  /* one copy = 8×200 + 8×10 = 1680px → 33.6s at 50px/s (live speed) */
+  animation: ticker-scroll 33.6s linear infinite;
+  will-change: transform;
+}
+.logoCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 200px;
+  height: 100px;
+  border-radius: 10px;
+}
+.logoCell img {
+  display: block;
+  max-width: 147px;
+  max-height: 80px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  opacity: 0.95;
+}
+@media (prefers-reduced-motion: reduce) {
+  .logoTickerTrack {
+    animation: none;
+  }
+}
+@media (max-width: 809.98px) {
+  .logoStrip {
+    gap: 24px;
+    padding: 0 0 4px;
+  }
+  .logoStripLabelRow {
+    width: 90%;
+  }
+  .logoStripLabel {
+    font-size: 12px;
+  }
+  /* Keep cells proportioned; only soft-shrink a notch on very narrow phones. */
+  .logoTickerViewport {
+    height: 88px;
+  }
+  .logoCell {
+    width: 168px;
+    height: 88px;
+  }
+  .logoCell img {
+    max-width: 124px;
+    max-height: 68px;
+  }
+}
+
+/* shared eyebrow (gradient) — live: Geist 600 18px, no letter-spacing */
+.eyebrow {
+  display: block;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  background: linear-gradient(90deg, #84bc88 0%, #196cdd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- 2a. problems ----------
+   Live (framer-hc8lcm @ 1440): section ~1290 + pad 80 → "GROWTH CREATES
+   COMPLEXITY." at document Y ~1434 — after the logo strip, on the white tail
+   of the blue→lime fade (not mid-lime). Hero is 100svh (~900); pad-top 453
+   lands the eyebrow at that Y. Head gap 32 = live eyebrow→h2 gap. */
+.problems {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 453px 100px 40px;
+  box-sizing: border-box;
+  position: relative;
+  background: transparent;
+}
+.problemsHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Live measured 32px between eyebrow bottom and h2 top. */
+  gap: 25px;
+  text-align: center;
+  margin-bottom: 40px;
+}
+.problemsHeading {
+  margin: 0 auto;
+  max-width: 900px;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 56px;
+  font-weight: 400;
+  line-height: 1;
+  color: #000;
+}
+.problemGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.problemCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 383px;
+  padding: 32px 24px;
+  border-radius: 24px;
+  background: #e6eaef;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.problemLabel {
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #84bc88 0%, #196cdd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.problemTitle {
+  margin: 10px 0 0;
+  max-width: 210px;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #000;
+}
+.problemIllo {
+  margin-top: auto;
+  display: block;
+  align-self: center;
+  width: 80%;
+}
+.problemIllo svg,
+.problemIllo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- 2b. this is where ATCON comes in ----------
+   Live: section pad 200px 0, h ~720; text Geist 52/1.2, #111;
+   ATCON word = 90deg gradient #84BC88 → #196CDD with transparent fill. */
+.comesIn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  /* Live band is ~720 tall with 200px padding — keep COMES IN clear of the
+     sticky statement that follows. */
+  min-height: 420px;
+  padding: 120px 24px;
+  box-sizing: border-box;
+  background: #f1f4f9;
+}
+.comesInLead {
+  margin: 0;
+  max-width: 900px;
+  width: 100%;
+  /* Live measured center of the layout even though the leaf text-align was
+     "left" inside a flex-start row; marketing intent is a centered headline. */
+  text-align: center;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 52px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.02px;
+  color: #111111;
+  white-space: normal;
+}
+.grad {
+  /* Live ATCON span: linear-gradient(90deg, #84bc88 → #196cdd) clipped to text. */
+  background: linear-gradient(90deg, #84bc88 0%, #196cdd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+@media (max-width: 900px) {
+  .comesIn {
+    padding: 96px 20px 48px;
+  }
+  .comesInLead {
+    font-size: clamp(28px, 7vw, 40px);
+    line-height: 1.2;
+  }
+}
+
+/* ---------- 3. services bento ----------
+   Live geometry (framer-1od9y3j et al): section pad 80/100, content 1240
+   (max 1440); head gap 32, head→grid 40; 6-col grid gap 20 — row 1: two
+   610×415 cards (span 3), row 2: three 400×491 cards (span 2). Cards
+   #F2F7FE radius 19.98 with a 2.5px #C0DAFF border painted on ::after
+   (layout-neutral, like the Framer data-border overlay). Entrance mirrors
+   the Framer per-card slide (±100px) on the shared data-reveal observer. */
+.services {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 80px 100px;
+  box-sizing: border-box;
+}
+.servicesHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  text-align: center;
+  margin-bottom: 40px;
+}
+.servicesHeading {
+  margin: 0 auto;
+  max-width: 820px;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 56px;
+  font-weight: 400;
+  line-height: 1;
+  color: #000;
+}
+.serviceGrid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 20px;
+}
+.serviceCard {
+  position: relative;
+  border-radius: 19.98px;
+  background: #f2f7fe;
+  overflow: hidden;
+  cursor: pointer;
+}
+.serviceCard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2.5px solid #c0daff;
+  border-radius: 19.98px;
+  pointer-events: none;
+}
+.serviceCardWide {
+  grid-column: span 3;
+  height: 415px;
+}
+.serviceCardTall {
+  grid-column: span 2;
+  height: 491px;
+}
+/* Framer entrance: cards slide in from ±100px (left/right/below). Initial
+   state only — the revealed state falls through to the global data-reveal
+   rule (transform: none). */
+.fromLeft[data-reveal]:not([data-revealed="true"]) {
+  transform: translateX(-100px);
+}
+.fromRight[data-reveal]:not([data-revealed="true"]) {
+  transform: translateX(100px);
+}
+.fromUp[data-reveal]:not([data-revealed="true"]) {
+  transform: translateY(100px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fromLeft[data-reveal]:not([data-revealed="true"]),
+  .fromRight[data-reveal]:not([data-revealed="true"]),
+  .fromUp[data-reveal]:not([data-revealed="true"]) {
+    transform: none;
+  }
+}
+/* Wide cards (row 1): text stack top-left, chip below the description.
+   Stack widths differ per card on live (235px / 302px) — they set where the
+   titles wrap. */
+.svcTextStack {
+  position: absolute;
+  top: 34px;
+  left: 37px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: calc(100% - 74px);
+}
+.stackSimplify {
+  width: 235px;
+}
+.stackEmbed {
+  width: 302px;
+}
+.svcTextStack .svcTitle {
+  max-width: 90%;
+}
+/* live: on the Embed card the description is 90% wide too (framer-ibq4ao) */
+.stackEmbed .svcDesc {
+  width: 90%;
+}
+/* Tall cards (row 2): title column + chip in one top row (83% wide). */
+.svcTextRow {
+  position: absolute;
+  top: 34px;
+  left: 37px;
+  width: 83%;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.svcCol {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6.66px;
+}
+.colData .svcTitle {
+  width: 100%;
+  height: 62px;
+}
+.colData .svcDesc {
+  width: 268px;
+  max-width: 100%;
+}
+.colScale .svcTitle {
+  width: 80%;
+  height: 62px;
+}
+.colScale .svcDesc {
+  width: 258px;
+  max-width: 100%;
+}
+.colAutomate .svcTitle {
+  width: 95%;
+}
+.colAutomate .svcDesc {
+  width: 100%;
+}
+.svcTitle {
+  margin: 0;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #000;
+}
+.svcDesc {
+  margin: 0;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: rgba(0, 0, 0, 0.5);
+}
+.svcChip {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.4, 1);
+}
+.svcChip svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.serviceCard:hover .svcChip {
+  transform: rotate(45deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .svcChip {
+    transition: none;
+  }
+  .serviceCard:hover .svcChip {
+    transform: none;
+  }
+}
+/* live: 1100–1439.98 constrains the row to 1100 with 40px side padding */
+@media (min-width: 1100px) and (max-width: 1439.98px) {
+  .services {
+    max-width: 1180px;
+    padding: 80px 40px;
+  }
+}
+@media (max-width: 1199.98px) {
+  .svcTitle {
+    font-size: 24px;
+  }
+  .colData .svcTitle,
+  .colScale .svcTitle {
+    height: auto;
+  }
+}
+/* collapse: 2-col ≤1099, 1-col ≤640 (entrance stagger direction kept) */
+@media (max-width: 1099.98px) {
+  .services {
+    padding: 80px 40px;
+  }
+  .serviceGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .serviceCardWide,
+  .serviceCardTall {
+    grid-column: auto;
+    height: 437px;
+  }
+}
+@media (max-width: 809.98px) {
+  .svcDesc {
+    font-size: 16px;
+  }
+}
+@media (max-width: 640px) {
+  .services {
+    padding: 64px 20px;
+  }
+  .serviceGrid {
+    grid-template-columns: 1fr;
+  }
+  .svcTitle {
+    font-size: 20px;
+  }
+  .svcTextStack,
+  .svcTextRow {
+    top: 24px;
+    left: 24px;
+  }
+  .fromLeft[data-reveal]:not([data-revealed="true"]),
+  .fromRight[data-reveal]:not([data-revealed="true"]) {
+    transform: translateY(100px);
+  }
+}
+
+/* ---------- 4. how we work — sticky header, spring pop-in steps ----------
+   Geometry lifted 1:1 from the Framer export (.framer-eym3db et al):
+   row 1440 max, gap 20, pad 150/0; left col sticky top 100px @40%;
+   right col 40% with 400px head-start, 120px step gap, 933px gradient line. */
+.process {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.processInner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 1440px;
+  padding: 150px 0;
+  box-sizing: border-box;
+}
+.processHead {
+  position: sticky;
+  top: 100px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+  width: 40%;
+}
+.eyebrowLg {
+  display: block;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  background: linear-gradient(90deg, #84bc88 0%, #196cdd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.processHeading {
+  margin: 0;
+  width: 90%;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 56px;
+  font-weight: 400;
+  line-height: 1;
+  color: #000;
+  text-align: left;
+}
+.processSteps {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 120px;
+  width: 40%;
+  padding: 400px 0 0;
+  box-sizing: border-box;
+}
+.processLine {
+  position: absolute;
+  z-index: 0;
+  left: 16px;
+  bottom: 118px;
+  width: 24px;
+  height: 933px;
+}
+.processStep {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+  width: 539px;
+  max-width: 100%;
+}
+.stepDot {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 64px;
+  background: #fff;
+}
+.stepDotInner {
+  position: absolute;
+  top: calc(50% - 11px);
+  left: calc(50% - 11px);
+  width: 22px;
+  height: 22px;
+  border-radius: 100%;
+  background: #001025;
+}
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  flex: 1 0 0;
+  min-width: 0;
+  padding: 18px 0 0;
+}
+.stepEyebrow {
+  display: block;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  background: linear-gradient(90deg, #84bc88 0%, #196cdd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.stepTitle {
+  margin: 0;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #000;
+}
+.stepDesc {
+  margin: 0;
+  width: 443px;
+  max-width: 100%;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #666;
+}
+
+/* export breakpoint 1100–1439.98: both cols 50%, tighter head-start */
+@media (min-width: 1100px) and (max-width: 1439.98px) {
+  .processInner {
+    gap: 0;
+    justify-content: space-between;
+    padding: 80px 40px;
+  }
+  .processHead {
+    width: 50%;
+  }
+  .processHeading {
+    font-size: 40px;
+  }
+  .eyebrowLg,
+  .stepEyebrow {
+    font-size: 18px;
+  }
+  .processSteps {
+    width: 50%;
+    gap: 70px;
+    padding: 300px 0 0;
+  }
+  .processStep,
+  .stepDesc {
+    width: 100%;
+  }
+  .processLine {
+    bottom: auto;
+    top: calc(51.2465% - 448px);
+    height: 896px;
+  }
+}
+
+/* export breakpoint 810–1099.98: stacked, centered */
+@media (min-width: 810px) and (max-width: 1099.98px) {
+  .processInner {
+    flex-direction: column;
+    align-items: center;
+    max-width: 810px;
+    padding: 100px 0;
+  }
+  .processHead {
+    position: relative;
+    top: auto;
+    align-items: center;
+    width: 80%;
+    padding: 0;
+  }
+  .processHeading {
+    font-size: 40px;
+  }
+  .eyebrowLg,
+  .stepEyebrow {
+    font-size: 16px;
+  }
+  .processSteps {
+    width: 80%;
+    gap: 50px;
+    padding: 80px 0 0;
+  }
+  .processStep,
+  .stepDesc {
+    width: 100%;
+  }
+  .processLine {
+    bottom: auto;
+    top: 16px;
+    height: 710px;
+  }
+}
+
+/* export breakpoint <810: phone — dots hidden, thin line gutter */
+@media (max-width: 809.98px) {
+  .processInner {
+    flex-direction: column;
+    max-width: 390px;
+    padding: 20px;
+  }
+  .processHead {
+    position: relative;
+    top: auto;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    padding: 20px 0;
+  }
+  .processHeading {
+    width: 100%;
+    font-size: 30px;
+    line-height: 1.1;
+  }
+  .eyebrowLg,
+  .stepEyebrow {
+    font-size: 14px;
+  }
+  .processSteps {
+    width: 100%;
+    gap: 50px;
+    padding: 20px 16px 20px 60px;
+  }
+  .processStep {
+    width: 100%;
+    gap: 16px;
+  }
+  .stepDot {
+    display: none;
+  }
+  .stepBody {
+    gap: 8px;
+    padding: 10px 0 0;
+  }
+  .stepDesc {
+    width: 100%;
+  }
+  .processLine {
+    bottom: auto;
+    top: 23px;
+    left: 25px;
+    width: 16px;
+    height: 518px;
+  }
+}
+
+/* ---------- 5. why trust us — dark 80vh band + marquee ----------
+   Export: .framer-1m4m9oz (column center, gap 70, 80vh, pad 80/100/100,
+   overflow hidden); cards column center gap 24 pad 22/16 radius 8; icon 72;
+   title 28/500; desc 348px 20px/140% white @50%. Ticker ≈50px/s leftwards. */
+.trust {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 70px;
+  width: 100%;
+  height: 80vh;
+  padding: 80px 100px 100px;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+}
+.upper {
+  text-transform: uppercase;
+}
+.trustHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+}
+.trustHeading {
+  margin: 0;
+  width: 70%;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 56px;
+  font-weight: 400;
+  line-height: 1;
+  color: #fff;
+  text-align: center;
+}
+.tickerViewport {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  display: flex;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 10%,
+    black 90%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 10%,
+    black 90%,
+    transparent
+  );
+}
+.tickerTrack {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  animation: ticker-scroll 46.8s linear infinite;
+  will-change: transform;
+}
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    /* one full copy (6 cards) + one gap */
+    transform: translateX(calc(-50% - 5px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tickerTrack {
+    animation: none;
+  }
+}
+.trustCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 16px;
+  border-radius: 8px;
+  flex: none;
+}
+.trustIcon {
+  display: block;
+  width: 72px;
+  height: 72px;
+}
+.trustCardText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.trustCardTitle {
+  margin: 0;
+  white-space: nowrap;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #fff;
+}
+.trustCardDesc {
+  margin: 0;
+  width: 348px;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: center;
+  color: #fff;
+  opacity: 0.5;
+}
+
+/* ---------- 6. our impact — staggered static stat cards ----------
+   Export: .framer-dgd9pd column center gap 120 pad 100/50/80; inner max 1440
+   gap 40; head 74%; row align-end gap 16, cells flex:1 min 200; cards pad 40
+   radius 32 bg rgba(22,37,59,.46), heights 224/320/282/398 (skyline). */
+.impact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 120px;
+  width: 100%;
+  padding: 100px 50px 80px;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+}
+.impactInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  width: 100%;
+  max-width: 1440px;
+}
+.impactHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  width: 74%;
+}
+.impactHeading {
+  margin: 0;
+  width: 100%;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 56px;
+  font-weight: 400;
+  line-height: 1;
+  color: #fff;
+  text-align: center;
+}
+.statRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  width: 100%;
+}
+.statCell {
+  flex: 1 0 0;
+  min-width: 200px;
+}
+.statCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+  padding: 40px;
+  box-sizing: border-box;
+  border-radius: 32px;
+  background: rgba(22, 37, 59, 0.46);
+  cursor: pointer;
+  z-index: 1;
+}
+.statCard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, #f3ffd3 0%, #bcd8ff 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+}
+/* live hover variant: light #F3FFD3→#BCD8FF wash, all text flips to black */
+.statCard:hover::before {
+  opacity: 1;
+}
+.statValue {
+  margin: 0;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 64px;
+  font-weight: 500;
+  line-height: 1;
+  background: linear-gradient(90deg, #fff 0%, #ebff39 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: color 0.3s ease;
+}
+.statCard:hover .statValue {
+  background: none;
+  -webkit-text-fill-color: #000;
+  color: #000;
+}
+.statCard:hover .statPrefix,
+.statCard:hover .statSuffix {
+  color: #000;
+}
+.statLabels {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.statPrefix {
+  margin: 0;
+  width: 152px;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #fff;
+  transition: color 0.3s ease;
+}
+.statSuffix {
+  margin: 0;
+  width: 152px;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.4;
+  color: #fff;
+  opacity: 0.75;
+  transition: color 0.3s ease;
+}
+.impactCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  width: 64%;
+  padding: 100px 0 0;
+}
+.impactLead {
+  margin: 0;
+  width: 100%;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  color: #fff;
+}
+.impactSub {
+  margin: 0;
+  width: 80%;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+@media (min-width: 1100px) and (max-width: 1439.98px) {
+  .trust,
+  .impact {
+    padding: 80px 40px;
+  }
+  .trustHeading,
+  .impactHeading {
+    font-size: 40px;
+  }
+}
+@media (max-width: 1099.98px) {
+  .trust {
+    height: auto;
+    padding: 80px 24px;
+  }
+  .trustHeading,
+  .impactHeading {
+    font-size: 40px;
+  }
+  .trustHeading {
+    width: 90%;
+  }
+  .statRow {
+    flex-wrap: wrap;
+  }
+  .statCell {
+    flex: 1 0 40%;
+  }
+  .impactHead,
+  .impactCopy {
+    width: 90%;
+  }
+}
+@media (max-width: 639.98px) {
+  .trustHeading,
+  .impactHeading {
+    font-size: 30px;
+    line-height: 1.1;
+  }
+  .trust {
+    height: auto;
+    min-height: 0;
+    gap: 40px;
+    padding: 64px 16px 72px;
+  }
+  .trustHeading {
+    width: 100%;
+  }
+  .trustCard {
+    width: min(320px, 86vw);
+    height: auto;
+    min-height: 220px;
+  }
+  .impact {
+    padding: 64px 20px 60px;
+  }
+  .statCell {
+    flex: 1 0 100%;
+  }
+  .statCard {
+    height: 220px !important; /* override skyline on phone — live stacks evenly */
+  }
+  .impactCopy {
+    width: 100%;
+  }
+  .impactLead {
+    font-size: 20px;
+  }
+}
+
+/* ---------- 7. case studies — sticky head, pop-in rows, hover image ----------
+   Export: .framer-dlh0cp row gap 20 max 1440 pad 150/0 z4; head sticky
+   top 100 w30% gap 32 pad 100/0; rows col w50% gap 48 pad 400px-top;
+   row (1968iyv) row gap 16; card row gap 40 cursor pointer; image abs
+   top -26 left 42% translateX(-50%) 288×160 r16, fades in ~0.2s on hover. */
+.cases {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.casesInner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 1440px;
+  padding: 150px 0;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 4;
+}
+.casesHead {
+  position: sticky;
+  top: 100px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+  width: 30%;
+}
+.casesHeading {
+  margin: 0;
+  width: 80%;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 56px;
+  font-weight: 400;
+  line-height: 1;
+  color: #000;
+  text-align: left;
+}
+.caseRows {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 48px;
+  width: 50%;
+  padding: 400px 0 0;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+}
+.caseDivider {
+  width: 100%;
+  height: 4px;
+  flex: none;
+  display: block;
+}
+.caseRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+}
+.caseCard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  flex: 1 0 0;
+  min-width: 0;
+  cursor: pointer;
+}
+.caseBody {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  flex: 1 0 0;
+  min-width: 0;
+}
+.casePill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border-radius: 53px;
+}
+.caseCategory {
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #4a5565;
+}
+.caseTitle {
+  margin: 0;
+  width: 100%;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #000;
+}
+.caseDesc {
+  margin: 0;
+  width: 100%;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #666;
+  opacity: 0.5;
+}
+.caseImage {
+  position: absolute;
+  top: -26px;
+  left: 42%;
+  transform: translateX(-50%);
+  z-index: 2;
+  min-width: 288px;
+  height: 160px;
+  border-radius: 16px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+  pointer-events: none;
+}
+.caseImage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.caseCard:hover .caseImage {
+  opacity: 1;
+}
+/* "View case study" — shared outline pill, dark variant, fill-wipe hover */
+.caseCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 16px 23px;
+  min-height: 57px;
+  box-sizing: border-box;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #001025;
+  border: 1.5px solid #172436;
+  border-radius: 72px;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.4s ease;
+}
+.caseCta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #001025;
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: -1;
+}
+.caseCta:hover {
+  color: #fff;
+  border-color: #001025;
+}
+.caseCta:hover::before {
+  transform: scaleY(1);
+}
+
+@media (min-width: 1100px) and (max-width: 1439.98px) {
+  .casesInner {
+    padding: 80px 40px;
+  }
+  .casesHeading {
+    font-size: 40px;
+  }
+}
+@media (max-width: 1099.98px) {
+  .casesInner {
+    flex-direction: column;
+    align-items: center;
+    padding: 100px 24px;
+  }
+  .casesHead {
+    position: relative;
+    top: auto;
+    align-items: center;
+    width: 80%;
+    padding: 0;
+  }
+  .casesHeading {
+    font-size: 40px;
+    text-align: center;
+    width: 100%;
+  }
+  .caseRows {
+    width: 100%;
+    max-width: 743px;
+    padding: 80px 0 0;
+  }
+}
+@media (max-width: 639.98px) {
+  .casesHeading {
+    font-size: 30px;
+    line-height: 1.1;
+  }
+  .caseRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .caseCard {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .caseTitle {
+    font-size: 22px;
+  }
+  .caseDesc {
+    font-size: 16px;
+  }
+  .caseImage {
+    display: none;
+  }
+  .caseCta {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .casesInner {
+    padding: 64px 20px;
+  }
+  .caseRows {
+    padding-top: 40px;
+  }
+}
+
+/* ---------- 8. tailored solution wizard ----------
+   Export: .framer-67ee6j row center gap 20 pad 150/100; inner max 1440
+   space-between; head col gap 32 pad 40/0/100 z1, h2 80% white left;
+   widget fixed 615×633. */
+.wizard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  padding: 150px 100px;
+  box-sizing: border-box;
+  position: relative;
+}
+.wizardInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1 0 0;
+  min-width: 0;
+  max-width: 1440px;
+}
+.wizardHead {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+  flex: 1 0 0;
+  min-width: 0;
+  padding: 40px 0 100px;
+}
+.wizardHeading {
+  margin: 0;
+  width: 80%;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 56px;
+  font-weight: 400;
+  line-height: 1;
+  color: #fff;
+  text-align: left;
+}
+.wizardWidget {
+  flex: none;
+  width: 615px;
+  height: 633px;
+  position: relative;
+}
+
+@media (min-width: 1100px) and (max-width: 1439.98px) {
+  .wizard {
+    padding: 80px 40px;
+  }
+  .wizardHeading {
+    font-size: 40px;
+  }
+}
+@media (max-width: 1099.98px) {
+  .wizard {
+    padding: 80px 24px;
+  }
+  .wizardInner {
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+  .wizardHead {
+    align-items: center;
+    padding: 0;
+  }
+  .wizardHeading {
+    font-size: 40px;
+    text-align: center;
+    width: 100%;
+  }
+  .wizardWidget {
+    width: 100%;
+    max-width: 615px;
+    height: auto;
+  }
+}
+@media (max-width: 639.98px) {
+  .wizardHeading {
+    font-size: 30px;
+    line-height: 1.1;
+  }
+}
+
+@media (max-width: 1439.98px) {
+  .problemsHeading,
+  .servicesHeading {
+    font-size: 40px;
+  }
+  .problems {
+    /* keep the long post-logo breath; only snug side pads */
+    padding: 400px 40px 40px;
+  }
+}
+@media (max-width: 1040px) {
+  .problemGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .servicesHeading {
+    font-size: 30px;
+  }
+}
+@media (max-width: 640px) {
+  .problems {
+    /* Live mobile: growth ~1330; hero ~844 */
+    padding: 405px 20px 24px;
+  }
+  .problemsHead {
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+  .problemsHeading {
+    font-size: 30px;
+    line-height: 1.1;
+  }
+  .problemGrid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .problemCard {
+    height: auto;
+    min-height: 320px;
+  }
+  .problemTitle {
+    font-size: 24px;
+    max-width: none;
+  }
+  .problemIllo {
+    width: 70%;
+    margin-top: 24px;
+  }
+}

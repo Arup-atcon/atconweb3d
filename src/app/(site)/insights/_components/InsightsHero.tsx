@@ -3,7 +3,7 @@ import { Fragment, type CSSProperties } from "react";
 import styles from "./InsightsHero.module.css";
 import { HeroReady } from "./HeroReady";
 
-const HERO_VIDEO = "/assets/insights/hero.webm";
+const HERO_VIDEO_FALLBACK = "/assets/insights/hero.webm";
 
 const TITLE = "Expert Insights That Drive Innovation and Progress";
 const SUBTITLE =
@@ -40,7 +40,16 @@ function SplitWords({
   );
 }
 
-export function InsightsHero() {
+export function InsightsHero({
+  title = TITLE,
+  subtitle = SUBTITLE,
+  videoUrl = HERO_VIDEO_FALLBACK,
+}: {
+  title?: string;
+  subtitle?: string;
+  /** CMS-editable hero background; bundled webm is the resilience default. */
+  videoUrl?: string;
+}) {
   return (
     <section
       className={styles.hero}
@@ -49,7 +58,7 @@ export function InsightsHero() {
     >
       <video
         className={styles.bgVideo}
-        src={HERO_VIDEO}
+        src={videoUrl || HERO_VIDEO_FALLBACK}
         autoPlay
         loop
         muted
@@ -60,14 +69,18 @@ export function InsightsHero() {
       <div className={styles.fade} aria-hidden="true" />
       <HeroReady />
       <div className={styles.inner}>
-        <h1 id="insights-hero-title" className={styles.title} aria-label={TITLE}>
+        <h1
+          id="insights-hero-title"
+          className={styles.title}
+          aria-label={title}
+        >
           <span aria-hidden="true">
-            <SplitWords text={TITLE} baseDelayMs={90} perWordMs={60} />
+            <SplitWords text={title} baseDelayMs={90} perWordMs={60} />
           </span>
         </h1>
-        <p className={styles.subtitle} aria-label={SUBTITLE}>
+        <p className={styles.subtitle} aria-label={subtitle}>
           <span aria-hidden="true">
-            <SplitWords text={SUBTITLE} baseDelayMs={380} perWordMs={50} />
+            <SplitWords text={subtitle} baseDelayMs={380} perWordMs={50} />
           </span>
         </p>
       </div>

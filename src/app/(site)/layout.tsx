@@ -3,10 +3,22 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
 
 import { HeaderScroll } from "@/components/HeaderScroll";
 import { MobileMenu } from "@/components/MobileMenu";
-import { loadSiteSettings } from "@/lib/static-page-html";
+import { SiteAnalytics } from "@/components/SiteAnalytics";
+import { SiteNav } from "@/components/SiteNav";
+import { FALLBACKS, getSiteSettings, mediaUrl, pick } from "@/lib/cms";
+import { JsonLd } from "@/components/JsonLd";
+import {
+  SITE_LOCALE,
+  SITE_NAME,
+  SITE_URL,
+  ogImageFrom,
+  organizationSchema,
+  websiteSchema,
+} from "@/lib/seo";
 
 import "../globals.css";
 
@@ -24,86 +36,197 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://atcon.io"),
-  title: {
-    default: "Atcon — A trusted tech partner for business-led innovation",
-    template: "%s — Atcon",
-  },
-  description:
+export async function generateMetadata(): Promise<Metadata> {
+  const s = await getSiteSettings();
+  const seo = s?.seoDefaults ?? {};
+  const defaultTitle = pick(
+    seo?.defaultTitle,
+    "Atcon — A trusted tech partner for business-led innovation",
+  );
+  const description = pick(
+    seo?.defaultDescription,
     "Atcon partners with ambitious businesses to remove complexity, automate intelligently, and build scalable digital systems for long-term growth.",
-  // Match the favicon hardcoded into the static Framer HTML files in public/
-  // (index.html, career.html, contact-us.html, privacy-policy.html) so every
-  // route — static and Next-rendered — shows the same tab icon.
-  icons: {
-    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
-  },
-  openGraph: {
-    type: "website",
-    title: "Atcon",
-    description:
-      "Atcon partners with ambitious businesses to remove complexity, automate intelligently, and build scalable digital systems for long-term growth.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Atcon",
-  },
-};
+  );
+  const image = ogImageFrom(seo?.ogImage);
+  const imageUrl = image?.url;
+  const twitterHandle = (
+    seo as { twitterHandle?: string | null }
+  )?.twitterHandle?.trim();
+  const googleVerification = (
+    seo as { googleSiteVerification?: string | null }
+  )?.googleSiteVerification?.trim();
 
-const NAV_LINKS: { href: string; label: string }[] = [
-  { href: "/", label: "HOME" },
-  { href: "/insights/", label: "INSIGHTS" },
-  { href: "/career/", label: "CAREER" },
-  { href: "/contact-us/", label: "CONTACT US" },
-];
+  return {
+    // Same origin as canonicals / sitemap / robots (lib/seo.ts SITE_URL).
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: defaultTitle,
+      template: pick(seo?.titleTemplate, "%s — Atcon"),
+    },
+    description,
+    ...(googleVerification
+      ? { verification: { google: googleVerification } }
+      : {}),
+    icons: {
+      icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    },
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      locale: SITE_LOCALE,
+      url: `${SITE_URL}/`,
+      title: defaultTitle,
+      description,
+      ...(imageUrl
+        ? {
+            images: [
+              {
+                url: imageUrl,
+                width: image?.width,
+                height: image?.height,
+                alt: image?.alt ?? SITE_NAME,
+              },
+            ],
+          }
+        : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: defaultTitle,
+      description,
+      ...(twitterHandle ? { site: twitterHandle, creator: twitterHandle } : {}),
+      ...(imageUrl ? { images: [imageUrl] } : {}),
+    },
+  };
+}
 
-const FOOTER_LINKS: { href: string; label: string }[] = [
-  { href: "/", label: "HOME" },
-  { href: "/insights/", label: "INSIGHTS" },
-  { href: "/career/", label: "CAREER" },
-  { href: "/contact-us/", label: "CONTACT US" },
-  { href: "/privacy-policy/", label: "PRIVACY & COOKIES" },
-];
+export default async function SiteLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const s = await getSiteSettings();
+  const header = s?.header ?? {};
+  const footer = s?.footer ?? {};
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const chatbot = ((s as any)?.chatbot ?? {}) as {
+    enabled?: boolean | null;
+    scriptSrc?: string | null;
+    tenant?: string | null;
+    apiUrl?: string | null;
+  };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const analytics = ((s as any)?.analytics ?? null) as Parameters<
+    typeof SiteAnalytics
+  >[0]["config"];
 
-export default async function SiteLayout({ children }: { children: ReactNode }) {
-  const subs = await loadSiteSettings();
-  const headerCta = subs.headerCta ?? "Let’s talk";
-  const footerEyebrow = subs.footerEyebrow ?? "Let’s BUILD Your Digital Future";
-  const footerCtaButton = subs.footerCtaButton ?? "Coffee’s on us, let’s talk";
-  const footerEmail = subs.footerEmail ?? "connect@atconglobal.com";
-  const footerAddress = subs.address ?? "Avenue Louise 523, 1050 Brussels, Belgium";
-  const footerPrimaryPhone = subs.primaryPhone ?? "+32 470 20 45 12";
+  const navLinks = header?.navLinks?.length
+    ? header.navLinks.map((l) => ({ label: l.label, href: l.href }))
+    : [...FALLBACKS.navLinks];
+  const footerLinks = footer?.navLinks?.length
+    ? footer.navLinks.map((l) => ({ label: l.label, href: l.href }))
+    : [...FALLBACKS.footerNavLinks];
+
+  const headerCta = pick(header?.ctaLabel, FALLBACKS.header.ctaLabel);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const headerCtaHref = pick((header as any)?.ctaHref, "/contact-us/");
+  const footerEyebrow = pick(footer?.eyebrow, FALLBACKS.footer.eyebrow);
+  const footerHeading = pick(footer?.heading, FALLBACKS.footer.heading);
+  const footerCtaButton = pick(footer?.ctaButton, FALLBACKS.footer.ctaButton);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const footerCtaHref = pick((footer as any)?.ctaHref, "/contact-us/");
+  const footerEmail = pick(footer?.email, FALLBACKS.footer.email);
+  const addressLabel = pick(
+    footer?.addressLabel,
+    FALLBACKS.footer.addressLabel,
+  );
+  const footerAddress = pick(footer?.address, FALLBACKS.footer.address);
+  const footerPrimaryPhone = pick(
+    footer?.primaryPhone,
+    FALLBACKS.footer.primaryPhone,
+  );
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const footerSecondaryPhone = pick((footer as any)?.secondaryPhone, "");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const addressFieldLabel = pick((footer as any)?.addressFieldLabel, "Address");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const phoneFieldLabel = pick(
+    (footer as any)?.phoneFieldLabel,
+    "Contact Number",
+  );
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const emailFieldLabel = pick((footer as any)?.emailFieldLabel, "Email");
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const logoSrc = mediaUrl((header as any)?.logo, "/assets/atcon-logo.svg");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const logoAlt = pick((header as any)?.logoAlt, "Atcon");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const logoWidth =
+    typeof (header as any)?.logoWidth === "number" &&
+    (header as any).logoWidth > 0
+      ? (header as any).logoWidth
+      : 131;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const wordmarkSrc = mediaUrl(
+    (footer as any)?.wordmark,
+    "/assets/atcon-footer-wordmark.png",
+  );
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const wordmarkAlt = pick((footer as any)?.wordmarkAlt, "");
+
+  const chatbotEnabled = chatbot.enabled !== false;
+  const chatbotSrc = pick(
+    chatbot.scriptSrc,
+    "https://ragdemostjsk35s.z50.web.core.windows.net/widget.js",
+  );
+  const chatbotTenant = pick(chatbot.tenant, "atconglobal");
+  const chatbotApi = pick(
+    chatbot.apiUrl,
+    "https://ragdemo-backend.salmonmeadow-58a811a2.francecentral.azurecontainerapps.io",
+  );
 
   return (
     <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
       <body>
+        {/* Site-wide Organization + WebSite graph for every public page */}
+        <JsonLd data={[organizationSchema(s), websiteSchema(s)]} />
+        {/* No-JS / hydration-failure fallback so scroll-reveal content is never
+            left permanently invisible for sighted users. */}
+        <noscript>
+          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
         <HeaderScroll />
+        <SiteAnalytics config={analytics} />
         <header className="site-header">
           <div className="site-header__inner">
-            <Link href="/" className="site-header__brand" aria-label="Atcon home">
+            <Link
+              href="/"
+              className="site-header__brand"
+              aria-label={`${logoAlt} home`}
+            >
               <Image
-                src="/assets/atcon-logo.svg"
-                alt="Atcon"
-                width={131}
-                height={22}
+                src={logoSrc}
+                alt={logoAlt}
+                width={logoWidth}
+                height={Math.round((logoWidth * 22) / 131)}
                 priority
+                unoptimized={
+                  logoSrc.startsWith("/api/") || logoSrc.includes("://")
+                }
               />
             </Link>
             <nav className="site-header__nav" aria-label="Primary">
-              {NAV_LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={link.href === "/insights/" ? "active" : ""}
-                >
-                  {link.label}
-                </Link>
-              ))}
+              <SiteNav links={navLinks} />
             </nav>
-            <Link href="/contact-us/" className="site-header__cta">
+            <Link href={headerCtaHref} className="site-header__cta">
               {headerCta}
             </Link>
-            <MobileMenu />
+            <MobileMenu
+              links={navLinks}
+              ctaLabel={headerCta}
+              ctaHref={headerCtaHref}
+            />
           </div>
         </header>
 
@@ -113,8 +236,15 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           <div className="site-footer__inner">
             <div className="site-footer__cta">
               <span className="site-footer__eyebrow">{footerEyebrow}</span>
-              <h2 className="site-footer__heading">Do you have<br />any questions?</h2>
-              <Link href="/contact-us/" className="site-footer__button">
+              <h2 className="site-footer__heading">
+                {footerHeading.split("\n").map((line, i, arr) => (
+                  <span key={i}>
+                    {line}
+                    {i < arr.length - 1 ? <br /> : null}
+                  </span>
+                ))}
+              </h2>
+              <Link href={footerCtaHref} className="site-footer__button">
                 {footerCtaButton}
               </Link>
             </div>
@@ -123,59 +253,72 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
               <div className="site-footer__info-block">
                 <div className="site-footer__info-row">
                   <div className="site-footer__info-col site-footer__info-col--full">
-                    <span className="site-footer__label">Address</span>
+                    <span className="site-footer__label">
+                      {addressFieldLabel}
+                    </span>
                     <div className="site-footer__address">
-                      <p className="site-footer__address-name">Brussels, Belgium</p>
-                      <p className="site-footer__address-line">{footerAddress}</p>
+                      <p className="site-footer__address-name">
+                        {addressLabel}
+                      </p>
+                      <p className="site-footer__address-line">
+                        {footerAddress}
+                      </p>
                     </div>
                   </div>
                 </div>
 
                 <div className="site-footer__info-row">
                   <div className="site-footer__info-col">
-                    <span className="site-footer__label">Contact Number</span>
+                    <span className="site-footer__label">
+                      {phoneFieldLabel}
+                    </span>
                     <p className="site-footer__value">{footerPrimaryPhone}</p>
+                    {footerSecondaryPhone ? (
+                      <p className="site-footer__value">
+                        {footerSecondaryPhone}
+                      </p>
+                    ) : null}
                   </div>
                   <div className="site-footer__info-col">
-                    <span className="site-footer__label">Email</span>
+                    <span className="site-footer__label">
+                      {emailFieldLabel}
+                    </span>
                     <p className="site-footer__value">{footerEmail}</p>
                   </div>
                 </div>
               </div>
 
               <nav className="site-footer__nav" aria-label="Footer">
-                {FOOTER_LINKS.map((link, i) => (
-                  <Link 
-                    key={`${link.href}-${i}`} 
-                    href={link.href}
-                    className={link.href === "/insights/" ? "active" : ""}
-                  >
-                    {link.label}
-                  </Link>
-                ))}
+                <SiteNav links={footerLinks} />
               </nav>
             </div>
           </div>
 
-          <div className="site-footer__wordmark" aria-hidden="true">
+          <div
+            className="site-footer__wordmark"
+            aria-hidden={wordmarkAlt ? undefined : true}
+          >
             <Image
-              src="/assets/atcon-footer-wordmark.png"
-              alt=""
+              src={wordmarkSrc}
+              alt={wordmarkAlt}
               width={2000}
               height={426}
               priority={false}
+              unoptimized={
+                wordmarkSrc.startsWith("/api/") || wordmarkSrc.includes("://")
+              }
             />
           </div>
         </footer>
 
-        {/* RAG chatbot widget — same snippet the Framer pages inject via
-            static-page-html.ts, so /insights/* gets the assistant too. */}
-        <script
-          src="https://ragdemostjsk35s.z50.web.core.windows.net/widget.js"
-          data-tenant="atconglobal"
-          data-api="https://ragdemo-backend.salmonmeadow-58a811a2.francecentral.azurecontainerapps.io"
-          async
-        />
+        {chatbotEnabled && chatbotSrc ? (
+          <Script
+            src={chatbotSrc}
+            data-tenant={chatbotTenant}
+            data-api={chatbotApi}
+            strategy="afterInteractive"
+          />
+        ) : null}
       </body>
     </html>
   );

@@ -31,7 +31,14 @@ type Section = {
 type ArticleSeed = {
   slug: string;
   title: string;
-  category: "ai" | "cybersecurity" | "finance" | "healthcare" | "strategy" | "ecommerce" | "engineering";
+  category:
+    | "ai"
+    | "cybersecurity"
+    | "finance"
+    | "healthcare"
+    | "strategy"
+    | "ecommerce"
+    | "engineering";
   excerpt: string;
   readTime: number;
   date: string;
@@ -539,7 +546,7 @@ const ARTICLES: ArticleSeed[] = [
     ],
     authorName: "Dr. Aisha Patel",
     authorRole: "Clinical AI Lead",
-    coverFilename: "specialized-medical-ai.jpg",
+    coverFilename: "specialized-medical-cover.jpg",
     avatarFilename: "author-aisha.png",
     sections: [
       {
@@ -605,7 +612,11 @@ const ARTICLES: ArticleSeed[] = [
   },
 ];
 
-/* ----------------------------- lexical helpers ----------------------------- */
+/* ----------------------------- body block helpers -----------------------------
+   Insights.body is a Payload *blocks* field (heading | paragraph | quote |
+   list | image) — NOT a single Lexical document. Paragraph/list item text
+   still use Lexical inside each block's richText field.
+   --------------------------------------------------------------------------- */
 
 function txt(text: string, bold = false) {
   return {
@@ -618,114 +629,97 @@ function txt(text: string, bold = false) {
     style: "",
   };
 }
-function para(text: string) {
-  return {
-    type: "paragraph",
-    version: 1,
-    direction: "ltr",
-    format: "",
-    indent: 0,
-    textFormat: 0,
-    children: [txt(text)],
-  };
-}
-function paraMixed(parts: { text: string; bold?: boolean }[]) {
-  return {
-    type: "paragraph",
-    version: 1,
-    direction: "ltr",
-    format: "",
-    indent: 0,
-    textFormat: 0,
-    children: parts.map((p) => txt(p.text, !!p.bold)),
-  };
-}
-function heading(level: 1 | 2 | 3, text: string) {
-  return {
-    type: "heading",
-    version: 1,
-    tag: `h${level}`,
-    direction: "ltr",
-    format: "",
-    indent: 0,
-    children: [txt(text)],
-  };
-}
-function quote(text: string) {
-  return {
-    type: "quote",
-    version: 1,
-    direction: "ltr",
-    format: "",
-    indent: 0,
-    children: [{ ...para(text), version: 1 }],
-  };
-}
-function bulletList(items: { bold?: string; text: string }[]) {
-  return {
-    type: "list",
-    version: 1,
-    direction: "ltr",
-    format: "",
-    indent: 0,
-    listType: "bullet",
-    start: 1,
-    tag: "ul",
-    children: items.map((it, i) => ({
-      type: "listitem",
-      version: 1,
-      direction: "ltr",
-      format: "",
-      indent: 0,
-      value: i + 1,
-      children: [
-        paraMixed([
-          ...(it.bold ? [{ text: it.bold, bold: true }] : []),
-          { text: it.text },
-        ]),
-      ],
-    })),
-  };
-}
-function uploadNode(mediaId: number, alt: string) {
-  return {
-    type: "upload",
-    version: 3,
-    fields: null,
-    format: "",
-    relationTo: "media",
-    value: { id: mediaId, alt },
-  };
-}
 
-function buildLexical(sections: Section[], imageIdByFilename: Record<string, number>) {
-  const children: unknown[] = [];
-  for (const s of sections) {
-    if (s.heading) children.push(heading(2, s.heading));
-    for (const p of s.paragraphs ?? []) children.push(para(p));
-    if (s.list) children.push(bulletList(s.list));
-    if (s.quote) children.push(quote(s.quote));
-    if (s.image) {
-      const id = imageIdByFilename[s.image.filename];
-      if (id != null) children.push(uploadNode(id, s.image.alt));
-    }
-    if (s.subHeading) children.push(heading(3, s.subHeading));
-  }
+function lexicalFromParts(parts: { text: string; bold?: boolean }[]) {
   return {
     root: {
       type: "root",
       version: 1,
-      direction: "ltr",
-      format: "",
+      direction: "ltr" as const,
+      format: "" as const,
       indent: 0,
-      children,
+      children: [
+        {
+          type: "paragraph",
+          version: 1,
+          direction: "ltr" as const,
+          format: "" as const,
+          indent: 0,
+          textFormat: 0,
+          children: parts.map((p) => txt(p.text, !!p.bold)),
+        },
+      ],
     },
   };
 }
 
+function lexicalFromString(text: string) {
+  return lexicalFromParts([{ text }]);
+}
+
+type BodyBlock =
+  | { blockType: "heading"; level: "h2" | "h3"; text: string }
+  | { blockType: "paragraph"; text: ReturnType<typeof lexicalFromString> }
+  | { blockType: "quote"; text: string }
+  | {
+      blockType: "list";
+      style: "bullet";
+      items: { text: ReturnType<typeof lexicalFromString> }[];
+    }
+  | { blockType: "image"; image: number; caption?: string };
+
+/** Convert article sections → Insights body blocks array. */
+function buildBodyBlocks(
+  sections: Section[],
+  imageIdByFilename: Record<string, number>,
+): BodyBlock[] {
+  const blocks: BodyBlock[] = [];
+  for (const s of sections) {
+    if (s.heading) {
+      blocks.push({ blockType: "heading", level: "h2", text: s.heading });
+    }
+    for (const p of s.paragraphs ?? []) {
+      blocks.push({ blockType: "paragraph", text: lexicalFromString(p) });
+    }
+    if (s.list?.length) {
+      blocks.push({
+        blockType: "list",
+        style: "bullet",
+        items: s.list.map((it) => ({
+          text: lexicalFromParts([
+            ...(it.bold ? [{ text: it.bold, bold: true }] : []),
+            { text: it.text },
+          ]),
+        })),
+      });
+    }
+    if (s.quote) {
+      blocks.push({ blockType: "quote", text: s.quote });
+    }
+    if (s.image) {
+      const id = imageIdByFilename[s.image.filename];
+      if (id != null) {
+        blocks.push({
+          blockType: "image",
+          image: id,
+          caption: s.image.alt,
+        });
+      }
+    }
+    if (s.subHeading) {
+      blocks.push({ blockType: "heading", level: "h3", text: s.subHeading });
+    }
+  }
+  return blocks;
+}
+
 /* ----------------------------- main ----------------------------- */
 
-async function uploadMedia(payload: any, filename: string, alt: string): Promise<number> {
+async function uploadMedia(
+  payload: any,
+  filename: string,
+  alt: string,
+): Promise<number> {
   const existing = await payload.find({
     collection: "media",
     where: { filename: { equals: filename } },
@@ -748,14 +742,57 @@ async function uploadMedia(payload: any, filename: string, alt: string): Promise
   return doc.id;
 }
 
+async function upsertAuthor(
+  payload: any,
+  name: string,
+  role: string,
+  avatarId: number,
+): Promise<number> {
+  const existing = await payload.find({
+    collection: "authors",
+    where: { name: { equals: name } },
+    limit: 1,
+  });
+  if (existing.docs[0]) {
+    await payload.update({
+      collection: "authors",
+      id: existing.docs[0].id,
+      data: { role, avatar: avatarId },
+    });
+    return existing.docs[0].id;
+  }
+  const doc = await payload.create({
+    collection: "authors",
+    data: { name, role, avatar: avatarId },
+  });
+  return doc.id;
+}
+
+export type SeedInsightsOptions = {
+  /**
+   * - fill-missing (default): create missing articles or fill ones with empty body
+   * - upsert: always write seed content (can overwrite editor changes for those slugs)
+   */
+  mode?: "fill-missing" | "upsert";
+};
+
 async function upsertInsight(
   payload: any,
   seed: ArticleSeed,
   imageIds: Record<string, number>,
+  options: SeedInsightsOptions = {},
 ) {
+  const mode = options.mode ?? "fill-missing";
   const coverId = imageIds[seed.coverFilename];
   const avatarId = imageIds[seed.avatarFilename];
+  const authorId = await upsertAuthor(
+    payload,
+    seed.authorName,
+    seed.authorRole,
+    avatarId,
+  );
 
+  const body = buildBodyBlocks(seed.sections, imageIds);
   const data: any = {
     slug: seed.slug,
     title: seed.title,
@@ -764,31 +801,56 @@ async function upsertInsight(
     readTime: seed.readTime,
     date: new Date(seed.date).toISOString(),
     tags: seed.tags.map((t) => ({ label: t })),
-    authorName: seed.authorName,
-    authorRole: seed.authorRole,
+    author: authorId,
     coverImage: coverId,
-    authorAvatar: avatarId,
-    body: buildLexical(seed.sections, imageIds),
-    published: true,
+    body,
+    _status: "published",
   };
 
   const existing = await payload.find({
     collection: "insights",
     where: { slug: { equals: seed.slug } },
     limit: 1,
+    draft: true,
+    overrideAccess: true,
   });
+
   if (existing.docs[0]) {
-    await payload.update({ collection: "insights", id: existing.docs[0].id, data });
-    console.log(`updated  ${seed.slug}`);
-  } else {
-    await payload.create({ collection: "insights", data });
-    console.log(`created  ${seed.slug}`);
+    const doc = existing.docs[0] as { id: number | string; body?: unknown };
+    const bodyLen = Array.isArray(doc.body) ? doc.body.length : 0;
+    if (mode === "fill-missing" && bodyLen > 0) {
+      console.log(
+        `skipped  ${seed.slug}  (already has ${bodyLen} body blocks)`,
+      );
+      return { slug: seed.slug, action: "skipped" as const, blocks: bodyLen };
+    }
+    await payload.update({
+      collection: "insights",
+      id: doc.id,
+      data,
+      draft: false,
+      overrideAccess: true,
+    });
+    const n = Array.isArray(data.body) ? data.body.length : 0;
+    console.log(`updated  ${seed.slug}  (${n} blocks)`);
+    return { slug: seed.slug, action: "updated" as const, blocks: n };
   }
+
+  await payload.create({
+    collection: "insights",
+    data,
+    draft: false,
+    overrideAccess: true,
+  });
+  const n = Array.isArray(data.body) ? data.body.length : 0;
+  console.log(`created  ${seed.slug}  (${n} blocks)`);
+  return { slug: seed.slug, action: "created" as const, blocks: n };
 }
 
-(async () => {
-  const payload = await getPayload({ config });
-
+async function seedAllInsights(
+  payload: any,
+  options: SeedInsightsOptions = {},
+) {
   const imageIds: Record<string, number> = {};
 
   const collect = new Set<string>();
@@ -805,20 +867,42 @@ async function upsertInsight(
       filename === "author-aisha.png"
         ? "Dr. Aisha Patel"
         : filename === "author-marcus.png"
-        ? "Marcus Vega"
-        : filename === "author-elena.png"
-        ? "Elena Rossi"
-        : filename.replace(/[-_]/g, " ").replace(/\.[^.]+$/, "");
+          ? "Marcus Vega"
+          : filename === "author-elena.png"
+            ? "Elena Rossi"
+            : filename.replace(/[-_]/g, " ").replace(/\.[^.]+$/, "");
     imageIds[filename] = await uploadMedia(payload, filename, alt);
   }
 
+  const results = [];
   for (const article of ARTICLES) {
-    await upsertInsight(payload, article, imageIds);
+    results.push(await upsertInsight(payload, article, imageIds, options));
   }
 
-  console.log("done");
-  process.exit(0);
-})().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+  console.log(`insights seeded: ${ARTICLES.length} articles`);
+  return {
+    articles: ARTICLES.length,
+    mode: options.mode ?? "fill-missing",
+    results,
+  };
+}
+
+export { seedAllInsights, ARTICLES };
+
+const isDirectRun =
+  typeof process !== "undefined" &&
+  process.argv[1] &&
+  (process.argv[1].endsWith("seed-all-insights.ts") ||
+    process.argv[1].endsWith("seed-all-insights.js"));
+
+if (isDirectRun) {
+  (async () => {
+    const payload = await getPayload({ config });
+    await seedAllInsights(payload);
+    console.log("done");
+    process.exit(0);
+  })().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

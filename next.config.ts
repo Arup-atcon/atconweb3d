@@ -2,6 +2,10 @@ import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Stray package-lock.json files exist in ~ and in the repo's parent, and
+  // Turbopack's root inference picked ~ — so module resolution and the file
+  // watcher were anchored two directories above the app. Pin it to this project.
+  turbopack: { root: import.meta.dirname },
   trailingSlash: true,
   images: { unoptimized: true },
   typescript: { ignoreBuildErrors: false },
@@ -14,42 +18,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
-        source: '/admin/dashboard',
-        destination: '/admin',
+        source: "/admin/dashboard",
+        destination: "/admin",
         permanent: true,
       },
     ];
-  },
-  async rewrites() {
-    return {
-      // beforeFiles takes precedence over public/ static file serving — so our
-      // route handler intercepts the home page bundle URL before the unpatched
-      // file in public/ would be served.
-      beforeFiles: [
-        {
-          source: '/framerusercontent.com/sites/1o2Ukhm1NsMrFAB3QVJ2Gv/3uK3CXKBNaQmyorORZhx0JieVhksGi_ZwFwhr511YqE.CFh7j26e.mjs',
-          destination: '/api/framer-bundle/home',
-        },
-        {
-          source: '/framerusercontent.com/sites/1o2Ukhm1NsMrFAB3QVJ2Gv/shared-lib.h-DFGwMv.mjs',
-          destination: '/api/framer-bundle/shared',
-        },
-        {
-          source: '/framerusercontent.com/sites/1o2Ukhm1NsMrFAB3QVJ2Gv/9Tg_9GcXIR2rmm0Kd3ZuVBpwkuPJupXgtw-yZirp3rE.CT_Ngurp.mjs',
-          destination: '/api/framer-bundle/career',
-        },
-        {
-          source: '/framerusercontent.com/sites/1o2Ukhm1NsMrFAB3QVJ2Gv/9C7BbYnucbO579Z6DUqfC2X8EXR4t5eaWd47CnDYH3A.B7hRvZiE.mjs',
-          destination: '/api/framer-bundle/contact',
-        },
-        {
-          source: '/framerusercontent.com/sites/1o2Ukhm1NsMrFAB3QVJ2Gv/qQS_bwBV2dzFseXfBye4fNzFD29DyZMJfEDhkulwfEs.CGkj82B8.mjs',
-          destination: '/api/framer-bundle/privacy',
-        },
-      ],
-      afterFiles: [],
-      fallback: [],
-    };
   },
 };
 

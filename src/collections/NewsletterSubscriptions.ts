@@ -1,12 +1,24 @@
 import type { CollectionConfig } from "payload";
+import { notifySubmission } from "@/lib/notify";
 
 export const NewsletterSubscriptions: CollectionConfig = {
   slug: "newsletter-subscriptions",
+  hooks: {
+    /* Notify on creation only — an editor changing status to "contacted" must
+       not re-send. Lives here rather than in the API route so a submission
+       created by any path (admin, REST, GraphQL, seed) is announced too. */
+    afterChange: [
+      async ({ doc, operation, req }) => {
+        if (operation !== "create") return;
+        await notifySubmission(req.payload, "newsletter", doc);
+      },
+    ],
+  },
   admin: {
     useAsTitle: "email",
     defaultColumns: ["email", "status", "source", "createdAt"],
     description: "Newsletter sign-ups from the /insights page.",
-    group: "Submissions",
+    group: "Inbox",
     components: {
       views: { list: { Component: "/views/lists/NewsletterSubscriptionsList.tsx#default" } },
     },

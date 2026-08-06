@@ -59,7 +59,8 @@ const RESOURCES: ResourceSeed[] = [
 // short body line. Spec-conformant enough for browsers, Acrobat, and macOS
 // Preview to render. Built byte-by-byte so we don't need a PDF dependency.
 function buildPdf(title: string, body: string): Buffer {
-  const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  const esc = (s: string) =>
+    s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
   const stream =
     `BT /F1 24 Tf 72 720 Td (${esc(title)}) Tj ET\n` +
     `BT /F1 12 Tf 72 690 Td (${esc(body)}) Tj ET\n` +
@@ -100,7 +101,11 @@ async function ensurePdf(filename: string, title: string, description: string) {
   await fs.writeFile(filePath, pdf);
 }
 
-async function uploadMedia(payload: any, filename: string, alt: string): Promise<number> {
+async function uploadMedia(
+  payload: any,
+  filename: string,
+  alt: string,
+): Promise<number> {
   const existing = await payload.find({
     collection: "media",
     where: { filename: { equals: filename } },
@@ -124,7 +129,11 @@ async function uploadMedia(payload: any, filename: string, alt: string): Promise
   return doc.id;
 }
 
-async function upsertResource(payload: any, seed: ResourceSeed, fileId: number) {
+async function upsertResource(
+  payload: any,
+  seed: ResourceSeed,
+  fileId: number,
+) {
   const existing = await payload.find({
     collection: "resources",
     where: { slug: { equals: seed.slug } },
@@ -135,14 +144,18 @@ async function upsertResource(payload: any, seed: ResourceSeed, fileId: number) 
     title: seed.title,
     description: seed.description,
     file: fileId,
-    order: seed.order,
-    published: true,
+    _status: "published",
   };
   if (existing.docs[0]) {
-    await payload.update({ collection: "resources", id: (existing.docs[0] as any).id, data });
+    await payload.update({
+      collection: "resources",
+      id: (existing.docs[0] as any).id,
+      data,
+      draft: false,
+    });
     console.log(`updated  ${seed.slug}`);
   } else {
-    await payload.create({ collection: "resources", data });
+    await payload.create({ collection: "resources", data, draft: false });
     console.log(`created  ${seed.slug}`);
   }
 }

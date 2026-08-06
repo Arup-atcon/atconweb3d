@@ -1,0 +1,107 @@
+/* Framer statement block — type from live; stick safer than live's
+   top:calc(50vh) which painted the blue ghost over the COMES IN line. */
+
+.wrap {
+  position: relative;
+  height: 300vh;
+  background: #f1f4f9;
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5vw;
+  box-sizing: border-box;
+}
+
+.inner {
+  position: relative;
+  max-width: 900px;
+  width: 100%;
+  text-align: center;
+}
+
+.lead {
+  display: block;
+  margin: 0 0 32px;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 52px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.02px;
+  color: #111;
+}
+
+.statement {
+  position: relative;
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+  color: #000;
+  white-space: pre-wrap;
+  text-align: center;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  /* Live: 56px / line-height 1, max-width 900, centered */
+  font-size: 56px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  word-spacing: 0;
+}
+
+/* Blue underlay at 10% opacity — the always-on ghost from Framer. */
+.ghost {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  pointer-events: none;
+  opacity: 0.1;
+  color: #0065ed;
+  white-space: pre-wrap;
+  text-align: center;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+}
+
+.words {
+  position: relative;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  color: #000;
+  text-align: center;
+  white-space: pre-wrap;
+}
+
+.word {
+  display: inline;
+  transition: opacity 0.08s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word {
+    opacity: 1 !important;
+  }
+  .ghost {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .statement {
+    font-size: clamp(28px, 7.2vw, 40px);
+    line-height: 1.15;
+  }
+  .lead {
+    font-size: clamp(28px, 7vw, 40px);
+  }
+  .wrap {
+    height: 260vh;
+  }
+}

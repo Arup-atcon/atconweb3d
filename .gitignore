@@ -12,8 +12,8 @@ next-env.d.ts
 # misc
 .DS_Store
 *.pem
-.env*.local
-.env
+.env*
+!.env.example
 
 # extraction artifacts
 framer_raw
@@ -50,3 +50,19 @@ CMS_UI_HANDOFF.md
 DESIGN.md
 PRODUCT.md
 extract.py
+
+# agent/verification scratch + temp scripts (never commit these)
+.verify/
+*.log
+scripts/tmp-*
+
+# tooling / agent output that must never be committed
+.vercel/
+.tmp-shots/
+image/
+scripts/tmp-*
+
+.playwright-mcp/
+coverage/
+*.tsbuildinfo
+tmp-*
