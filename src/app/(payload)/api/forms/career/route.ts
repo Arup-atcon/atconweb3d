@@ -2,8 +2,14 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import { getPayload } from "payload";
 import config from "@payload-config";
+import {
+  HONEYPOT_FIELD,
+  bad,
+  guardSubmission,
+  hashedClientIp,
+} from "@/lib/form-guard";
+import { isEmail } from "@/lib/forms-shared";
 import { azureConfigured, getCvContainer } from "@/lib/azure";
-import { sha256 } from "@/lib/postgres";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const ALLOWED_MIME = new Set([
@@ -11,7 +17,6 @@ const ALLOWED_MIME = new Set([
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ]);
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: Request) {
   try {
@@ -26,8 +31,18 @@ export async function POST(req: Request) {
       consentStored: String(form.get("consentStored") ?? ""),
     };
 
+    // Honeypot + rate limit before validation feedback. This endpoint also
+    // accepts a 10 MB upload, so rejecting abuse early matters more here.
+    const guard = await guardSubmission(req, form.get(HONEYPOT_FIELD));
+    if (!guard.ok) {
+      return NextResponse.json(
+        { error: guard.error },
+        { status: guard.status },
+      );
+    }
+
     if (!fields.fullName) return bad("Missing fullName");
-    if (!EMAIL_RE.test(fields.email)) return bad("Invalid email");
+    if (!isEmail(fields.email)) return bad("Invalid email");
     if (fields.consentStored !== "true" && fields.consentStored !== "on") {
       return bad("Consent is required");
     }
@@ -61,8 +76,7 @@ export async function POST(req: Request) {
       console.warn("[career] Azure Blob not configured; skipping upload");
     }
 
-    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
-    const ipHash = ip ? await sha256(ip) : null;
+    const ipHash = await hashedClientIp(req);
 
     const payload = await getPayload({ config });
 
@@ -104,7 +118,7 @@ export async function POST(req: Request) {
         cvMimeType: cv.type,
         scanStatus: "pending",
         status: "new",
-        ipHash: ipHash ?? undefined,
+        ipHash,
         postgresId: id,
         submittedAt: now.toISOString(),
       },
@@ -134,6 +148,3 @@ function sanitizeFilename(name: string): string {
   return name.replace(/[^\w.\-]+/g, "_").slice(0, 100);
 }
 
-function bad(msg: string) {
-  return NextResponse.json({ error: msg }, { status: 400 });
-}

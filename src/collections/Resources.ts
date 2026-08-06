@@ -4,8 +4,16 @@ import type {
   CollectionConfig,
 } from "payload";
 import { revalidatePath } from "next/cache";
+import { authenticatedOrPublished } from "../access/authenticatedOrPublished";
+import { isEditor } from "../access/roles";
 
-const revalidateInsights: CollectionAfterChangeHook = ({ doc }) => {
+const revalidateInsights: CollectionAfterChangeHook = ({
+  doc,
+  previousDoc,
+}) => {
+  if (doc?._status !== "published" && previousDoc?._status !== "published") {
+    return doc;
+  }
   try {
     revalidatePath("/insights");
   } catch {
@@ -27,20 +35,24 @@ export const Resources: CollectionConfig = {
   slug: "resources",
   admin: {
     useAsTitle: "title",
-    defaultColumns: ["title", "slug", "order", "published"],
+    defaultColumns: ["title", "slug"],
     description:
-      "Downloadable guides shown in the 'Explore Our Resources' section on /insights. Published items are sorted by `order` ascending.",
-    group: "Marketing",
+      "Downloadable guides shown in the 'Explore Our Resources' section on /insights. Drag rows to reorder.",
+    group: "Content",
     components: {
       views: { list: { Component: "/views/lists/ResourcesList.tsx#default" } },
     },
   },
   access: {
-    read: () => true,
-    create: ({ req: { user } }) => Boolean(user),
-    update: ({ req: { user } }) => Boolean(user),
-    delete: ({ req: { user } }) => Boolean(user),
+    read: authenticatedOrPublished,
+    create: isEditor,
+    update: isEditor,
+    delete: isEditor,
   },
+  versions: {
+    drafts: true,
+  },
+  orderable: true,
   hooks: {
     afterChange: [revalidateInsights],
     afterDelete: [revalidateInsightsOnDelete],
@@ -50,7 +62,9 @@ export const Resources: CollectionConfig = {
       name: "title",
       type: "text",
       required: true,
-      admin: { description: 'e.g. "The Executive\'s Guide to AI Implementation"' },
+      admin: {
+        description: 'e.g. "The Executive\'s Guide to AI Implementation"',
+      },
     },
     {
       name: "slug",
@@ -58,7 +72,9 @@ export const Resources: CollectionConfig = {
       required: true,
       unique: true,
       index: true,
-      admin: { description: "URL-safe identifier, e.g. 'executives-guide-ai'." },
+      admin: {
+        description: "URL-safe identifier, e.g. 'executives-guide-ai'.",
+      },
     },
     {
       name: "description",
@@ -70,19 +86,10 @@ export const Resources: CollectionConfig = {
       type: "upload",
       relationTo: "media",
       required: true,
-      admin: { description: "The downloadable file (PDF). Served directly via Payload media." },
-    },
-    {
-      name: "order",
-      type: "number",
-      defaultValue: 100,
-      admin: { description: "Lower numbers appear first. Use 10/20/30 to leave gaps for reordering." },
-    },
-    {
-      name: "published",
-      type: "checkbox",
-      defaultValue: true,
-      index: true,
+      admin: {
+        description:
+          "The downloadable file (PDF). Served directly via Payload media.",
+      },
     },
   ],
 };

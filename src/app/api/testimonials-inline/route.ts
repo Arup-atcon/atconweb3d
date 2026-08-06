@@ -24,7 +24,11 @@ async function transformPhoto(filename: string): Promise<string | null> {
       .toBuffer();
     return `data:image/webp;base64,${out.toString("base64")}`;
   } catch (err) {
-    console.warn("[testimonials-inline] photo transform failed:", filename, err);
+    console.warn(
+      "[testimonials-inline] photo transform failed:",
+      filename,
+      err,
+    );
     return null;
   }
 }
@@ -33,8 +37,8 @@ export async function GET(req: NextRequest) {
   const payload = await getPayload({ config });
   const res = await payload.find({
     collection: "testimonials",
-    where: { published: { equals: true } },
-    sort: "order",
+    where: { _status: { equals: "published" } },
+    sort: "_order",
     depth: 1,
     limit: 50,
   });
@@ -55,7 +59,10 @@ export async function GET(req: NextRequest) {
   if (req.headers.get("if-none-match") === etag) {
     return new Response(null, {
       status: 304,
-      headers: { ETag: etag, "Cache-Control": "public, max-age=60, stale-while-revalidate=300" },
+      headers: {
+        ETag: etag,
+        "Cache-Control": "public, max-age=60, stale-while-revalidate=300",
+      },
     });
   }
 

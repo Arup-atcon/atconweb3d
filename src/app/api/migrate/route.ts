@@ -16,11 +16,27 @@ const MIGRATIONS_TABLE = `
   )
 `;
 
-// Capture every `await db.execute(sql`...`)` inside the up() function.
-// Earlier versions matched only the first occurrence, silently dropping
-// later SQL blocks in multi-statement migrations.
-const UP_FUNCTION_REGEX = /export async function up[^{]*\{([\s\S]*?)\n\}\s*\n/;
-const SQL_BLOCK_REGEX = /db\.execute\(sql`([\s\S]*?)`\)/g;
+/** Body of `export async function up(...) { ... }`. */
+const UP_FUNCTION_REGEX =
+  /export async function up[\s\S]*?\{([\s\S]*?)\n\}\s*(?:\n|export async function down|$)/;
+
+/**
+ * Extract raw SQL from every `db.execute(sql\`...\`)` and
+ * `db.execute(sql.raw(\`...\`))` call in the up() function.
+ */
+function extractSqlBlocks(upBody: string): string[] {
+  const blocks: string[] = [];
+  for (const m of upBody.matchAll(
+    /db\.execute\(\s*sql\.raw\(\s*`([\s\S]*?)`\s*\)\s*\)/g,
+  )) {
+    blocks.push(m[1]);
+  }
+  // `sql` not immediately followed by `.raw` (those were handled above)
+  for (const m of upBody.matchAll(/db\.execute\(\s*sql`([\s\S]*?)`\s*\)/g)) {
+    blocks.push(m[1]);
+  }
+  return blocks;
+}
 
 export async function POST(req: Request) {
   const auth = req.headers.get("authorization");
@@ -30,7 +46,10 @@ export async function POST(req: Request) {
   }
 
   if (!process.env.DATABASE_URI) {
-    return NextResponse.json({ error: "DATABASE_URI not set" }, { status: 500 });
+    return NextResponse.json(
+      { error: "DATABASE_URI not set" },
+      { status: 500 },
+    );
   }
 
   const pool = new Pool({
@@ -41,33 +60,63 @@ export async function POST(req: Request) {
   const applied: string[] = [];
   const skipped: string[] = [];
   const droppedOnBootstrap: string[] = [];
+  const warnings: string[] = [];
 
   try {
     await pool.query(MIGRATIONS_TABLE);
 
-    // Bootstrap cleanup: if no migrations have ever been applied, drop any
-    // pre-existing tables/types so the initial migration can apply cleanly.
-    // Safe because the "no migrations applied" state means there is no
-    // canonical schema yet — only partial leftovers from earlier push attempts.
     const { rows: countRows } = await pool.query<{ count: string }>(
       "SELECT COUNT(*)::text AS count FROM payload_migrations",
     );
     const isBootstrap = countRows[0].count === "0";
 
+    // Destructive wipe only when ALLOW_MIGRATE_BOOTSTRAP=true.
+    // Never drop production content tables just because payload_migrations is empty.
     if (isBootstrap) {
-      const { rows: leftoverTables } = await pool.query<{ tablename: string }>(
-        "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'payload_migrations'",
-      );
-      for (const row of leftoverTables) {
-        await pool.query(`DROP TABLE IF EXISTS "${row.tablename}" CASCADE`);
-        droppedOnBootstrap.push(row.tablename);
+      const { rows: contentHint } = await pool.query<{ exists: boolean }>(`
+        SELECT EXISTS (
+          SELECT 1 FROM information_schema.tables
+          WHERE table_schema = 'public'
+            AND table_name IN ('users', 'media', 'insights', 'pages', 'site_settings')
+        ) AS exists
+      `);
+      const hasContentTables = contentHint[0]?.exists;
+
+      if (hasContentTables && process.env.ALLOW_MIGRATE_BOOTSTRAP !== "true") {
+        return NextResponse.json(
+          {
+            error:
+              "Refusing destructive bootstrap: payload_migrations is empty but content tables already exist. " +
+              "This protects production data. Set ALLOW_MIGRATE_BOOTSTRAP=true only for a disposable empty DB, " +
+              "or restore the correct payload_migrations history first.",
+            applied,
+            skipped,
+          },
+          { status: 409 },
+        );
       }
-      const { rows: leftoverEnums } = await pool.query<{ typname: string }>(
-        "SELECT typname FROM pg_type WHERE typnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public') AND typtype = 'e'",
-      );
-      for (const row of leftoverEnums) {
-        await pool.query(`DROP TYPE IF EXISTS "${row.typname}" CASCADE`);
-        droppedOnBootstrap.push(`type:${row.typname}`);
+
+      if (process.env.ALLOW_MIGRATE_BOOTSTRAP === "true") {
+        const { rows: leftoverTables } = await pool.query<{
+          tablename: string;
+        }>(
+          "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'payload_migrations'",
+        );
+        for (const row of leftoverTables) {
+          await pool.query(`DROP TABLE IF EXISTS "${row.tablename}" CASCADE`);
+          droppedOnBootstrap.push(row.tablename);
+        }
+        const { rows: leftoverEnums } = await pool.query<{ typname: string }>(
+          "SELECT typname FROM pg_type WHERE typnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public') AND typtype = 'e'",
+        );
+        for (const row of leftoverEnums) {
+          await pool.query(`DROP TYPE IF EXISTS "${row.typname}" CASCADE`);
+          droppedOnBootstrap.push(`type:${row.typname}`);
+        }
+      } else if (!hasContentTables) {
+        warnings.push(
+          "Empty database with no content tables — applying migrations without wipe.",
+        );
       }
     }
 
@@ -96,27 +145,22 @@ export async function POST(req: Request) {
             applied,
             skipped,
             droppedOnBootstrap,
+            warnings,
           },
           { status: 500 },
         );
       }
 
-      const sqlBlocks = [...fnMatch[1].matchAll(SQL_BLOCK_REGEX)].map(
-        (m) => m[1],
-      );
-      // This route runs the raw text between sql`...` backticks as a single
-      // Postgres query. It cannot evaluate JS template-literal interpolations,
-      // so a block containing ${...} will reach Postgres as `$` followed by
-      // `{` and fail with `syntax error at or near "$"`. Reject loudly here
-      // so the failure points at the migration file, not the Postgres parser.
+      const sqlBlocks = extractSqlBlocks(fnMatch[1]);
       const interpolated = sqlBlocks.find((b) => /\$\{/.test(b));
       if (interpolated) {
         return NextResponse.json(
           {
-            error: `Migration ${file} contains a template-literal interpolation \${...} inside sql\`...\`. The custom migrate route only supports literal SQL — inline the value as an escaped SQL literal instead.`,
+            error: `Migration ${file} contains a template-literal interpolation \${...} inside sql\`...\`. The custom migrate route only supports literal SQL.`,
             applied,
             skipped,
             droppedOnBootstrap,
+            warnings,
           },
           { status: 500 },
         );
@@ -124,10 +168,11 @@ export async function POST(req: Request) {
       if (sqlBlocks.length === 0) {
         return NextResponse.json(
           {
-            error: `No db.execute(sql\`...\`) blocks found in ${file}`,
+            error: `No db.execute(sql\`...\`) / db.execute(sql.raw(\`...\`)) blocks found in ${file}`,
             applied,
             skipped,
             droppedOnBootstrap,
+            warnings,
           },
           { status: 500 },
         );
@@ -136,8 +181,6 @@ export async function POST(req: Request) {
       const client = await pool.connect();
       try {
         await client.query("BEGIN");
-        // Run every sql block from up() in order, inside a single transaction
-        // so a partial-apply leaves the DB unchanged on failure.
         for (const block of sqlBlocks) {
           await client.query(block);
         }
@@ -155,7 +198,12 @@ export async function POST(req: Request) {
       }
     }
 
-    return NextResponse.json({ applied, skipped, droppedOnBootstrap });
+    return NextResponse.json({
+      applied,
+      skipped,
+      droppedOnBootstrap,
+      warnings,
+    });
   } catch (err) {
     const e = err as Error & { code?: string };
     return NextResponse.json(
@@ -165,6 +213,7 @@ export async function POST(req: Request) {
         applied,
         skipped,
         droppedOnBootstrap,
+        warnings,
       },
       { status: 500 },
     );

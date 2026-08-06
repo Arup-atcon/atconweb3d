@@ -1,0 +1,772 @@
+/* Mock-UI graphics inside the home §3 bento cards.
+   All geometry lifted 1:1 from the live Framer export (base desktop variants
+   of .framer-mISNO / -0kAGL / -pgRXW / -tvGtv / -NdPlf). Every mock is
+   absolutely anchored to the card's bottom/right; the card (overflow:hidden)
+   does the cropping. On card hover the Framer hover-variant enlarges the
+   whole mock — approximated with a uniform scale from the anchored corner. */
+
+/* shared bits ------------------------------------------------------------ */
+
+.gradText {
+  background-image: linear-gradient(
+    0deg,
+    rgb(152, 174, 214) 0%,
+    rgba(152, 174, 215, 0.05) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.rotM10 {
+  transform: rotate(-10deg);
+}
+.rotM15 {
+  transform: rotate(-15deg);
+}
+.rotP15 {
+  transform: rotate(15deg);
+}
+
+/* ===== 1. Simplify Technology (card 610×415) ============================ */
+
+/* .framer-1jrpznt — white browser card */
+.simMock {
+  position: absolute;
+  bottom: -20px;
+  right: -4px;
+  width: 330px;
+  height: 261px;
+  background: #fff;
+  border-radius: 18.24px;
+  transform-origin: 100% 100%;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+article:hover .simMock {
+  transform: scale(1.23);
+}
+/* .framer-lndu6p */
+.simFrame {
+  position: absolute;
+  top: 6px;
+  left: 7px;
+  width: 321px;
+  height: 267px;
+}
+/* .framer-1kf2w0 — Rectangle 144 */
+.simBg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgb(227, 233, 244) 0%,
+    rgba(227, 233, 244, 0) 100%
+  );
+  border-radius: 16.15px;
+}
+/* .framer-m9dlzo — Group 89 */
+.simWindow {
+  position: absolute;
+  top: 22px;
+  left: 15px;
+  width: 380px;
+  height: 273px;
+}
+/* .framer-glxvnf — Group 69 (window chrome + list) */
+.simPane {
+  position: absolute;
+  inset: 0;
+}
+/* .framer-kkefrk — Rectangle 124 */
+.simSheet {
+  position: absolute;
+  top: 0;
+  left: 45px;
+  width: 335px;
+  height: 273px;
+  background: linear-gradient(
+    rgb(206, 215, 232) 0%,
+    rgba(227, 233, 244, 0) 100%
+  );
+  border-radius: 16.15px;
+}
+/* .framer-17tcfic — Bars */
+.simBars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 322px;
+  height: 236px;
+}
+/* .framer-1xjzaoo — Rectangle 170 */
+.simBarBig {
+  position: absolute;
+  top: 59px;
+  left: 55px;
+  width: 267px;
+  height: 138px;
+  background: linear-gradient(
+    rgb(177, 189, 214) 0%,
+    rgba(177, 190, 214, 0) 100%
+  );
+  border-radius: 16.15px;
+}
+/* .framer-1lkmu9t — Rectangle 176 */
+.simBarWhite {
+  position: absolute;
+  top: 94px;
+  left: 69px;
+  width: 224px;
+  height: 90px;
+  background: linear-gradient(
+    rgb(255, 255, 255) 0%,
+    rgba(227, 233, 244, 0) 100%
+  );
+  border-radius: 16.15px;
+}
+/* .framer-cb6tz0 / -znj3d9 / -10hoqhk — Rectangles 173/179/180: the colored
+   gradient line strip (36×964 png squeezed to 8×205, rotated -90°). */
+.simLine {
+  position: absolute;
+  left: 178px;
+  width: 8px;
+  height: 205px;
+  border-radius: 16.15px;
+  transform: rotate(-90deg);
+  overflow: hidden;
+}
+.simLine img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  border-radius: inherit;
+}
+.simLine1 {
+  top: 20px;
+}
+.simLine2 {
+  top: 43px;
+  opacity: 0.6;
+}
+.simLine3 {
+  top: 65px;
+  opacity: 0.4;
+}
+/* .framer-1j2b9a8 — Rectangle 175 (left rail) */
+.simSide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 236px;
+  background: linear-gradient(
+    rgb(177, 189, 214) 0%,
+    rgba(177, 190, 214, 0) 100%
+  );
+  border-radius: 16.15px;
+}
+/* Ellipses 24/25/26 — chrome dots + avatar circle */
+.simDot {
+  position: absolute;
+  background: #fff;
+  border-radius: 85.28%;
+}
+.simDot1 {
+  top: 20px;
+  left: 65px;
+  width: 19px;
+  height: 18px;
+}
+.simDot2 {
+  top: 20px;
+  left: 91px;
+  width: 19px;
+  height: 18px;
+}
+.simDot3 {
+  top: 21px;
+  left: 261px;
+  width: 27px;
+  height: 27px;
+}
+/* .framer-15v0kn2 / -pdugub — overlay-blend list rows */
+.simGray {
+  position: absolute;
+  left: 55px;
+  height: 19px;
+  border-radius: 2.7px;
+  mix-blend-mode: overlay;
+}
+.simGray1 {
+  top: 206px;
+  width: 238px;
+  background: #a8a8a8;
+}
+.simGray2 {
+  top: 236px;
+  width: 184px;
+  background: #e3e9f4;
+}
+/* .framer-lc5bno — User icon in the chrome bar */
+.simUser {
+  position: absolute;
+  top: 45px;
+  left: 278px;
+  width: 24px;
+  height: 24px;
+}
+/* Floating tiles (Groups 84/85/86) */
+.simSaas {
+  position: absolute;
+  top: -36px;
+  left: 213px;
+  width: 73px;
+  height: 73px;
+}
+.simApi {
+  position: absolute;
+  top: -34px;
+  left: 35px;
+  width: 77px;
+  height: 77px;
+}
+.simCloud {
+  position: absolute;
+  top: -49px;
+  left: 119px;
+  width: 77px;
+  height: 77px;
+}
+.simTile {
+  position: absolute;
+  width: 63px;
+  height: 63px;
+  background: #fff;
+  border: 4.19px solid rgba(227, 233, 244, 0.6);
+  border-radius: 16.35px;
+  box-sizing: border-box;
+}
+.simSaas .simTile {
+  top: 5px;
+  left: 5px;
+}
+.simApi .simTile {
+  top: 7px;
+  left: 7px;
+}
+.simTileCloud {
+  top: 7px;
+  left: calc(50.0009% - 31.435px);
+}
+.simSaasLabel,
+.simApiLabel,
+.simCloudLabel {
+  position: absolute;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: pre;
+}
+.simSaasLabel {
+  top: 27px;
+  left: 23px;
+  transform: rotate(-10deg);
+}
+.simApiLabel {
+  top: 30px;
+  left: 28px;
+  transform: rotate(-15deg);
+}
+.simCloudLabel {
+  top: 30px;
+  left: 21px;
+  transform: rotate(15deg);
+}
+
+/* ===== 2. Embed Technology Partnership (card 610×415) =================== */
+
+/* .framer-m9y56j — white panel */
+.embMock {
+  position: absolute;
+  bottom: -28px;
+  right: -72px;
+  width: 365px;
+  height: 273px;
+  background: #fff;
+  border-radius: 21.43px;
+  overflow: hidden;
+  transform-origin: 100% 100%;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+article:hover .embMock {
+  transform: scale(1.19);
+}
+/* .framer-zx6cmm — Content Container */
+.embContent {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  width: 377px;
+  height: 314px;
+  overflow: hidden;
+}
+/* .framer-1wdhz1s — Content Background */
+.embBg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgb(227, 233, 244) 0%,
+    rgba(227, 233, 244, 0) 100%
+  );
+  border-radius: 18.98px;
+}
+/* "Your team" / "Atcon" (each drawn twice on live) */
+.embLabel {
+  position: absolute;
+  top: 11%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 23.88px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: pre;
+}
+.embTeam {
+  left: 29%;
+}
+.embAtcon {
+  left: 73%;
+}
+/* .framer-h71n6v — Avatars Container (venn diagram SVG) */
+.embVenn {
+  position: absolute;
+  top: 59px;
+  left: 0;
+  width: 378px;
+  height: 233px;
+}
+
+/* ===== 3. Structure Data Intelligence (card 400×491) ==================== */
+
+/* .framer-l6yo9x — crop wrapper (extends 20px past the card bottom) */
+.datWrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: -20px;
+  overflow: hidden;
+}
+/* .framer-16xghq7 — white dashboard panel */
+.datPanel {
+  position: absolute;
+  bottom: 0;
+  right: -36px;
+  width: 337px;
+  height: 274px;
+  background: #fff;
+  border-radius: 18.32px;
+  overflow: hidden;
+  transform-origin: 100% 100%;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+article:hover .datPanel {
+  transform: scale(1.158);
+}
+/* .framer-7vc4sh — Frame 248 */
+.datFrame {
+  position: absolute;
+  bottom: 1px;
+  right: 7px;
+  width: 323px;
+  height: 268px;
+  overflow: hidden;
+}
+/* .framer-17e9ly8 — Rectangle 144 */
+.datBg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgb(227, 233, 244) 0%,
+    rgba(227, 233, 244, 0) 100%
+  );
+  border-radius: 16.23px;
+}
+/* .framer-8t1v1o — Group 89 (dots + bar chart SVG, stretched like live) */
+.datDash {
+  position: absolute;
+  top: 30px;
+  left: 50px;
+  width: 337px;
+  height: 274px;
+  object-fit: fill;
+}
+/* .framer-bm6d29 — Group 80 ("Data analysis" pill) */
+.datPill {
+  position: absolute;
+  top: 187px;
+  left: 29px;
+  width: 121px;
+  height: 39px;
+}
+/* .framer-ha4w5t — Rectangle 141 */
+.datPillBg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(0, 101, 237) 0%, rgb(235, 255, 57) 100%);
+  border: 1.95px solid #000;
+  border-radius: 7.8px;
+  box-sizing: border-box;
+}
+/* .framer-zr54we — Star 1 */
+.datStar {
+  position: absolute;
+  top: 7px;
+  left: 5px;
+  width: 26px;
+  height: 26px;
+}
+.datPillLabel {
+  position: absolute;
+  top: 13px;
+  left: 36px;
+  font-family: var(--font-geist-mono), "Geist Mono Placeholder", monospace;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #fff;
+  white-space: pre;
+}
+/* .framer-59fwfr — Frame 250 (magnifying lens SVG) */
+.datLens {
+  position: absolute;
+  bottom: -87px;
+  right: -29px;
+  width: 237px;
+  height: 313px;
+  object-fit: fill;
+  transform-origin: 100% 100%;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+article:hover .datLens {
+  transform: scale(1.15);
+}
+
+/* ===== 4. Scale Digital Systems (card 400×491) ========================== */
+
+/* .framer-14uzq72 — crop wrapper */
+.sclWrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* .framer-1rxdi6j — white builder panel */
+.sclPanel {
+  position: absolute;
+  bottom: -30px;
+  right: -33px;
+  width: 316px;
+  height: 257px;
+  background: #fff;
+  border-radius: 17.2px;
+  overflow: hidden;
+  transform-origin: 100% 100%;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+article:hover .sclPanel {
+  transform: scale(1.235);
+}
+/* .framer-gypv66 — Frame 248 */
+.sclFrame {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 303px;
+  height: 252px;
+  overflow: hidden;
+}
+/* .framer-1tmcr4n — Rectangle 144 */
+.sclBg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgb(227, 233, 244) 0%,
+    rgba(227, 233, 244, 0) 100%
+  );
+  border-radius: 15.23px;
+}
+/* Rectangles 151–159 — falling white streaks */
+.sclStreak {
+  position: absolute;
+  object-fit: fill;
+}
+.sclStreak1 {
+  top: 0;
+  left: -83px;
+  width: 166px;
+  height: 187px;
+}
+.sclStreak2 {
+  top: -25px;
+  left: -38px;
+  width: 143px;
+  height: 201px;
+}
+.sclStreak3 {
+  top: -43px;
+  left: 10px;
+  width: 116px;
+  height: 213px;
+}
+.sclStreak4 {
+  top: -52px;
+  left: 61px;
+  width: 87px;
+  height: 218px;
+}
+.sclStreak5 {
+  top: -53px;
+  left: 114px;
+  width: 55px;
+  height: 219px;
+}
+.sclStreak6 {
+  top: -48px;
+  left: 156px;
+  width: 46px;
+  height: 218px;
+}
+.sclStreak7 {
+  top: -38px;
+  left: 175px;
+  width: 78px;
+  height: 219px;
+}
+.sclStreak8 {
+  top: -21px;
+  left: 194px;
+  width: 108px;
+  height: 214px;
+}
+.sclStreak9 {
+  top: 4px;
+  left: 211px;
+  width: 136px;
+  height: 205px;
+}
+/* Groups 83/81/82 — PWA / App / Website tiles */
+.sclPwa {
+  position: absolute;
+  top: 36px;
+  left: 204px;
+  width: 74px;
+  height: 74px;
+}
+.sclApp {
+  position: absolute;
+  top: 38px;
+  left: 25px;
+  width: 78px;
+  height: 78px;
+}
+.sclWebsite {
+  position: absolute;
+  top: 22px;
+  left: 110px;
+  width: 78px;
+  height: 78px;
+}
+.sclTile {
+  position: absolute;
+  width: 63px;
+  height: 63px;
+  background: #fff;
+  border: 4.23px solid rgba(227, 233, 244, 0.6);
+  border-radius: 16.5px;
+  box-sizing: border-box;
+}
+.sclTilePwa {
+  top: 5px;
+  left: 5px;
+}
+.sclApp .sclTile {
+  top: 7px;
+  left: 7px;
+}
+.sclTileWebsite {
+  top: 7px;
+  left: calc(50.0009% - 31.73px);
+}
+.sclPwaLabel,
+.sclAppLabel,
+.sclWebsiteLabel {
+  position: absolute;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: pre;
+}
+.sclPwaLabel {
+  top: 28px;
+  left: 23px;
+  transform: rotate(-10deg);
+}
+.sclAppLabel {
+  top: 30px;
+  left: 26px;
+  transform: rotate(-15deg);
+}
+.sclWebsiteLabel {
+  top: 29px;
+  left: 14px;
+  transform: rotate(15deg);
+}
+/* .framer-1l0ozet — Group 78 (Idea.pdf builder card) */
+.sclIdeaCard {
+  position: absolute;
+  top: 134px;
+  left: 19px;
+  width: 261px;
+  height: 84px;
+}
+/* .framer-1dc0ivg — Rectangle 141 */
+.sclIdeaBg {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  border: 2.12px solid rgba(255, 255, 255, 0.6);
+  border-radius: 13.54px;
+  box-sizing: border-box;
+  box-shadow:
+    rgba(142, 154, 175, 0.1) 0px 4.65px 11.7971px 0px,
+    rgba(142, 154, 175, 0.09) 0px 19.04px 22.1195px 0px,
+    rgba(142, 154, 175, 0.05) 0px 42.31px 29.4927px 0px,
+    rgba(142, 154, 175, 0.01) 0px 75.31px 34.8997px 0px,
+    rgba(142, 154, 175, 0) 0px 117.62px 38.3405px 0px;
+}
+/* .framer-1fntp5k — Frame 246 (file row) */
+.sclFileRow {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 98px;
+  height: 28px;
+  border: 0.42px solid #e3e9f4;
+  border-radius: 6.77px;
+  box-sizing: border-box;
+}
+.sclFileIcon {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+}
+.sclFileName {
+  position: absolute;
+  top: 7px;
+  left: 29px;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #616772;
+  white-space: pre;
+}
+/* .framer-hwmi0a — Group 76 ("Build an app" + caret) */
+.sclBuildRow {
+  position: absolute;
+  top: 50px;
+  left: 10px;
+  width: 92px;
+  height: 19px;
+}
+.sclBuildLabel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-family: var(--font-geist-mono), "Geist Mono Placeholder", monospace;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #000;
+  white-space: pre;
+}
+.sclCaret {
+  position: absolute;
+  top: -1px;
+  left: 91px;
+  width: 2px;
+  height: 19px;
+}
+/* .framer-1b2v8nq — Group 77 (spark submit button) */
+.sclSpark {
+  position: absolute;
+  top: 43px;
+  left: 220px;
+  width: 31px;
+  height: 31px;
+}
+/* .framer-12bc7ao — Group 79 (cursor) */
+.sclCursor {
+  position: absolute;
+  top: 198px;
+  left: 261px;
+  width: 27px;
+  height: 26px;
+}
+
+/* ===== 5. Automate Operations (card 400×491) ============================ */
+
+/* .framer-uhwkzj — crop wrapper */
+.autWrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* .framer-6d1sx1 — AI Automation artwork */
+.autArt {
+  position: absolute;
+  bottom: -30px;
+  right: -34px;
+  width: 329px;
+  height: 267px;
+  transform-origin: 100% 100%;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+article:hover .autArt {
+  /* hover variant: 388×316, bottom snaps to 0 */
+  transform: translateY(-30px) scale(1.18);
+}
+.autArt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .simMock,
+  .embMock,
+  .datPanel,
+  .datLens,
+  .sclPanel,
+  .autArt {
+    transition: none;
+  }
+  article:hover .simMock,
+  article:hover .embMock,
+  article:hover .datPanel,
+  article:hover .datLens,
+  article:hover .sclPanel,
+  article:hover .autArt {
+    transform: none;
+  }
+}

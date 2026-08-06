@@ -7,7 +7,7 @@ export const AnalyticsEvents: CollectionConfig = {
     defaultColumns: ["path", "browser", "os", "device", "country", "createdAt"],
     description:
       "Built-in pageview log. Each row is one visit, written by /api/track. View aggregated charts at /stats.",
-    group: "Analytics",
+    group: "Operations",
     components: {
       views: { list: { Component: "/views/lists/AnalyticsEventsList.tsx#default" } },
     },

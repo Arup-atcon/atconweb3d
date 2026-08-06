@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@atconglobal/platform-ui";
 
 const AUTO_REFRESH_MS = 30_000;
 
@@ -21,14 +20,11 @@ export default function RefreshControl({ renderedAt }: { renderedAt: number }) {
   const [now, setNow] = React.useState(() => Date.now());
   const [pending, startTransition] = React.useTransition();
 
-  // Tick once a second for the relative label.
   React.useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, []);
 
-  // Auto-refresh every 30s. router.refresh() re-runs the server component
-  // and re-stamps renderedAt; the new prop flows in via React.
   React.useEffect(() => {
     const id = window.setInterval(() => {
       startTransition(() => router.refresh());
@@ -36,45 +32,52 @@ export default function RefreshControl({ renderedAt }: { renderedAt: number }) {
     return () => window.clearInterval(id);
   }, [router]);
 
-  const onClick = () => {
-    startTransition(() => router.refresh());
-  };
-
   return (
-    <div
+    <button
+      type="button"
+      onClick={() => startTransition(() => router.refresh())}
+      disabled={pending}
+      aria-label="Refresh dashboard"
+      className="atcon-dash-refresh"
       style={{
         display: "inline-flex",
         alignItems: "center",
-        gap: 8,
-        fontSize: 11,
-        color: "oklch(0.72 0.015 255)",
+        gap: 7,
+        height: 36,
+        padding: "0 12px",
+        borderRadius: 10,
+        border: "1px solid rgba(1, 16, 37, 0.1)",
+        background: "#fff",
+        color: "#5B6472",
+        fontSize: 12.5,
+        fontWeight: 500,
+        cursor: pending ? "wait" : "pointer",
         fontVariantNumeric: "tabular-nums",
+        boxShadow: "0 1px 2px rgba(1, 16, 37, 0.03)",
       }}
     >
-      <span>Updated {relative(now - renderedAt)}</span>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={onClick}
-        disabled={pending}
-        aria-label="Refresh dashboard"
+      <span
+        aria-hidden
+        style={{
+          display: "inline-block",
+          fontSize: 14,
+          lineHeight: 1,
+          animation: pending ? "atcon-spin 800ms linear infinite" : "none",
+        }}
       >
-        <span
-          aria-hidden
-          style={{
-            display: "inline-block",
-            transition: "transform 240ms cubic-bezier(0.22, 1, 0.36, 1)",
-            transform: pending ? "rotate(360deg)" : "rotate(0deg)",
-            animation: pending ? "atcon-spin 800ms linear infinite" : "none",
-          }}
-        >
-          ↻
-        </span>
-        <span>{pending ? "Refreshing" : "Refresh"}</span>
-      </Button>
+        ↻
+      </span>
+      <span>
+        {pending ? "Refreshing…" : `Updated ${relative(now - renderedAt)}`}
+      </span>
       <style>{`
         @keyframes atcon-spin { to { transform: rotate(360deg); } }
+        .atcon-dash-refresh:hover:not(:disabled) {
+          border-color: rgba(0, 101, 237, 0.28);
+          color: #0065ED;
+        }
+        .atcon-dash-refresh:disabled { opacity: 0.7; }
       `}</style>
-    </div>
+    </button>
   );
 }

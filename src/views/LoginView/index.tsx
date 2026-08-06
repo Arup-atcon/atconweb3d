@@ -1,6 +1,8 @@
 import React from "react";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/Logo";
+import { ALLOW_PASSWORD_LOGIN } from "@/collections/Users";
+import DevPasswordForm from "./DevPasswordForm";
 
 /**
  * ATCON CMS — premium custom login view.
@@ -25,7 +27,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   "not-configured": "Sign-in isn’t configured on this server yet.",
   "entra-error": "Microsoft sign-in was cancelled or didn’t complete.",
   "bad-state": "Your sign-in session expired. Please try again.",
-  "token-exchange": "Couldn’t complete sign-in with Microsoft. Please try again.",
+  "token-exchange":
+    "Couldn’t complete sign-in with Microsoft. Please try again.",
   "invalid-token": "Couldn’t verify your Microsoft account. Please try again.",
 };
 
@@ -42,15 +45,27 @@ function MicrosoftLogo() {
 
 function ShieldIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
       <path d="m9 12 2 2 4-4" />
     </svg>
   );
 }
 
-export default function LoginView({ initPageResult, searchParams }: LoginViewProps) {
+export default function LoginView({
+  initPageResult,
+  searchParams,
+}: LoginViewProps) {
   // Already authenticated → straight to the admin.
   if (initPageResult?.req?.user) {
     redirect(searchParams?.redirect || "/admin");
@@ -70,14 +85,16 @@ export default function LoginView({ initPageResult, searchParams }: LoginViewPro
           <Logo />
         </div>
         <h1 className="atcon-login__headline">
-          Where intelligence becomes <span className="atcon-login__accent">advantage.</span>
+          Where intelligence becomes{" "}
+          <span className="atcon-login__accent">advantage.</span>
         </h1>
         <div className="atcon-login__hero-foot">
           <p className="atcon-login__tagline">
             AI systems, <strong>simplified.</strong>
           </p>
           <p className="atcon-login__copyright">
-            © 2026 ATCON <span className="atcon-login__dot" /> All systems operational
+            © 2026 ATCON <span className="atcon-login__dot" /> All systems
+            operational
           </p>
         </div>
       </aside>
@@ -86,7 +103,9 @@ export default function LoginView({ initPageResult, searchParams }: LoginViewPro
       <main className="atcon-login__panel">
         <div className="atcon-login__card">
           <h2 className="atcon-login__title">Sign in to ATCON CMS</h2>
-          <p className="atcon-login__subtitle">Continue with your ATCON work account</p>
+          <p className="atcon-login__subtitle">
+            Continue with your ATCON work account
+          </p>
 
           {errorMessage ? (
             <p className="atcon-login__error" role="alert">
@@ -98,6 +117,8 @@ export default function LoginView({ initPageResult, searchParams }: LoginViewPro
             <MicrosoftLogo />
             <span>Sign in with Microsoft</span>
           </a>
+
+          {ALLOW_PASSWORD_LOGIN ? <DevPasswordForm /> : null}
 
           <p className="atcon-login__note">
             Access is managed by your administrator.

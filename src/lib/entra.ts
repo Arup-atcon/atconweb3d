@@ -12,6 +12,7 @@
  * only way in.
  */
 import { createHash, randomBytes } from "node:crypto";
+import { createRemoteJWKSet, jwtVerify } from "jose";
 
 const TENANT_ID = process.env.ENTRA_TENANT_ID ?? "";
 const CLIENT_ID = process.env.ENTRA_CLIENT_ID ?? "";
@@ -21,6 +22,16 @@ const CLIENT_SECRET = process.env.ENTRA_CLIENT_SECRET ?? "";
 const AUTHORITY = `https://login.microsoftonline.com/${TENANT_ID}/oauth2/v2.0`;
 export const AUTHORIZE_ENDPOINT = `${AUTHORITY}/authorize`;
 export const TOKEN_ENDPOINT = `${AUTHORITY}/token`;
+
+/**
+ * v2 id_token issuer + signing keys for our tenant. We verify the JWKS
+ * signature on every token (see verifyIdToken) rather than trusting the TLS
+ * channel alone — defence against a compromised/mis-issued token.
+ */
+const ISSUER = `https://login.microsoftonline.com/${TENANT_ID}/v2.0`;
+const JWKS = createRemoteJWKSet(
+  new URL(`https://login.microsoftonline.com/${TENANT_ID}/discovery/v2.0/keys`),
+);
 
 /** openid+profile+email give us the identity claims; no Graph call needed. */
 const SCOPES = "openid profile email";
@@ -55,6 +66,7 @@ export function buildAuthorizeUrl(args: {
   redirectUri: string;
   state: string;
   codeChallenge: string;
+  nonce: string;
 }): string {
   const params = new URLSearchParams({
     client_id: CLIENT_ID,
@@ -63,6 +75,9 @@ export function buildAuthorizeUrl(args: {
     response_mode: "query",
     scope: SCOPES,
     state: args.state,
+    // Replay protection: echoed back inside the id_token and checked in
+    // verifyIdToken against the value we stored in a cookie.
+    nonce: args.nonce,
     code_challenge: args.codeChallenge,
     code_challenge_method: "S256",
     // Single-tenant app already blocks foreign tenants; this just hides the
@@ -98,36 +113,56 @@ export async function exchangeCodeForTokens(args: {
   return (await res.json()) as TokenResponse;
 }
 
-/** Decode a JWT's payload segment (no signature verification — see below). */
-function decodeJwtPayload(token: string): Record<string, unknown> | null {
-  const segment = token.split(".")[1];
-  if (!segment) return null;
-  try {
-    const json = Buffer.from(segment, "base64url").toString("utf8");
-    return JSON.parse(json) as Record<string, unknown>;
-  } catch {
-    return null;
-  }
+export type CmsRole = "admin" | "editor" | "viewer";
+
+export type EntraIdentity = {
+  email: string;
+  name?: string;
+  oid?: string;
+  /** App Role values from the `roles` claim, e.g. ["CMS.Admin"]. */
+  roles: string[];
+};
+
+/** Map Entra App Role values to a CMS role (highest privilege wins). */
+export function cmsRoleFromEntraRoles(roles: string[]): CmsRole | null {
+  if (roles.includes("CMS.Admin")) return "admin";
+  if (roles.includes("CMS.Editor")) return "editor";
+  if (roles.includes("CMS.Viewer")) return "viewer";
+  return null;
 }
 
-export type EntraIdentity = { email: string; name?: string; oid?: string };
-
 /**
- * Decode + validate the id_token issued by the token endpoint. The token came
- * directly from Microsoft over TLS (confidential code flow), so we don't
- * re-verify the JWKS signature, but we *do* assert audience and tenant as
- * defence-in-depth, then extract a usable email.
+ * Fully verify the id_token: JWKS signature, issuer, audience, expiry /
+ * not-before (with a small clock tolerance) and the replay `nonce`. Unlike the
+ * previous decode-only path, this does not assume the TLS channel alone is
+ * sufficient — the token's signature is checked against the tenant's published
+ * keys. The `aud`/`iss` checks also subsume the old tenant assertion (the
+ * issuer URL embeds our tenant id).
  *
- * Returns null if the token is malformed or fails validation.
+ * Returns the caller's identity (incl. App Role claims) or null on any failure.
  */
-export function identityFromIdToken(idToken: string): EntraIdentity | null {
-  const claims = decodeJwtPayload(idToken);
-  if (!claims) return null;
+export async function verifyIdToken(
+  idToken: string,
+  expectedNonce: string | undefined,
+): Promise<EntraIdentity | null> {
+  let claims: Record<string, unknown>;
+  try {
+    const { payload } = await jwtVerify(idToken, JWKS, {
+      issuer: ISSUER,
+      audience: CLIENT_ID,
+      clockTolerance: 60, // seconds — tolerate minor clock skew
+    });
+    claims = payload as Record<string, unknown>;
+  } catch (err) {
+    console.error("[entra] id_token verification failed:", (err as Error).message);
+    return null;
+  }
 
-  // Audience must be our app; tenant must be ours (belt-and-braces alongside
-  // the single-tenant authority URL).
-  if (claims.aud !== CLIENT_ID) return null;
-  if (TENANT_ID && claims.tid !== TENANT_ID) return null;
+  // Replay protection: the nonce in the token must match the one we issued.
+  if (!expectedNonce || claims.nonce !== expectedNonce) {
+    console.error("[entra] id_token nonce mismatch");
+    return null;
+  }
 
   // Org accounts expose the address via `email`, falling back to the UPN in
   // `preferred_username`. Normalise to lowercase to match stored users.
@@ -138,9 +173,14 @@ export function identityFromIdToken(idToken: string): EntraIdentity | null {
   const email = raw.trim().toLowerCase();
   if (!email || !email.includes("@")) return null;
 
+  const roles = Array.isArray(claims.roles)
+    ? (claims.roles.filter((r): r is string => typeof r === "string"))
+    : [];
+
   return {
     email,
     name: typeof claims.name === "string" ? claims.name : undefined,
     oid: typeof claims.oid === "string" ? claims.oid : undefined,
+    roles,
   };
 }
