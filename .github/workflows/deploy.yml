@@ -272,31 +272,43 @@ jobs:
             grep -qiF "$marker" page.html || MISSING="$MISSING\n  - $page is missing \"$marker\""
           }
 
-          # One marker per page. Prefer strings unique to seed (not Payload
-          # field defaults alone) so a default-only contact row fails loud.
-          check "/" "Trusted by brands"
-          check "/" "Real results from real partnerships"
-          check "/career/" "Work With People Who Solve Real Problems"
-          # Seed hero + subtitle — not the field default "Let's Simplify…".
-          check "/contact-us/" "talk about what"
-          check "/contact-us/" "no hard sell"
-          check "/insights/" "Expert Insights That Drive Innovation"
+          # Pages render with revalidate = 60, so freshly seeded content can be
+          # up to a minute behind. Re-check instead of failing the deploy on lag;
+          # only a genuinely unseeded global survives every round.
+          for round in 1 2 3 4 5 6; do
+            MISSING=""
 
-          bust "/"
-          # grep exits 1 on zero matches, which is the case we most want to report.
-          IMAGES=$(grep -oF '/api/media/file/' page.html | wc -l | tr -d ' ') || IMAGES=0
-          echo "CMS media references on home: $IMAGES"
-          [ "$IMAGES" -gt 0 ] || MISSING="$MISSING\n  - no CMS images on the home page"
+            # One marker per page. Prefer strings unique to seed (not Payload
+            # field defaults alone) so a default-only contact row fails loud.
+            check "/" "Trusted by brands"
+            check "/" "Real results from real partnerships"
+            check "/career/" "Work With People Who Solve Real Problems"
+            # Seed hero + subtitle — not the field default "Let's Simplify…".
+            check "/contact-us/" "talk about what"
+            check "/contact-us/" "no hard sell"
+            check "/insights/" "Expert Insights That Drive Innovation"
 
-          if [ -n "$MISSING" ]; then
-            echo "The site is missing CMS content:"
+            bust "/"
+            # grep exits 1 on zero matches, which is the case we most want to report.
+            IMAGES=$(grep -oF '/api/media/file/' page.html | wc -l | tr -d ' ') || IMAGES=0
+            [ "$IMAGES" -gt 0 ] || MISSING="$MISSING\n  - no CMS images on the home page"
+
+            if [ -z "$MISSING" ]; then
+              echo "every page is serving CMS content (round $round, home media: $IMAGES)"
+              exit 0
+            fi
+
+            echo "round $round still missing content (home media: $IMAGES):"
             printf "$MISSING\n"
-            # Dump heroes so the log shows default vs seed without another deploy.
-            for p in / /career/ /contact-us/ /insights/; do
-              bust "$p" || true
-              echo "---- $p head ----"
-              grep -oiE '<h1[^>]*>[^<]{0,160}' page.html | head -3 || true
-            done
-            exit 1
-          fi
-          echo "every page is serving CMS content"
+            [ "$round" = "6" ] || sleep 30
+          done
+
+          echo "The site is missing CMS content after 6 rounds:"
+          printf "$MISSING\n"
+          # Dump heroes so the log shows default vs seed without another deploy.
+          for p in / /career/ /contact-us/ /insights/; do
+            bust "$p" || true
+            echo "---- $p head ----"
+            grep -oiE '<h1[^>]*>[^<]{0,160}' page.html | head -3 || true
+          done
+          exit 1
