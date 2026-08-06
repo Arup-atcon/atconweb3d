@@ -3,21 +3,32 @@ import { readFile } from "fs/promises";
 import path from "path";
 import { Pool, type PoolClient } from "pg";
 
+import {
+  createTableToAddColumns,
+  extractSqlBlocks,
+  isIdempotentError,
+  requiresSsl,
+  splitSqlStatements,
+  statementPreview,
+} from "@/lib/migrate-sql";
+
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 /**
  * Canonical v3 migration order — MUST match `src/migrations/index.ts`.
- *
- * Do not readdir the migrations folder: Azure zip deploys leave orphaned v2
- * migration files on disk, which pollutes the queue and confuses the ledger.
+ * Do not readdir: Azure zip leaves orphaned v2 migration files on disk.
  */
 const CANONICAL_MIGRATIONS = [
   "20260804_085417_initial",
   "20260804_170000_home_page_fidelity_fields",
   "20260804_200000_seo_fields",
   "20260806_120000_cms_content_gap_fields",
+  "20260806_170000_schema_drift_reconcile",
 ] as const;
+
+/** Arbitrary constant so every deploy contends on the same advisory lock. */
+const MIGRATE_LOCK_KEY = 872_041_193;
 
 /** Tables that only exist after a real v3 base (home global rewrite). */
 const V3_BASE_TABLES = [
@@ -44,113 +55,6 @@ const MIGRATIONS_TABLE = `
 const UP_FUNCTION_REGEX =
   /export async function up[\s\S]*?\{([\s\S]*?)\n\}\s*(?:\n|export async function down|$)/;
 
-/** Errors that mean “object already present” during an idempotent CREATE/ADD. */
-const ALREADY_EXISTS_CODES = new Set([
-  "42710", // duplicate_object
-  "42P07", // duplicate_table / relation (incl. some indexes)
-  "42701", // duplicate_column
-  "42723", // duplicate_function
-  "23505", // unique_violation
-]);
-
-/** Errors safe to ignore on DROP / destructive cleanup only. */
-const MISSING_OBJECT_CODES = new Set([
-  "42P01", // undefined_table
-  "42703", // undefined_column
-  "42704", // undefined_object
-]);
-
-function extractSqlBlocks(upBody: string): string[] {
-  const blocks: string[] = [];
-  for (const m of upBody.matchAll(
-    /db\.execute\(\s*sql\.raw\(\s*`([\s\S]*?)`\s*\)\s*\)/g,
-  )) {
-    blocks.push(m[1]);
-  }
-  for (const m of upBody.matchAll(/db\.execute\(\s*sql`([\s\S]*?)`\s*\)/g)) {
-    blocks.push(m[1]);
-  }
-  return blocks;
-}
-
-function splitSqlStatements(block: string): string[] {
-  const stmts: string[] = [];
-  let current = "";
-  let i = 0;
-  let inDollar: string | null = null;
-
-  while (i < block.length) {
-    if (inDollar) {
-      const end = block.indexOf(inDollar, i);
-      if (end === -1) {
-        current += block.slice(i);
-        break;
-      }
-      current += block.slice(i, end + inDollar.length);
-      i = end + inDollar.length;
-      inDollar = null;
-      continue;
-    }
-
-    if (block[i] === "$") {
-      const m = block.slice(i).match(/^\$[A-Za-z_][A-Za-z0-9_]*\$|^\$\$/);
-      if (m) {
-        inDollar = m[0];
-        current += m[0];
-        i += m[0].length;
-        continue;
-      }
-    }
-
-    if (block[i] === ";") {
-      const trimmed = current.trim();
-      if (trimmed) stmts.push(trimmed);
-      current = "";
-      i += 1;
-      continue;
-    }
-
-    current += block[i];
-    i += 1;
-  }
-
-  const tail = current.trim();
-  if (tail) stmts.push(tail);
-  return stmts;
-}
-
-function isDropLike(stmt: string): boolean {
-  return (
-    /^\s*DROP\b/i.test(stmt) || /^\s*ALTER\s+TABLE\b[\s\S]*\bDROP\b/i.test(stmt)
-  );
-}
-
-function isIdempotentError(err: unknown, stmt: string): boolean {
-  const e = err as { code?: string; message?: string };
-  const code = e.code ?? "";
-  const msg = (e.message ?? "").toLowerCase();
-
-  if (ALREADY_EXISTS_CODES.has(code)) return true;
-  if (
-    msg.includes("already exists") ||
-    msg.includes("duplicate key") ||
-    msg.includes("multiple primary keys")
-  ) {
-    return true;
-  }
-
-  // Only ignore missing objects when dropping something that might not exist yet.
-  if (MISSING_OBJECT_CODES.has(code) && isDropLike(stmt)) return true;
-  if (
-    isDropLike(stmt) &&
-    (msg.includes("does not exist") || msg.includes("undefined"))
-  ) {
-    return true;
-  }
-
-  return false;
-}
-
 async function tableExists(
   client: PoolClient,
   table: string,
@@ -165,10 +69,6 @@ async function tableExists(
   return Boolean(rows[0]?.exists);
 }
 
-/**
- * True when production is still on a v2-ish base (or partial adopt) and is
- * missing the v3 home_page graph that later ALTERs assume.
- */
 async function v3BaseComplete(client: PoolClient): Promise<boolean> {
   for (const table of V3_BASE_TABLES) {
     if (!(await tableExists(client, table))) return false;
@@ -176,31 +76,116 @@ async function v3BaseComplete(client: PoolClient): Promise<boolean> {
   return true;
 }
 
-async function runBlockIdempotent(
+/**
+ * Leave any open / aborted transaction. Safe when idle.
+ * Critical after a prior 25P02 or failed statement.
+ */
+async function ensureIdle(client: PoolClient): Promise<void> {
+  try {
+    await client.query("ROLLBACK");
+  } catch {
+    // no transaction in progress
+  }
+}
+
+/**
+ * A CREATE TABLE that already exists (v2 table, same name) leaves the table on
+ * its v2 column set. Add the v3 columns additively so the rest of the migration
+ * — foreign keys, indexes — has the columns it references.
+ *
+ * Additive only: no drops, no type changes, so existing rows survive.
+ */
+async function reconcileExistingTable(
   client: PoolClient,
-  block: string,
+  stmt: string,
   migrationName: string,
   warnings: string[],
-): Promise<{ ok: number; ignored: number }> {
-  let ok = 0;
-  let ignored = 0;
-  for (const stmt of splitSqlStatements(block)) {
+): Promise<number> {
+  const adds = createTableToAddColumns(stmt);
+  if (adds.length === 0) return 0;
+
+  let added = 0;
+  for (const add of adds) {
     try {
-      await client.query(stmt);
-      ok += 1;
+      await client.query(add);
+      added += 1;
     } catch (err) {
-      if (isIdempotentError(err, stmt)) {
-        ignored += 1;
-        const e = err as { code?: string; message?: string };
+      await ensureIdle(client);
+      if (isIdempotentError(err, add)) continue;
+      // Reconciliation is best-effort: a column we cannot add additively must
+      // not fail the deploy. Surface it so it is visible in the migrate output.
+      const e = err as { code?: string; message?: string };
+      if (warnings.length < 60) {
         warnings.push(
-          `${migrationName}: ignored ${e.code ?? "?"} — ${(e.message ?? "").slice(0, 140)}`,
+          `${migrationName}: reconcile skipped (${e.code ?? "?"}) ${statementPreview(add, 90)}`,
         );
-        continue;
       }
-      throw err;
     }
   }
-  return { ok, ignored };
+  return added;
+}
+
+/**
+ * Apply every statement in **autocommit** mode (no outer multi-statement BEGIN).
+ *
+ * Why not BEGIN + catch?
+ * Postgres aborts the whole TX after any error. Catching in JS without
+ * ROLLBACK TO SAVEPOINT yields 25P02 on the next statement — that is exactly
+ * what failed production run 31094717329 after the first "already exists".
+ *
+ * Autocommit: each statement succeeds or fails independently; re-runs are safe
+ * because we ignore already-exists.
+ */
+async function applyStatementsAutocommit(
+  client: PoolClient,
+  blocks: string[],
+  migrationName: string,
+  warnings: string[],
+): Promise<{ ok: number; ignored: number; reconciled: number }> {
+  let ok = 0;
+  let ignored = 0;
+  let reconciled = 0;
+  await ensureIdle(client);
+
+  for (const block of blocks) {
+    for (const stmt of splitSqlStatements(block)) {
+      try {
+        await client.query(stmt);
+        ok += 1;
+      } catch (err) {
+        if (isIdempotentError(err, stmt)) {
+          ignored += 1;
+          if (warnings.length < 60) {
+            const e = err as { code?: string; message?: string };
+            warnings.push(
+              `${migrationName}: ignored ${e.code ?? "?"} — ${(e.message ?? "").slice(0, 120)}`,
+            );
+          }
+          // Make sure the connection is usable if something left a broken TX
+          // (defensive; autocommit failures should not).
+          await ensureIdle(client);
+          // A pre-existing v2 table keeps its v2 columns, so v3 columns must be
+          // added before the FK/index statements that reference them run.
+          reconciled += await reconcileExistingTable(
+            client,
+            stmt,
+            migrationName,
+            warnings,
+          );
+          continue;
+        }
+        const e = err as Error & { code?: string };
+        const preview = statementPreview(stmt);
+        throw Object.assign(
+          new Error(
+            `${migrationName} failed (${e.code ?? "no-code"}): ${e.message} | SQL: ${preview}`,
+          ),
+          { code: e.code },
+        );
+      }
+    }
+  }
+  return { ok, ignored, reconciled };
 }
 
 async function loadMigrationSql(
@@ -240,6 +225,7 @@ async function recordMigration(
   client: PoolClient,
   name: string,
 ): Promise<void> {
+  await ensureIdle(client);
   await client.query(
     `INSERT INTO payload_migrations (name, batch)
      VALUES ($1, 1)
@@ -248,11 +234,6 @@ async function recordMigration(
   );
 }
 
-/**
- * Bridge path for v2 prod → v3 app:
- * always *execute* initial SQL idempotently if the v3 base is incomplete,
- * even when a previous "adopt" already stamped the ledger.
- */
 export async function POST(req: Request) {
   const auth = req.headers.get("authorization");
   const expected = `Bearer ${process.env.MIGRATE_SECRET ?? ""}`;
@@ -269,7 +250,9 @@ export async function POST(req: Request) {
 
   const pool = new Pool({
     connectionString: process.env.DATABASE_URI,
-    ssl: { rejectUnauthorized: false },
+    ssl: requiresSsl(process.env.DATABASE_URI)
+      ? { rejectUnauthorized: false }
+      : undefined,
   });
 
   const applied: string[] = [];
@@ -277,6 +260,10 @@ export async function POST(req: Request) {
   const bridged: string[] = [];
   const droppedOnBootstrap: string[] = [];
   const warnings: string[] = [];
+  const stats: Record<
+    string,
+    { ok: number; ignored: number; reconciled: number }
+  > = {};
 
   try {
     await pool.query(MIGRATIONS_TABLE);
@@ -332,75 +319,95 @@ export async function POST(req: Request) {
     const migrationsDir = path.join(process.cwd(), "src/migrations");
     const client = await pool.connect();
 
+    // Azure's front end cuts HTTP requests at ~230s, so a slow migrate can look
+    // like a failed deploy while it is still running. The workflow retries, and
+    // this lock makes that safe: a second call reports "running" instead of
+    // issuing concurrent DDL against the same tables.
+    const { rows: lockRows } = await client.query<{ locked: boolean }>(
+      "SELECT pg_try_advisory_lock($1) AS locked",
+      [MIGRATE_LOCK_KEY],
+    );
+    if (!lockRows[0]?.locked) {
+      client.release(); // the outer finally closes the pool
+      return NextResponse.json(
+        {
+          ok: false,
+          running: true,
+          error: "another migrate run holds the advisory lock",
+        },
+        { status: 409 },
+      );
+    }
+
     try {
       for (const name of CANONICAL_MIGRATIONS) {
+        await ensureIdle(client);
         const recorded = await migrationRecorded(client, name);
         const isInitial = name === "20260804_085417_initial";
         const baseOk = isInitial ? await v3BaseComplete(client) : true;
 
-        // Fully applied and schema complete → skip.
         if (recorded && (!isInitial || baseOk)) {
           skipped.push(name);
           continue;
         }
 
-        // False adopt / incomplete v3 base: re-run initial SQL without reinventing the chain.
         const mustBridgeInitial = isInitial && (!recorded || !baseOk);
-
         if (mustBridgeInitial) {
           warnings.push(
             recorded
-              ? `${name}: ledger said applied but v3 base incomplete — replaying SQL (idempotent bridge)`
-              : `${name}: applying with idempotent CREATE against existing v2 objects`,
+              ? `${name}: ledger applied but v3 base incomplete — replaying SQL in autocommit bridge`
+              : `${name}: applying idempotent CREATE against existing objects (autocommit)`,
           );
         }
 
         const blocks = await loadMigrationSql(migrationsDir, name);
+        const r = await applyStatementsAutocommit(
+          client,
+          blocks,
+          name,
+          warnings,
+        );
+        stats[name] = r;
 
-        await client.query("BEGIN");
-        try {
-          let totalIgnored = 0;
-          for (const block of blocks) {
-            const r = await runBlockIdempotent(client, block, name, warnings);
-            totalIgnored += r.ignored;
+        if (isInitial && !(await v3BaseComplete(client))) {
+          const missing: string[] = [];
+          for (const t of V3_BASE_TABLES) {
+            if (!(await tableExists(client, t))) missing.push(t);
           }
-
-          if (isInitial && !(await v3BaseComplete(client))) {
-            throw new Error(
-              `${name}: still missing v3 base tables after idempotent apply ` +
-                `(need ${V3_BASE_TABLES.join(", ")}). Manual DB inspection required.`,
-            );
-          }
-
-          await recordMigration(client, name);
-          await client.query("COMMIT");
-
-          if (mustBridgeInitial && recorded) {
-            bridged.push(name);
-          } else {
-            applied.push(name);
-          }
-          if (totalIgnored > 0) {
-            warnings.push(
-              `${name}: ${totalIgnored} statement(s) ignored as already-present`,
-            );
-          }
-        } catch (err) {
-          await client.query("ROLLBACK");
-          throw err;
+          throw new Error(
+            `${name}: still missing v3 base tables after apply: ${missing.join(", ")}`,
+          );
         }
+
+        await recordMigration(client, name);
+
+        if (mustBridgeInitial && recorded) {
+          bridged.push(name);
+        } else {
+          applied.push(name);
+        }
+        warnings.push(
+          `${name}: ok=${r.ok} ignored_already_present=${r.ignored}`,
+        );
       }
     } finally {
+      await ensureIdle(client);
+      await client
+        .query("SELECT pg_advisory_unlock($1)", [MIGRATE_LOCK_KEY])
+        .catch(() => {
+          // Lock is session-scoped; releasing the client drops it anyway.
+        });
       client.release();
     }
 
     return NextResponse.json({
       ok: true,
-      mode: "canonical-v3-bridge",
+      mode: "canonical-v3-bridge-autocommit",
       applied,
       bridged,
       skipped,
       droppedOnBootstrap,
+      stats,
       warnings: warnings.slice(0, 80),
       warningCount: warnings.length,
       canonical: CANONICAL_MIGRATIONS,
@@ -416,6 +423,7 @@ export async function POST(req: Request) {
         bridged,
         skipped,
         droppedOnBootstrap,
+        stats,
         warnings: warnings.slice(0, 40),
       },
       { status: 500 },
