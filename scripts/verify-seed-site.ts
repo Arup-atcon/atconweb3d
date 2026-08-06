@@ -86,6 +86,44 @@ async function main() {
     console.log(`  ${empty ? "EMPTY" : "ok   "}  ${c.label}: ${v ?? "null"}`);
     if (empty) failures.push(`${c.label} is empty after seeding`);
   }
+
+  // Contact must leave the Payload default hero — that is what production had
+  // when fill-missing “kept” contact-page and the content assert failed.
+  const { rows: contactHero } = await pool.query<{ v: string | null }>(
+    `SELECT hero_title AS v FROM contact_page LIMIT 1`,
+  );
+  const contactTitle = contactHero[0]?.v ?? "";
+  if (/simplify what.?s slowing/i.test(contactTitle)) {
+    failures.push(
+      `contact hero still the Payload default (${contactTitle}) — seed skipped fill`,
+    );
+  }
+  if (!/talk about what/i.test(contactTitle)) {
+    failures.push(`contact hero missing seed copy (${contactTitle || "null"})`);
+  }
+
+  // Simulate production: “saved defaults” in the DB, then re-seed.
+  await pool.query(`UPDATE contact_page SET hero_title = $1`, [
+    "Let's Simplify What's Slowing You Down",
+  ]);
+  const recover = await call("site");
+  console.log(
+    `recover defaults: HTTP ${recover.status} site=${JSON.stringify(recover.body.site)}`,
+  );
+  if (!recover.body.site?.filled?.includes("contact-page")) {
+    failures.push(
+      "site seed must refill contact-page when hero is still the Payload default",
+    );
+  }
+  const { rows: recovered } = await pool.query<{ v: string | null }>(
+    `SELECT hero_title AS v FROM contact_page LIMIT 1`,
+  );
+  if (!/talk about what/i.test(recovered[0]?.v ?? "")) {
+    failures.push(
+      `contact hero not restored after default refill (${recovered[0]?.v ?? "null"})`,
+    );
+  }
+
   await pool.end();
 
   // Second run must not overwrite editor-owned content.

@@ -101,22 +101,29 @@ const PROBLEM_CARDS = [
 ];
 
 /**
- * True when a global already holds stored content.
+ * True when a global already holds *real* stored content.
  *
  * Deliberately not `findGlobal`: for a global with no row Payload returns the
  * config's defaultValues, which look like real content and would skip the seed
  * forever. The stored row is the only honest signal.
+ *
+ * Also treats known Payload field defaults (e.g. contact hero “Let's Simplify…”)
+ * as empty. Those often land in the DB when admin first opens a global or a
+ * draft is created — then `IS NOT NULL` alone permanently skipped seed and left
+ * the public contact page on code fallbacks (deploy content-assert failed).
  */
 async function globalHasContent(
   payload: Payload,
   table: string,
   columns: string[],
 ): Promise<boolean> {
-  const test = columns.map((c) => `"${c}" IS NOT NULL`).join(" OR ");
+  const { rowHasRealContent } = await import("../src/lib/seed-globals");
+  const select = columns.map((c) => `"${c}"`).join(", ");
   const res = await (payload as any).db.pool
-    ?.query(`SELECT 1 AS filled FROM "${table}" WHERE ${test} LIMIT 1`)
+    ?.query(`SELECT ${select} FROM "${table}" LIMIT 1`)
     .catch(() => null);
-  return Boolean(res?.rows?.[0]?.filled);
+  const row = res?.rows?.[0] as Record<string, unknown> | undefined;
+  return rowHasRealContent(table, columns, row);
 }
 
 async function run(
