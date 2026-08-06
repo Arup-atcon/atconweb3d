@@ -17,7 +17,7 @@ export const SiteSettings: GlobalConfig = {
   admin: {
     group: "Settings",
     description:
-      "Site-wide chrome: header, footer, logos, notifications, SEO defaults, analytics, chatbot, and 404 page. Page body copy lives in each page’s own global.",
+      "Site-wide chrome: header, footer, logos, notifications, SEO defaults, analytics, optional chatbot, and 404 page. Page body copy lives in each page’s own global.",
   },
   access: {
     read: () => true,
@@ -424,7 +424,7 @@ export const SiteSettings: GlobalConfig = {
         {
           label: "Chatbot",
           description:
-            "Optional site-wide chat widget script (e.g. RAG assistant).",
+            "Optional site-wide chat widget. Off by default — nothing loads until you enable it and set a script URL. No hard-coded fallbacks on the public site.",
           fields: [
             {
               name: "chatbot",
@@ -433,35 +433,40 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: "enabled",
                   type: "checkbox",
-                  defaultValue: true,
+                  defaultValue: false,
                   label: "Load chatbot script",
+                  admin: {
+                    description:
+                      "When off, visitors never load a chat widget — even if URLs are filled in.",
+                  },
                 },
                 {
                   name: "scriptSrc",
                   type: "text",
-                  defaultValue:
-                    "https://ragdemostjsk35s.z50.web.core.windows.net/widget.js",
+                  label: "Script source URL",
                   admin: {
                     condition: (_, s) => Boolean(s?.enabled),
+                    description:
+                      "Required when enabled. Full URL to the widget.js (no default).",
+                    placeholder: "https://example.com/widget.js",
                   },
                 },
                 {
                   name: "tenant",
                   type: "text",
-                  defaultValue: "atconglobal",
+                  label: "Tenant (data-tenant)",
                   admin: {
                     condition: (_, s) => Boolean(s?.enabled),
-                    description: "data-tenant attribute on the script tag.",
+                    description: "Optional attribute on the script tag.",
                   },
                 },
                 {
                   name: "apiUrl",
                   type: "text",
-                  defaultValue:
-                    "https://ragdemo-backend.salmonmeadow-58a811a2.francecentral.azurecontainerapps.io",
+                  label: "API URL (data-api)",
                   admin: {
                     condition: (_, s) => Boolean(s?.enabled),
-                    description: "data-api attribute.",
+                    description: "Optional attribute on the script tag.",
                   },
                 },
               ],

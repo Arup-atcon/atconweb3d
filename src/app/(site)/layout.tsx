@@ -175,16 +175,12 @@ export default async function SiteLayout({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const wordmarkAlt = pick((footer as any)?.wordmarkAlt, "");
 
-  const chatbotEnabled = chatbot.enabled !== false;
-  const chatbotSrc = pick(
-    chatbot.scriptSrc,
-    "https://ragdemostjsk35s.z50.web.core.windows.net/widget.js",
-  );
-  const chatbotTenant = pick(chatbot.tenant, "atconglobal");
-  const chatbotApi = pick(
-    chatbot.apiUrl,
-    "https://ragdemo-backend.salmonmeadow-58a811a2.francecentral.azurecontainerapps.io",
-  );
+  // Chatbot is CMS-only: load a script solely when an editor enables it AND
+  // fills scriptSrc. No hard-coded demo URLs — empty CMS means no widget.
+  const chatbotScriptSrc = (chatbot.scriptSrc ?? "").trim();
+  const loadChatbot = chatbot.enabled === true && chatbotScriptSrc.length > 0;
+  const chatbotTenant = (chatbot.tenant ?? "").trim();
+  const chatbotApi = (chatbot.apiUrl ?? "").trim();
 
   return (
     <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
@@ -311,11 +307,11 @@ export default async function SiteLayout({
           </div>
         </footer>
 
-        {chatbotEnabled && chatbotSrc ? (
+        {loadChatbot ? (
           <Script
-            src={chatbotSrc}
-            data-tenant={chatbotTenant}
-            data-api={chatbotApi}
+            src={chatbotScriptSrc}
+            data-tenant={chatbotTenant || undefined}
+            data-api={chatbotApi || undefined}
             strategy="afterInteractive"
           />
         ) : null}

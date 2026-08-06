@@ -1,14 +1,16 @@
 import { MigrateUpArgs, MigrateDownArgs, sql } from "@payloadcms/db-postgres";
 
 /**
- * CMS content-gap fields introduced for editor-driven copy (404 page, chatbot,
- * form error strings, solution-wizard labels, insights newsletter/categories).
+ * CMS content-gap fields introduced for editor-driven copy (404 page, chatbot
+ * toggles, form error strings, solution-wizard labels, insights newsletter).
  *
  * Formerly applied only via `scripts/apply-cms-gap-schema.mjs` against local
  * DBs. This formal migration is what production /api/migrate will run.
  *
  * Add-only, IF NOT EXISTS. Idempotent. Extra block tables for homepage/career
  * free sections are created from pages_blocks_* structure when missing.
+ * Chatbot columns support optional CMS config; public site stays off until
+ * enabled + scriptSrc are set by an editor.
  */
 
 export async function up({ db }: MigrateUpArgs): Promise<void> {
@@ -23,7 +25,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
     ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "not_found_primary_href" varchar;
     ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "not_found_secondary_label" varchar;
     ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "not_found_secondary_href" varchar;
-    ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "chatbot_enabled" boolean DEFAULT true;
+    ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "chatbot_enabled" boolean DEFAULT false;
     ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "chatbot_script_src" varchar;
     ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "chatbot_tenant" varchar;
     ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "chatbot_api_url" varchar;
@@ -40,7 +42,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
     ALTER TABLE "_site_settings_v" ADD COLUMN IF NOT EXISTS "version_not_found_primary_href" varchar;
     ALTER TABLE "_site_settings_v" ADD COLUMN IF NOT EXISTS "version_not_found_secondary_label" varchar;
     ALTER TABLE "_site_settings_v" ADD COLUMN IF NOT EXISTS "version_not_found_secondary_href" varchar;
-    ALTER TABLE "_site_settings_v" ADD COLUMN IF NOT EXISTS "version_chatbot_enabled" boolean DEFAULT true;
+    ALTER TABLE "_site_settings_v" ADD COLUMN IF NOT EXISTS "version_chatbot_enabled" boolean DEFAULT false;
     ALTER TABLE "_site_settings_v" ADD COLUMN IF NOT EXISTS "version_chatbot_script_src" varchar;
     ALTER TABLE "_site_settings_v" ADD COLUMN IF NOT EXISTS "version_chatbot_tenant" varchar;
     ALTER TABLE "_site_settings_v" ADD COLUMN IF NOT EXISTS "version_chatbot_api_url" varchar;
