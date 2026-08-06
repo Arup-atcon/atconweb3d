@@ -129,3 +129,138 @@ export function isIdempotentError(err: unknown, stmt: string): boolean {
 export function statementPreview(stmt: string, max = 160): string {
   return stmt.replace(/\s+/g, " ").trim().slice(0, max);
 }
+
+/** Split on top-level commas, ignoring commas inside parens or quotes. */
+function splitTopLevel(body: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let quote: string | null = null;
+  let current = "";
+  for (const ch of body) {
+    if (quote) {
+      current += ch;
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      current += ch;
+      continue;
+    }
+    if (ch === "(") depth += 1;
+    if (ch === ")") depth -= 1;
+    if (ch === "," && depth === 0) {
+      parts.push(current);
+      current = "";
+      continue;
+    }
+    current += ch;
+  }
+  if (current.trim()) parts.push(current);
+  return parts;
+}
+
+const TABLE_CONSTRAINT_START =
+  /^(CONSTRAINT|PRIMARY\s+KEY|UNIQUE|FOREIGN\s+KEY|CHECK|EXCLUDE|LIKE)\b/i;
+
+/**
+ * Turn a CREATE TABLE that was skipped ("already exists" from the v2 schema)
+ * into additive ALTER TABLE ... ADD COLUMN IF NOT EXISTS statements, so an
+ * existing table is reconciled up to the v3 shape instead of silently keeping
+ * v2 columns (which later breaks FK/index statements with 42703).
+ *
+ * Deliberately additive only: never drops or retypes anything, so existing
+ * production rows are untouched. NOT NULL is relaxed when the column has no
+ * default, because a populated table cannot take a NOT NULL column.
+ */
+export function createTableToAddColumns(stmt: string): string[] {
+  const head = stmt.match(
+    /^\s*CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?((?:"[^"]+"|[A-Za-z_][\w$]*)(?:\s*\.\s*(?:"[^"]+"|[A-Za-z_][\w$]*))?)\s*\(/i,
+  );
+  if (!head) return [];
+
+  const open = stmt.indexOf("(", head[0].length - 1);
+  if (open === -1) return [];
+  let depth = 0;
+  let close = -1;
+  let quote: string | null = null;
+  for (let i = open; i < stmt.length; i += 1) {
+    const ch = stmt[i];
+    if (quote) {
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === "(") depth += 1;
+    else if (ch === ")") {
+      depth -= 1;
+      if (depth === 0) {
+        close = i;
+        break;
+      }
+    }
+  }
+  if (close === -1) return [];
+
+  const table = head[1].replace(/\s*\.\s*/, ".");
+  const adds: string[] = [];
+
+  for (const rawPart of splitTopLevel(stmt.slice(open + 1, close))) {
+    const part = rawPart.trim();
+    if (!part || TABLE_CONSTRAINT_START.test(part)) continue;
+
+    const nameMatch = part.match(
+      /^(?:"([^"]+)"|([A-Za-z_][\w$]*))\s+([\s\S]+)$/,
+    );
+    if (!nameMatch) continue;
+    const column = nameMatch[1] ?? nameMatch[2];
+
+    let def = nameMatch[3].trim();
+    // The table already exists with its own PK/identity and FKs are re-added
+    // by later statements in the same migration.
+    def = def
+      .replace(/\bPRIMARY\s+KEY\b/gi, "")
+      .replace(/\bREFERENCES\b[\s\S]*$/i, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!/\bDEFAULT\b/i.test(def)) {
+      def = def.replace(/\bNOT\s+NULL\b/gi, "").trim();
+    }
+    def = def.replace(/\s+/g, " ").trim();
+    if (!def) continue;
+
+    adds.push(
+      `ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS "${column}" ${def}`,
+    );
+  }
+
+  return adds;
+}
+
+/**
+ * Azure Postgres demands TLS; a local/socket Postgres usually has none, and
+ * offering SSL there fails the handshake outright. Honour sslmode when present.
+ */
+export function requiresSsl(connectionString: string | undefined): boolean {
+  if (!connectionString) return false;
+  let host = "";
+  let sslmode: string | null = null;
+  try {
+    const url = new URL(connectionString);
+    host = url.hostname.toLowerCase();
+    sslmode = url.searchParams.get("sslmode");
+  } catch {
+    return true;
+  }
+  if (sslmode) return !["disable", "allow"].includes(sslmode.toLowerCase());
+  if (!host) return false; // unix socket
+  return !(
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "::1" ||
+    host.endsWith(".local")
+  );
+}

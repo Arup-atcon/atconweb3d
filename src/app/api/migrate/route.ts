@@ -4,8 +4,10 @@ import path from "path";
 import { Pool, type PoolClient } from "pg";
 
 import {
+  createTableToAddColumns,
   extractSqlBlocks,
   isIdempotentError,
+  requiresSsl,
   splitSqlStatements,
   statementPreview,
 } from "@/lib/migrate-sql";
@@ -22,6 +24,7 @@ const CANONICAL_MIGRATIONS = [
   "20260804_170000_home_page_fidelity_fields",
   "20260804_200000_seo_fields",
   "20260806_120000_cms_content_gap_fields",
+  "20260806_170000_schema_drift_reconcile",
 ] as const;
 
 /** Tables that only exist after a real v3 base (home global rewrite). */
@@ -83,6 +86,43 @@ async function ensureIdle(client: PoolClient): Promise<void> {
 }
 
 /**
+ * A CREATE TABLE that already exists (v2 table, same name) leaves the table on
+ * its v2 column set. Add the v3 columns additively so the rest of the migration
+ * — foreign keys, indexes — has the columns it references.
+ *
+ * Additive only: no drops, no type changes, so existing rows survive.
+ */
+async function reconcileExistingTable(
+  client: PoolClient,
+  stmt: string,
+  migrationName: string,
+  warnings: string[],
+): Promise<number> {
+  const adds = createTableToAddColumns(stmt);
+  if (adds.length === 0) return 0;
+
+  let added = 0;
+  for (const add of adds) {
+    try {
+      await client.query(add);
+      added += 1;
+    } catch (err) {
+      await ensureIdle(client);
+      if (isIdempotentError(err, add)) continue;
+      // Reconciliation is best-effort: a column we cannot add additively must
+      // not fail the deploy. Surface it so it is visible in the migrate output.
+      const e = err as { code?: string; message?: string };
+      if (warnings.length < 60) {
+        warnings.push(
+          `${migrationName}: reconcile skipped (${e.code ?? "?"}) ${statementPreview(add, 90)}`,
+        );
+      }
+    }
+  }
+  return added;
+}
+
+/**
  * Apply every statement in **autocommit** mode (no outer multi-statement BEGIN).
  *
  * Why not BEGIN + catch?
@@ -98,9 +138,10 @@ async function applyStatementsAutocommit(
   blocks: string[],
   migrationName: string,
   warnings: string[],
-): Promise<{ ok: number; ignored: number }> {
+): Promise<{ ok: number; ignored: number; reconciled: number }> {
   let ok = 0;
   let ignored = 0;
+  let reconciled = 0;
   await ensureIdle(client);
 
   for (const block of blocks) {
@@ -120,6 +161,14 @@ async function applyStatementsAutocommit(
           // Make sure the connection is usable if something left a broken TX
           // (defensive; autocommit failures should not).
           await ensureIdle(client);
+          // A pre-existing v2 table keeps its v2 columns, so v3 columns must be
+          // added before the FK/index statements that reference them run.
+          reconciled += await reconcileExistingTable(
+            client,
+            stmt,
+            migrationName,
+            warnings,
+          );
           continue;
         }
         const e = err as Error & { code?: string };
@@ -133,7 +182,7 @@ async function applyStatementsAutocommit(
       }
     }
   }
-  return { ok, ignored };
+  return { ok, ignored, reconciled };
 }
 
 async function loadMigrationSql(
@@ -198,7 +247,9 @@ export async function POST(req: Request) {
 
   const pool = new Pool({
     connectionString: process.env.DATABASE_URI,
-    ssl: { rejectUnauthorized: false },
+    ssl: requiresSsl(process.env.DATABASE_URI)
+      ? { rejectUnauthorized: false }
+      : undefined,
   });
 
   const applied: string[] = [];
@@ -206,7 +257,10 @@ export async function POST(req: Request) {
   const bridged: string[] = [];
   const droppedOnBootstrap: string[] = [];
   const warnings: string[] = [];
-  const stats: Record<string, { ok: number; ignored: number }> = {};
+  const stats: Record<
+    string,
+    { ok: number; ignored: number; reconciled: number }
+  > = {};
 
   try {
     await pool.query(MIGRATIONS_TABLE);

@@ -20,6 +20,7 @@
     "test:forms": "tsx --env-file=.env.local scripts/e2e-forms.ts",
     "test:editor": "tsx --env-file=.env.local scripts/e2e-editor-workflows.ts",
     "test:smoke": "npm test && node --import tsx --env-file=.env.local scripts/e2e-cms.ts && node --import tsx --env-file=.env.local scripts/e2e-forms.ts && node --import tsx --env-file=.env.local scripts/e2e-editor-workflows.ts",
+    "verify:deploy": "./scripts/verify-deploy.sh",
     "test": "vitest run",
     "test:watch": "vitest"
   },
