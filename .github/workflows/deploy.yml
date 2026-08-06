@@ -151,13 +151,19 @@ jobs:
             sleep 5
           done
           echo "Running /api/migrate..."
-          RESP=$(curl -s -w "\n%{http_code}" -X POST "https://$APP_HOST/api/migrate/" \
+          RESP=$(curl -sS -w "\n%{http_code}" -X POST "https://$APP_HOST/api/migrate/" \
             -H "Authorization: Bearer ${{ secrets.MIGRATE_SECRET }}" \
             -H "Content-Type: application/json")
           CODE=$(echo "$RESP" | tail -n1)
-          echo "$RESP" | sed '$d'
+          BODY=$(echo "$RESP" | sed '$d')
+          echo "$BODY"
           echo "HTTP $CODE"
           [ "$CODE" = "200" ] || exit 1
+          # Accept applied/adopted/skipped success payloads.
+          echo "$BODY" | grep -qE '"ok"\s*:\s*true|"applied"' || {
+            echo "Unexpected migrate response shape"
+            exit 1
+          }
 
   # Fill empty Insights through Payload CMS (DB). Not website hardcode —
   # Content land in Admin → Insights and remain editable. fill-missing never
