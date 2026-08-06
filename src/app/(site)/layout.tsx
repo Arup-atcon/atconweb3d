@@ -216,7 +216,7 @@ export default async function SiteLayout({
               <SiteNav links={navLinks} />
             </nav>
             <Link href={headerCtaHref} className="site-header__cta">
-              {headerCta}
+              <span>{headerCta}</span>
             </Link>
             <MobileMenu
               links={navLinks}

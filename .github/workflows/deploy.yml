@@ -185,14 +185,20 @@ jobs:
           echo "migrate did not complete after 5 attempts"
           exit 1
 
-  # Fill empty Insights through Payload CMS (DB). Not website hardcode —
-  # Content land in Admin → Insights and remain editable. fill-missing never
-  # overwrites articles that already have body blocks.
+  # Fill empty content through Payload CMS (DB). Not website hardcode —
+  # everything lands in Admin and stays editable.
+  #
+  # Two targets, both fill-only:
+  #   site     — page globals (home, career, contact, insights, site settings)
+  #              plus their media. Migrating from v2 creates these tables empty,
+  #              so without this the site renders code fallbacks with no imagery.
+  #              Skipped once home-page has content, so editors keep ownership.
+  #   insights — articles, skipped once an article has body blocks.
   seed:
     needs: migrate
     runs-on: ubuntu-latest
     steps:
-      - name: Wait healthy, then seed Insights into CMS
+      - name: Wait healthy, then seed content into CMS
         run: |
           set -euo pipefail
           echo "Confirming app is still healthy before seed..."
@@ -201,17 +207,82 @@ jobs:
             [ "$code" = "200" ] && break
             sleep 5
           done
-          echo "Seeding insights via /api/seed (fill-missing)..."
-          RESP=$(curl -sS -w "\n%{http_code}" -X POST "https://$APP_HOST/api/seed/" \
-            -H "Authorization: Bearer ${{ secrets.MIGRATE_SECRET }}" \
-            -H "Content-Type: application/json" \
-            -d '{"mode":"fill-missing"}')
-          CODE=$(echo "$RESP" | tail -n1)
-          BODY=$(echo "$RESP" | sed '$d')
-          echo "$BODY"
-          echo "HTTP $CODE"
-          [ "$CODE" = "200" ] || exit 1
-          echo "$BODY" | grep -q '"ok":true\|"ok": true' || {
-            echo "Seed response missing ok:true"
-            exit 1
+
+          # Uploading media can outrun Azure's ~230s request cutoff on a cold
+          # app. Both targets are fill-only and media dedupes by filename, so a
+          # retry resumes where it left off instead of duplicating anything.
+          seed() {
+            target="$1"
+            for attempt in 1 2 3; do
+              echo "Seeding $target (attempt $attempt)..."
+              RESP=$(curl -sS --max-time 600 -w "\n%{http_code}" -X POST "https://$APP_HOST/api/seed/" \
+                -H "Authorization: Bearer ${{ secrets.MIGRATE_SECRET }}" \
+                -H "Content-Type: application/json" \
+                -d "{\"mode\":\"fill-missing\",\"target\":\"$target\"}") || RESP=$'\n000'
+              CODE=$(echo "$RESP" | tail -n1)
+              BODY=$(echo "$RESP" | sed '$d')
+              echo "$BODY"
+              echo "HTTP $CODE"
+
+              if [ "$CODE" = "200" ]; then
+                echo "$BODY" | grep -q '"ok":true\|"ok": true' || {
+                  echo "Seed response missing ok:true"
+                  return 1
+                }
+                echo "$target seed complete"
+                return 0
+              fi
+
+              # A 500 is a real seed error; no point retrying it.
+              if [ "$CODE" = "500" ]; then
+                return 1
+              fi
+              echo "  transient ($CODE) — waiting 30s before retrying"
+              sleep 30
+            done
+            echo "$target seed did not complete after 3 attempts"
+            return 1
           }
+
+          seed site
+          seed insights
+          echo "content seeding complete"
+
+      - name: Confirm the site is serving CMS content
+        run: |
+          set -euo pipefail
+          # A green seed that leaves the page globals empty is the exact failure
+          # we just shipped a fix for, so assert on the rendered page.
+          # Grep a file rather than a pipe: `grep -q` exits on first match, which
+          # kills the writer with SIGPIPE and makes pipefail report a failure
+          # even when the marker was found.
+          MISSING=""
+
+          check() {
+            page="$1"
+            marker="$2"
+            curl -sS --max-time 60 "https://$APP_HOST$page" -o page.html
+            grep -qF "$marker" page.html || MISSING="$MISSING\n  - $page is missing \"$marker\""
+          }
+
+          # One marker per page. Every page global is checked, not just home:
+          # a seed run cut short partway would otherwise leave career or contact
+          # empty while the deploy still reported success.
+          check "/" "Trusted by brands"
+          check "/" "Real results from real partnerships"
+          check "/career/" "Work With People Who Solve Real Problems"
+          check "/contact-us/" "Let’s talk about what’s next"
+          check "/insights/" "Expert Insights That Drive Innovation"
+
+          curl -sS --max-time 60 "https://$APP_HOST/" -o home.html
+          # grep exits 1 on zero matches, which is the case we most want to report.
+          IMAGES=$(grep -oF '/api/media/file/' home.html | wc -l | tr -d ' ') || IMAGES=0
+          echo "CMS media references on home: $IMAGES"
+          [ "$IMAGES" -gt 0 ] || MISSING="$MISSING\n  - no CMS images on the home page"
+
+          if [ -n "$MISSING" ]; then
+            echo "The site is missing CMS content:"
+            printf "$MISSING\n"
+            exit 1
+          fi
+          echo "every page is serving CMS content"

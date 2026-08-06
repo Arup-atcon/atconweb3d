@@ -100,8 +100,55 @@ const PROBLEM_CARDS = [
   },
 ];
 
-async function run() {
-  const payload = await getPayload({ config });
+/**
+ * True when a global already holds stored content.
+ *
+ * Deliberately not `findGlobal`: for a global with no row Payload returns the
+ * config's defaultValues, which look like real content and would skip the seed
+ * forever. The stored row is the only honest signal.
+ */
+async function globalHasContent(
+  payload: Payload,
+  table: string,
+  columns: string[],
+): Promise<boolean> {
+  const test = columns.map((c) => `"${c}" IS NOT NULL`).join(" OR ");
+  const res = await (payload as any).db.pool
+    ?.query(`SELECT 1 AS filled FROM "${table}" WHERE ${test} LIMIT 1`)
+    .catch(() => null);
+  return Boolean(res?.rows?.[0]?.filled);
+}
+
+async function run(
+  existingPayload?: Payload,
+  { onlyIfEmpty = false }: { onlyIfEmpty?: boolean } = {},
+) {
+  const payload = existingPayload ?? (await getPayload({ config }));
+
+  const filled: string[] = [];
+  const kept: string[] = [];
+
+  /**
+   * Writes a global only when it has nothing stored, so each one is independent.
+   *
+   * Per-global rather than one flag for the whole run, for two reasons: a run cut
+   * short (Azure's request cutoff during media uploads) must still fill the
+   * globals it never reached, and a v2 database that already has site settings
+   * must keep them instead of being reset to seed copy.
+   */
+  const shouldFill = async (
+    slug: string,
+    table: string,
+    ...columns: string[]
+  ): Promise<boolean> => {
+    if (onlyIfEmpty && (await globalHasContent(payload, table, columns))) {
+      kept.push(slug);
+      console.log(`kept     ${slug} (already has content)`);
+      return false;
+    }
+    filled.push(slug);
+    return true;
+  };
 
   // ---------- media ----------
   const heroVideo = await ensureMedia(
@@ -137,261 +184,266 @@ async function run() {
   }
 
   // ---------- site settings ----------
-  await payload.updateGlobal({
-    slug: "site-settings",
-    data: {
-      heroBackgroundVideo: heroVideo,
-      header: { navLinks: NAV, ctaLabel: "Let’s talk" },
-      footer: {
-        eyebrow: "Let’s BUILD Your Digital Future",
-        heading: "Do you have\nany questions?",
-        ctaButton: "Coffee’s on us, let’s talk",
-        ctaHref: "/contact-us/",
-        addressesHeading: "Address",
-        addresses: [
-          {
-            name: "Brussels, Belgium",
-            lines: "Avenue Louise 523, 1050 Brussels, Belgium",
-          },
-        ],
-        phonesHeading: "Contact Number",
-        phones: [
-          { number: "+32 470 20 45 12" },
-          { number: "+1 890 123-52-61", label: "US" },
-        ],
-        emailHeading: "Email",
-        email: "connect@atconglobal.com",
-        sections: [],
-        navLinks: [
-          ...NAV,
-          { label: "PRIVACY & COOKIES", href: "/privacy-policy/" },
-        ],
-        showWordmark: true,
-        wordmarkAlt: "ATCON",
+  if (
+    await shouldFill(
+      "site-settings",
+      "site_settings",
+      "footer_address",
+      "header_cta_label",
+    )
+  ) {
+    await payload.updateGlobal({
+      slug: "site-settings",
+      data: {
+        heroBackgroundVideo: heroVideo,
+        header: { navLinks: NAV, ctaLabel: "Let’s talk" },
+        footer: {
+          eyebrow: "Let’s BUILD Your Digital Future",
+          heading: "Do you have\nany questions?",
+          ctaButton: "Coffee’s on us, let’s talk",
+          ctaHref: "/contact-us/",
+          addressFieldLabel: "Address",
+          addressLabel: "Brussels, Belgium",
+          address: "Avenue Louise 523, 1050 Brussels, Belgium",
+          phoneFieldLabel: "Contact Number",
+          primaryPhone: "+32 470 20 45 12",
+          secondaryPhone: "+1 890 123-52-61",
+          emailFieldLabel: "Email",
+          email: "connect@atconglobal.com",
+          navLinks: [
+            ...NAV,
+            { label: "PRIVACY & COOKIES", href: "/privacy-policy/" },
+          ],
+          wordmarkAlt: "ATCON",
+        },
+        seoDefaults: {
+          defaultTitle:
+            "Atcon — A trusted tech partner for business-led innovation",
+          titleTemplate: "%s — Atcon",
+          defaultDescription:
+            "Atcon partners with ambitious businesses to remove complexity, automate intelligently, and build scalable digital systems for long-term growth.",
+        },
       },
-      seoDefaults: {
-        defaultTitle:
-          "Atcon — A trusted tech partner for business-led innovation",
-        titleTemplate: "%s — Atcon",
-        defaultDescription:
-          "Atcon partners with ambitious businesses to remove complexity, automate intelligently, and build scalable digital systems for long-term growth.",
-      },
-    },
-  });
-  console.log("global   site-settings");
+    });
+    console.log("global   site-settings");
+  }
 
   // ---------- home page ----------
-  await payload.updateGlobal({
-    slug: "home-page",
-    draft: false,
-    data: {
-      _status: "published",
-      hero: {
-        title: "A trusted tech partner for business-led innovation.",
-        /* The \n is meaningful: PageHero renders explicit newlines as <br>, and
+  if (await shouldFill("home-page", "home_page", "hero_title")) {
+    await payload.updateGlobal({
+      slug: "home-page",
+      draft: false,
+      data: {
+        _status: "published",
+        hero: {
+          title: "A trusted tech partner for business-led innovation.",
+          /* The \n is meaningful: PageHero renders explicit newlines as <br>, and
            the live hero breaks after "intelligently," onto exactly two lines.
            Without it the string reflows to three lines at 1440px. */
-        subtitle:
-          "We partner with ambitious businesses to remove complexity, automate intelligently,\nand build scalable digital systems that support long-term growth.",
-        primaryCta: { label: "Start a Conversation", href: "/contact-us/" },
-        secondaryCta: { label: "See How We Work", href: "#how-we-work" },
+          subtitle:
+            "We partner with ambitious businesses to remove complexity, automate intelligently,\nand build scalable digital systems that support long-term growth.",
+          primaryCta: { label: "Start a Conversation", href: "/contact-us/" },
+          secondaryCta: { label: "See How We Work", href: "#how-we-work" },
+        },
+        trustedBy: {
+          eyebrow: "Trusted by brands shaping the world",
+          logos: logoIds.map((id, i) => ({
+            image: id,
+            name: `Client ${i + 1}`,
+          })),
+        },
+        problems: {
+          eyebrow: "GROWTH CREATES COMPLEXITY.",
+          heading: "Technology isn’t the problem, unclear direction is",
+          items: problemItems,
+        },
+        statement: {
+          lead: "THIS IS WHERE ATCON COMES IN",
+          highlight: "ATCON",
+          body: "We sit between strategy and execution. Most technology challenges fall into a gap too technical for business consultants, too strategic for dev teams. That’s where ATCON operates.",
+        },
+        services: {
+          eyebrow: "WHAT WE OFFER?",
+          heading: "Offering a complete range of tech solution",
+          buildAppLabel: "Build an app",
+          // Row 1: two wide cards (610×415). Row 2: three tall cards (400×491),
+          // the middle "scale" column offset downward. Each slides in from a
+          // different direction.
+          cards: [
+            {
+              title: "Simplify Technology",
+              description:
+                "Create structural clarity across systems and vendors.",
+              mini: "simplify",
+              layout: "wide",
+              reveal: "fromLeft",
+            },
+            {
+              title: "Embed Technology Partnership",
+              description:
+                "Provide accountable leadership and execution oversight.",
+              mini: "embed",
+              layout: "wide",
+              reveal: "fromRight",
+            },
+            {
+              title: "Structure Data Intelligence",
+              description:
+                "Turn fragmented data into reliable decision support.",
+              mini: "data",
+              layout: "tall",
+              column: "data",
+              reveal: "fromLeft",
+            },
+            {
+              title: "Scale Digital Systems",
+              description: "Design architecture that evolves with growth.",
+              mini: "scale",
+              layout: "tall",
+              column: "scale",
+              reveal: "fromUp",
+            },
+            {
+              title: "Automate Operations",
+              description: "Reduce friction and manual effort intelligently.",
+              mini: "automate",
+              layout: "tall",
+              column: "automate",
+              reveal: "fromRight",
+            },
+          ],
+        },
+        process: {
+          eyebrow: "How We Work",
+          heading:
+            "A partnership approach that ensures your success at every step",
+          steps: [
+            {
+              title: "Understand",
+              description:
+                "We dive deep into your business challenges and objectives",
+            },
+            {
+              title: "Design",
+              description:
+                "Co-create solutions that align with your strategic goals",
+            },
+            {
+              title: "Deliver",
+              description:
+                "Build and deploy with transparent milestones and accountability",
+            },
+            {
+              title: "Optimize",
+              description:
+                "Continuously improve and scale based on real-world results",
+            },
+          ],
+        },
+        trust: {
+          eyebrow: "WHY TRUST US?",
+          heading: "Where design meets reliable engineering",
+          cards: [
+            {
+              icon: "handshake",
+              title: "Deep Partnerships",
+              description:
+                "Long-term collaboration built on trust, ownership, and shared success.",
+            },
+            {
+              icon: "compass",
+              title: "Clarity Over Complexity",
+              description:
+                "We simplify the complex to deliver clear, actionable direction.",
+            },
+            {
+              icon: "target",
+              title: "Outcome-Led Delivery",
+              description:
+                "Every solution is measured by tangible business impact.",
+            },
+            {
+              icon: "lightbulb",
+              title: "Innovation First",
+              description:
+                "We apply forward-thinking tech to keep you ahead of change.",
+            },
+            {
+              icon: "shield",
+              title: "Security by Design",
+              description:
+                "Protection is engineered into every layer from day one.",
+            },
+            {
+              icon: "lightning",
+              title: "Agile Excellence",
+              description:
+                "Adaptive execution that moves fast without compromising quality.",
+            },
+          ],
+        },
+        impact: {
+          eyebrow: "Our Impact",
+          heading: "Our proven \nperformance indicators",
+          // cardHeight is the desktop px height of each card — the live skyline
+          // steps 224 / 320 / 282 / 398 across the four stats.
+          stats: [
+            {
+              value: "98%",
+              captionLine1: "Client Satisfaction",
+              captionLine2: "& Retention",
+              cardHeight: 224,
+            },
+            {
+              value: "50+",
+              captionLine1: "Software Projects",
+              captionLine2: "Co Delivered",
+              cardHeight: 320,
+            },
+            {
+              value: "25+",
+              captionLine1: "Technology Partners",
+              captionLine2: "in our Network",
+              cardHeight: 282,
+            },
+            {
+              value: "10+",
+              captionLine1: "Years navigating",
+              captionLine2: "Expertise",
+              cardHeight: 398,
+            },
+          ],
+          lead: "We’ve worked in complex enterprise environments where the stakes are high and the answers aren't obvious.",
+          body: "Our clients range from venture-backed startups to established enterprises. What they have in common: a commitment to building technology that actually serves their business, not the other way around.",
+        },
+        caseStudiesSection: {
+          eyebrow: "Case Studies",
+          heading: "Real results from real partnerships",
+          ctaLabel: "View case study",
+        },
+        testimonialsSection: { heading: "What people have to say" },
+        wizard: {
+          eyebrow: "CUSTOM Strategy",
+          heading: "Discover\nyour tailored solution",
+          optionsSubtitle:
+            "Select the option that best describes your situation",
+          challengeTitle: "What's your primary business challenge?",
+          timelineTitle: "What's your preferred timeline?",
+          teamTitle: "What's your team size?",
+          budgetTitle: "What's your budget range?",
+          connectTitle: "Let's connect",
+          connectSubtitle:
+            "Share your details to receive your personalized recommendation",
+        },
+        seo: {
+          title: "ATCON — A trusted tech partner for business-led innovation",
+          description:
+            "We partner with ambitious businesses to remove complexity, automate intelligently, and build scalable digital systems for long-term growth.",
+        },
       },
-      trustedBy: {
-        eyebrow: "Trusted by brands shaping the world",
-        logos: logoIds.map((id, i) => ({
-          image: id,
-          name: `Client ${i + 1}`,
-        })),
-      },
-      problems: {
-        eyebrow: "GROWTH CREATES COMPLEXITY.",
-        heading: "Technology isn’t the problem, unclear direction is",
-        items: problemItems,
-      },
-      statement: {
-        lead: "THIS IS WHERE ATCON COMES IN",
-        highlight: "ATCON",
-        body: "We sit between strategy and execution. Most technology challenges fall into a gap too technical for business consultants, too strategic for dev teams. That’s where ATCON operates.",
-      },
-      services: {
-        eyebrow: "WHAT WE OFFER?",
-        heading: "Offering a complete range of tech solution",
-        buildAppLabel: "Build an app",
-        // Row 1: two wide cards (610×415). Row 2: three tall cards (400×491),
-        // the middle "scale" column offset downward. Each slides in from a
-        // different direction.
-        cards: [
-          {
-            title: "Simplify Technology",
-            description:
-              "Create structural clarity across systems and vendors.",
-            mini: "simplify",
-            layout: "wide",
-            reveal: "fromLeft",
-          },
-          {
-            title: "Embed Technology Partnership",
-            description:
-              "Provide accountable leadership and execution oversight.",
-            mini: "embed",
-            layout: "wide",
-            reveal: "fromRight",
-          },
-          {
-            title: "Structure Data Intelligence",
-            description: "Turn fragmented data into reliable decision support.",
-            mini: "data",
-            layout: "tall",
-            column: "data",
-            reveal: "fromLeft",
-          },
-          {
-            title: "Scale Digital Systems",
-            description: "Design architecture that evolves with growth.",
-            mini: "scale",
-            layout: "tall",
-            column: "scale",
-            reveal: "fromUp",
-          },
-          {
-            title: "Automate Operations",
-            description: "Reduce friction and manual effort intelligently.",
-            mini: "automate",
-            layout: "tall",
-            column: "automate",
-            reveal: "fromRight",
-          },
-        ],
-      },
-      process: {
-        eyebrow: "How We Work",
-        heading:
-          "A partnership approach that ensures your success at every step",
-        steps: [
-          {
-            title: "Understand",
-            description:
-              "We dive deep into your business challenges and objectives",
-          },
-          {
-            title: "Design",
-            description:
-              "Co-create solutions that align with your strategic goals",
-          },
-          {
-            title: "Deliver",
-            description:
-              "Build and deploy with transparent milestones and accountability",
-          },
-          {
-            title: "Optimize",
-            description:
-              "Continuously improve and scale based on real-world results",
-          },
-        ],
-      },
-      trust: {
-        eyebrow: "WHY TRUST US?",
-        heading: "Where design meets reliable engineering",
-        cards: [
-          {
-            icon: "handshake",
-            title: "Deep Partnerships",
-            description:
-              "Long-term collaboration built on trust, ownership, and shared success.",
-          },
-          {
-            icon: "compass",
-            title: "Clarity Over Complexity",
-            description:
-              "We simplify the complex to deliver clear, actionable direction.",
-          },
-          {
-            icon: "target",
-            title: "Outcome-Led Delivery",
-            description:
-              "Every solution is measured by tangible business impact.",
-          },
-          {
-            icon: "lightbulb",
-            title: "Innovation First",
-            description:
-              "We apply forward-thinking tech to keep you ahead of change.",
-          },
-          {
-            icon: "shield",
-            title: "Security by Design",
-            description:
-              "Protection is engineered into every layer from day one.",
-          },
-          {
-            icon: "lightning",
-            title: "Agile Excellence",
-            description:
-              "Adaptive execution that moves fast without compromising quality.",
-          },
-        ],
-      },
-      impact: {
-        eyebrow: "Our Impact",
-        heading: "Our proven \nperformance indicators",
-        // cardHeight is the desktop px height of each card — the live skyline
-        // steps 224 / 320 / 282 / 398 across the four stats.
-        stats: [
-          {
-            value: "98%",
-            captionLine1: "Client Satisfaction",
-            captionLine2: "& Retention",
-            cardHeight: 224,
-          },
-          {
-            value: "50+",
-            captionLine1: "Software Projects",
-            captionLine2: "Co Delivered",
-            cardHeight: 320,
-          },
-          {
-            value: "25+",
-            captionLine1: "Technology Partners",
-            captionLine2: "in our Network",
-            cardHeight: 282,
-          },
-          {
-            value: "10+",
-            captionLine1: "Years navigating",
-            captionLine2: "Expertise",
-            cardHeight: 398,
-          },
-        ],
-        lead: "We’ve worked in complex enterprise environments where the stakes are high and the answers aren't obvious.",
-        body: "Our clients range from venture-backed startups to established enterprises. What they have in common: a commitment to building technology that actually serves their business, not the other way around.",
-      },
-      caseStudiesSection: {
-        eyebrow: "Case Studies",
-        heading: "Real results from real partnerships",
-        ctaLabel: "View case study",
-      },
-      testimonialsSection: { heading: "What people have to say" },
-      wizard: {
-        eyebrow: "CUSTOM Strategy",
-        heading: "Discover\nyour tailored solution",
-        optionsSubtitle: "Select the option that best describes your situation",
-        challengeTitle: "What's your primary business challenge?",
-        timelineTitle: "What's your preferred timeline?",
-        teamTitle: "What's your team size?",
-        budgetTitle: "What's your budget range?",
-        connectTitle: "Let's connect",
-        connectSubtitle:
-          "Share your details to receive your personalized recommendation",
-      },
-      seo: {
-        title: "ATCON — A trusted tech partner for business-led innovation",
-        description:
-          "We partner with ambitious businesses to remove complexity, automate intelligently, and build scalable digital systems for long-term growth.",
-      },
-    },
-  });
-  console.log("global   home-page");
+    });
+    console.log("global   home-page");
+  }
 
   // ---------- career page ----------
   const valueImages = [
@@ -512,139 +564,145 @@ async function run() {
     });
   }
 
-  await payload.updateGlobal({
-    slug: "career-page",
-    draft: false,
-    data: {
-      _status: "published",
-      hero: {
-        title: "Work With People Who Solve Real Problems.",
-        subtitle:
-          "We are a collective of senior experts, builders, and problem solvers — working together to deliver real outcomes for our clients.",
-        primaryCta: { label: "Join Us", href: "#lets-connect" },
-        secondaryCta: { label: "See Opportunities", href: "#opportunities" },
-      },
-      orbitalEyebrow: "WHO WE ARE",
-      orbitalHeading: "Builders, operators and advisors who execute",
-      orbitalPills: [
-        { label: "Business and technology experts" },
-        { label: "Network of experienced professionals" },
-        { label: "Not a traditional company." },
-        { label: "Ownership-driven mindset" },
-      ],
-      traitsHeading: "We collaborate with professionals who",
-      traitsIntro: "This is not for everyone and that’s intentional.",
-      traitCards,
-      audiencesHeading: "Who we work with",
-      audienceCards,
-      valueItems,
-      benefitsHeading: "What you get",
-      benefits: [
-        { text: "A network of like-minded professionals" },
-        { text: "A global and flexible working environment" },
-        { text: "Impactful work on vital challenges." },
-      ],
-      waysHeading: "Ways to work with us",
-      waysSubtitle:
-        "We don’t hire for volume.\nWe bring in the right people when it matters.",
-      waysPhoto,
-      wayItems: [
-        {
-          title: "Join the Core Team",
-          description: "For those who want to build long-term with us.",
+  if (await shouldFill("career-page", "career_page", "hero_title")) {
+    await payload.updateGlobal({
+      slug: "career-page",
+      draft: false,
+      data: {
+        _status: "published",
+        hero: {
+          title: "Work With People Who Solve Real Problems.",
+          subtitle:
+            "We are a collective of senior experts, builders, and problem solvers — working together to deliver real outcomes for our clients.",
+          primaryCta: { label: "Join Us", href: "#lets-connect" },
+          secondaryCta: { label: "See Opportunities", href: "#opportunities" },
         },
-        {
-          title: "Collaborate as an Expert",
+        orbitalEyebrow: "WHO WE ARE",
+        orbitalHeading: "Builders, operators and advisors who execute",
+        orbitalPills: [
+          { label: "Business and technology experts" },
+          { label: "Network of experienced professionals" },
+          { label: "Not a traditional company." },
+          { label: "Ownership-driven mindset" },
+        ],
+        traitsHeading: "We collaborate with professionals who",
+        traitsIntro: "This is not for everyone and that’s intentional.",
+        traitCards,
+        audiencesHeading: "Who we work with",
+        audienceCards,
+        valueItems,
+        benefitsHeading: "What you get",
+        benefits: [
+          { text: "A network of like-minded professionals" },
+          { text: "A global and flexible working environment" },
+          { text: "Impactful work on vital challenges." },
+        ],
+        waysHeading: "Ways to work with us",
+        waysSubtitle:
+          "We don’t hire for volume.\nWe bring in the right people when it matters.",
+        waysPhoto,
+        wayItems: [
+          {
+            title: "Join the Core Team",
+            description: "For those who want to build long-term with us.",
+          },
+          {
+            title: "Collaborate as an Expert",
+            description:
+              "For specialists who partner with us on specific challenges.",
+          },
+          {
+            title: "Partner With Us",
+            description: "For companies and allies we team up with.",
+          },
+        ],
+        oppsHeading: "Current opportunities",
+        oppsSubtitle:
+          "We don’t hire for volume.\nWe bring in the right people when it matters.",
+        connectEyebrow: "CUSTOM STRATEGY",
+        connectHeading: "Discover\nyour tailored solution",
+        formHeading: "Let's connect",
+        formNote:
+          "Opportunities evolve! If you didn’t find a match above, send us your resume and stay on our radar at careers@atconglobal.com",
+        formEmail: "careers@atconglobal.com",
+        formSubmitLabel: "Send Application",
+        seo: {
+          title: "Careers — ATCON",
           description:
-            "For specialists who partner with us on specific challenges.",
+            "Work with people who solve real problems. A collective of senior experts, builders, and problem solvers.",
         },
-        {
-          title: "Partner With Us",
-          description: "For companies and allies we team up with.",
-        },
-      ],
-      oppsHeading: "Current opportunities",
-      oppsSubtitle:
-        "We don’t hire for volume.\nWe bring in the right people when it matters.",
-      connectEyebrow: "CUSTOM STRATEGY",
-      connectHeading: "Discover\nyour tailored solution",
-      formHeading: "Let's connect",
-      formNote:
-        "Opportunities evolve! If you didn’t find a match above, send us your resume and stay on our radar at careers@atconglobal.com",
-      formEmail: "careers@atconglobal.com",
-      formSubmitLabel: "Send Application",
-      seo: {
-        title: "Careers — ATCON",
-        description:
-          "Work with people who solve real problems. A collective of senior experts, builders, and problem solvers.",
       },
-    },
-  });
-  console.log("global   career-page");
+    });
+    console.log("global   career-page");
+  }
 
   // ---------- contact + insights pages (full editable defaults) ----------
-  await payload.updateGlobal({
-    slug: "contact-page",
-    draft: false,
-    data: {
-      _status: "published",
-      hero: {
-        title: "Let’s talk about what’s next.",
-        subtitle:
-          "Share your challenge and we’ll outline how we can help — no hard sell, just a clear conversation.",
+  if (await shouldFill("contact-page", "contact_page", "hero_title")) {
+    await payload.updateGlobal({
+      slug: "contact-page",
+      draft: false,
+      data: {
+        _status: "published",
+        hero: {
+          title: "Let’s talk about what’s next.",
+          subtitle:
+            "Share your challenge and we’ll outline how we can help — no hard sell, just a clear conversation.",
+        },
+        intro: {
+          eyebrow: "Who we work with",
+          heading:
+            "Built for growth focused organizations ready for structured transformation.",
+          body: "From enterprise teams to ambitious scale-ups, we partner where technology and business direction need to meet.",
+        },
+        form: {
+          heading: "Share your challenge.",
+          submitLabel: "Send Inquiry",
+          successTitle: "Thanks — we’ll be in touch.",
+          successBody:
+            "A senior Atcon teammate will review your note and respond shortly.",
+        },
+        seo: {
+          title: "Contact — ATCON",
+          description:
+            "Get in touch with Atcon. Share your challenge and start a conversation with a senior tech partner.",
+        },
       },
-      intro: {
-        eyebrow: "Who we work with",
-        heading:
-          "Built for growth focused organizations ready for structured transformation.",
-        body: "From enterprise teams to ambitious scale-ups, we partner where technology and business direction need to meet.",
+    });
+    console.log("global   contact-page");
+  }
+  if (await shouldFill("insights-page", "insights_page", "hero_title")) {
+    await payload.updateGlobal({
+      slug: "insights-page",
+      draft: false,
+      data: {
+        _status: "published",
+        hero: {
+          title: "Expert Insights That Drive Innovation and Progress",
+          subtitle:
+            "Discover expert perspectives to spark ideas and strengthen your expertise",
+        },
+        newsletter: {
+          heading: "Stay Informed",
+          lead: "Get our latest insights on AI, digital transformation, and technology strategy delivered monthly.",
+          placeholder: "your.email@company.com",
+          submitLabel: "Subscribe",
+          note: "No spam. Unsubscribe anytime.",
+        },
+        resources: {
+          eyebrow: "RESOURCES",
+          heading: "Explore Our Resources",
+          lead: "Dive deeper into insights, tools, and guides to help you navigate the digital landscape",
+          cardCta: "Download",
+        },
+        seo: {
+          title: "Insights",
+          description:
+            "Sharper thinking for the AI-native enterprise. Articles, guides, and tools on AI, digital transformation, and technology strategy from Atcon.",
+        },
       },
-      form: {
-        heading: "Share your challenge.",
-        submitLabel: "Send Inquiry",
-        successTitle: "Thanks — we’ll be in touch.",
-        successBody:
-          "A senior Atcon teammate will review your note and respond shortly.",
-      },
-      seo: {
-        title: "Contact — ATCON",
-        description:
-          "Get in touch with Atcon. Share your challenge and start a conversation with a senior tech partner.",
-      },
-    },
-  });
-  console.log("global   contact-page");
-  await payload.updateGlobal({
-    slug: "insights-page",
-    draft: false,
-    data: {
-      _status: "published",
-      hero: {
-        title: "Expert Insights That Drive Innovation and Progress",
-        subtitle:
-          "Discover expert perspectives to spark ideas and strengthen your expertise",
-      },
-      newsletter: {
-        heading: "Stay Informed",
-        lead: "Get our latest insights on AI, digital transformation, and technology strategy delivered monthly.",
-        placeholder: "your.email@company.com",
-        submitLabel: "Subscribe",
-        note: "No spam. Unsubscribe anytime.",
-      },
-      resources: {
-        eyebrow: "RESOURCES",
-        heading: "Explore Our Resources",
-        lead: "Dive deeper into insights, tools, and guides to help you navigate the digital landscape",
-        cardCta: "Download",
-      },
-      seo: {
-        title: "Insights",
-        description:
-          "Sharper thinking for the AI-native enterprise. Articles, guides, and tools on AI, digital transformation, and technology strategy from Atcon.",
-      },
-    },
-  });
-  console.log("global   insights-page");
+    });
+    console.log("global   insights-page");
+  }
 
   // ---------- testimonials (home "What people have to say" slider) ----------
   // Production Framer had a multi-card carousel; seed more than one so the
@@ -804,7 +862,9 @@ async function run() {
   // Privacy policy — same content as scripts/seed-privacy.ts so one master
   // bootstrap fills the global without a second CLI command.
   const { seedPrivacyPolicy } = await import("./seed-privacy-lib");
-  await seedPrivacyPolicy(payload);
+  if (await shouldFill("privacy-policy", "privacy_policy", "title")) {
+    await seedPrivacyPolicy(payload);
+  }
 
   // Insights articles (covers + body sections) — same set as seed-all-insights.
   // Without this the /insights grid is mostly empty after a clean bootstrap.
@@ -813,10 +873,33 @@ async function run() {
   await seedAllInsights(payload);
 
   console.log("done");
-  process.exit(0);
+  return { filled, kept };
 }
 
-run().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+/**
+ * Post-deploy entry point for the page globals (home, career, contact, insights,
+ * site settings). Migrating from v2 creates these tables empty, so the site
+ * renders code fallbacks with no imagery until they are filled.
+ *
+ * `onlyIfEmpty` (the default over HTTP) makes this safe to leave in the deploy:
+ * the globals are written once, and after that editors own them.
+ */
+export async function seedSiteContent(
+  payload: Payload,
+  { onlyIfEmpty = true }: { onlyIfEmpty?: boolean } = {},
+): Promise<{ seeded: boolean; filled: string[]; kept: string[] }> {
+  const { filled, kept } = await run(payload, { onlyIfEmpty });
+  return { seeded: filled.length > 0, filled, kept };
+}
+
+// CLI use: `npm run seed`. Skipped when imported by the API route. Matched on
+// the exact filename so sibling scripts (seed-jobs, seed-privacy) never trigger
+// the full bootstrap.
+if (/[/\\]seed\.(ts|js)$/.test(process.argv[1] ?? "")) {
+  run()
+    .then(() => process.exit(0))
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
+}

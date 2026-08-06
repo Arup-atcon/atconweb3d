@@ -36,6 +36,8 @@ export default function LivePreviewTabView(props: DocumentViewClientProps) {
     // "responsive" mode. Responsive relies on measuring the device frame via
     // ResizeObserver, which often reports a near-zero box when layout is still
     // settling — surfaces as "7 × 7" in the toolbar. Desktop has fixed pixels.
+    // Editors can still switch Desktop / Laptop / Tablet / Mobile freely after;
+    // this only picks the initial frame, and we never rewrite those sizes.
     setBreakpoint("desktop");
   }, [isLivePreviewEnabled, setIsLivePreviewing, setBreakpoint]);
 

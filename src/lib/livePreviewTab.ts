@@ -26,7 +26,9 @@
  */
 import type { EditConfigWithoutRoot, LivePreviewConfig } from "payload";
 
-/** The device presets shown in the Live Preview toolbar. Shared by every entity. */
+/** The device presets shown in the Live Preview toolbar. Shared by every entity.
+ *  Width/height are applied by Payload’s DeviceContainer only — admin chrome
+ *  must never overwrite those sizes (see AdminEnhancements). */
 export const livePreviewBreakpoints: NonNullable<
   LivePreviewConfig["breakpoints"]
 > = [
