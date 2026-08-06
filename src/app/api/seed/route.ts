@@ -35,12 +35,21 @@ export async function POST(req: Request) {
   }
 
   let mode: "fill-missing" | "upsert" = "fill-missing";
+  let target: "insights" | "site" | "all" = "insights";
   try {
     const body = (await req.json().catch(() => ({}))) as {
       mode?: string;
+      target?: string;
     };
     if (body.mode === "upsert" || body.mode === "fill-missing") {
       mode = body.mode;
+    }
+    if (
+      body.target === "site" ||
+      body.target === "all" ||
+      body.target === "insights"
+    ) {
+      target = body.target;
     }
   } catch {
     // empty body is fine
@@ -49,15 +58,37 @@ export async function POST(req: Request) {
   try {
     // Dynamic import keeps the seed module (and sharp/fs) out of cold paths
     // that don't import this route.
-    const { seedAllInsights } =
-      await import("../../../../scripts/seed-all-insights");
     const payload = await getPayload({ config });
-    const result = await seedAllInsights(payload, { mode });
+
+    // Page globals (home, career, contact, insights, site settings). A v2 → v3
+    // migration leaves these tables empty, so the site falls back to code
+    // defaults with no imagery until they are filled. Written only when empty,
+    // so editor changes are never overwritten.
+    let site: { seeded: boolean; reason?: string } | undefined;
+    if (target === "site" || target === "all") {
+      const { seedSiteContent } = await import("../../../../scripts/seed");
+      site = await seedSiteContent(payload, { onlyIfEmpty: mode !== "upsert" });
+    }
+
+    let insights:
+      | Awaited<
+          ReturnType<
+            typeof import("../../../../scripts/seed-all-insights").seedAllInsights
+          >
+        >
+      | undefined;
+    if (target === "insights" || target === "all") {
+      const { seedAllInsights } =
+        await import("../../../../scripts/seed-all-insights");
+      insights = await seedAllInsights(payload, { mode });
+    }
+
     return NextResponse.json({
       ok: true,
-      collection: "insights",
+      target,
       note: "Content written through Payload CMS Local API (editable in /admin). Not hardcoded on the website.",
-      ...result,
+      site,
+      ...(insights ?? {}),
     });
   } catch (err) {
     const e = err as Error;

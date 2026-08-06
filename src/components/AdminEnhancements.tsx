@@ -9,14 +9,17 @@ import { useEffect } from "react";
  *  1. Password show/hide on login fields
  *  2. Friendlier slug field copy
  *  3. Strip leftover training tip DOM
- *  4. Live-preview: resizable form|preview split + scale-to-fit the device
- *     frame so Desktop 1280×800 is fully visible (not a clipped strip)
+ *  4. Live Preview: optional resizable form|preview split (CSS vars only)
  *
- * Guard rails vs previous freeze:
- *  - No 1.2s polling
- *  - Never rewrite live-preview width/height form values
- *  - ResizeObserver only (not a body MutationObserver storm)
- *  - Debounced one-shot DOM work
+ * What we deliberately do NOT do (past bugs):
+ *  - Never rewrite iframe / device-frame width, height, or transform
+ *  - Never "scale-to-fit" every breakpoint to the pane width (made Desktop /
+ *    Laptop / Tablet / Mobile all look the same size)
+ *  - Never force live-preview width/height form field values
+ *  - No attribute-level MutationObserver on style (fights React re-renders)
+ *
+ * Payload’s DeviceContainer owns Desktop 1280 / Laptop 1024 / Tablet 768 /
+ * Mobile 390. Editors must see those real viewports for responsiveness.
  */
 export default function AdminEnhancements({
   children,
@@ -100,7 +103,7 @@ export default function AdminEnhancements({
         .forEach((el) => el.remove());
     };
 
-    /* ── Live preview split + fit ───────────────────────────────────────── */
+    /* ── Live preview form|preview split only (CSS variables) ───────────── */
 
     const LP_SPLIT_KEY = "atcon-lp-form-pct";
     const clampPct = (n: number) => Math.min(70, Math.max(28, n));
@@ -125,58 +128,33 @@ export default function AdminEnhancements({
     try {
       const saved = Number(localStorage.getItem(LP_SPLIT_KEY));
       if (saved >= 28 && saved <= 70) applySplitPct(saved);
-      else applySplitPct(38); // more room for preview by default
+      else applySplitPct(38);
     } catch {
       applySplitPct(38);
     }
 
-    /** Scale device frame to fit pane width so Desktop 1280 isn’t half-cut. */
-    const fitLivePreview = () => {
+    /**
+     * One-time cleanup of leftover locks from an earlier fitLivePreview that
+     * set [data-atcon-lp-scaled] + fixed width/height. Never clear Payload’s
+     * own width/height (needed for device breakpoints) or its zoom transform
+     * on the iframe.
+     */
+    let didLegacyCleanup = false;
+    const clearLegacyDeviceLocks = () => {
+      if (didLegacyCleanup) return;
+      didLegacyCleanup = true;
       document
-        .querySelectorAll<HTMLElement>(".live-preview-window__main")
-        .forEach((main) => {
-          const iframe =
-            main.querySelector<HTMLIFrameElement>("iframe") ||
-            main.querySelector<HTMLIFrameElement>(".live-preview-iframe");
-          if (!iframe) return;
-
-          // Prefer Payload’s device stage (direct flex child), else the iframe host
-          const stage =
-            (iframe.closest(".iframe-loader") as HTMLElement | null) ||
-            (iframe.parentElement as HTMLElement | null) ||
-            iframe;
-
-          const pad = 24;
-          const avail = Math.max(0, main.clientWidth - pad);
-          const deviceW =
-            Number(iframe.getAttribute("width")) ||
-            iframe.offsetWidth ||
-            Number(getComputedStyle(iframe).width.replace("px", "")) ||
-            1280;
-          const deviceH =
-            Number(iframe.getAttribute("height")) ||
-            iframe.offsetHeight ||
-            Number(getComputedStyle(iframe).height.replace("px", "")) ||
-            800;
-
-          if (avail < 80 || deviceW < 80) return;
-
-          const scale = Math.min(1, avail / deviceW);
-          stage.dataset.atconLpScaled = "1";
-          stage.style.transformOrigin = "top left";
-          stage.style.transform = `scale(${scale})`;
-          // Collapse the scaled-away box so the pane height/width stay tight
-          stage.style.width = `${deviceW}px`;
-          if (deviceH > 0) stage.style.height = `${deviceH}px`;
-          const parent = stage.parentElement;
-          if (parent && parent !== main) {
-            parent.style.width = `${Math.round(deviceW * scale)}px`;
-            parent.style.height = `${Math.round(deviceH * scale)}px`;
-            parent.style.overflow = "hidden";
-          }
-          // Keep main scrollable when height still exceeds the pane
-          main.style.justifyContent = "flex-start";
-          main.style.alignItems = "flex-start";
+        .querySelectorAll<HTMLElement>("[data-atcon-lp-scaled='1']")
+        .forEach((el) => {
+          el.style.transform = "";
+          el.style.transformOrigin = "";
+          el.style.marginRight = "";
+          el.style.marginBottom = "";
+          el.style.width = "";
+          el.style.height = "";
+          el.style.overflow = "";
+          delete el.dataset.atconLpScaled;
+          delete el.dataset.atconLpLock;
         });
     };
 
@@ -190,7 +168,6 @@ export default function AdminEnhancements({
             ".live-preview-window--is-live-previewing",
           ) as HTMLElement | null;
 
-          // Preview off: remove resizer + split class so form is full width
           if (!lp) {
             wrap.classList.remove("atcon-lp-split");
             wrap
@@ -224,7 +201,6 @@ export default function AdminEnhancements({
             const rect = wrap.getBoundingClientRect();
             if (rect.width < 40) return;
             applySplitPct(((e.clientX - rect.left) / rect.width) * 100);
-            fitLivePreview();
           };
           const onPointerUp = (e: PointerEvent) => {
             if (!dragging) return;
@@ -235,7 +211,6 @@ export default function AdminEnhancements({
               /* ignore */
             }
             document.body.classList.remove("atcon-lp-resizing");
-            fitLivePreview();
           };
           const onKey = (e: KeyboardEvent) => {
             const cur = Number(
@@ -245,11 +220,9 @@ export default function AdminEnhancements({
             );
             if (e.key === "ArrowLeft") {
               applySplitPct(cur - 2);
-              fitLivePreview();
               e.preventDefault();
             } else if (e.key === "ArrowRight") {
               applySplitPct(cur + 2);
-              fitLivePreview();
               e.preventDefault();
             }
           };
@@ -259,53 +232,38 @@ export default function AdminEnhancements({
           resizer.addEventListener("pointerup", onPointerUp);
           resizer.addEventListener("pointercancel", onPointerUp);
           resizer.addEventListener("keydown", onKey);
-          resizer.addEventListener("dblclick", () => {
-            applySplitPct(38);
-            fitLivePreview();
-          });
+          resizer.addEventListener("dblclick", () => applySplitPct(38));
         });
-    };
-
-    const ro = new ResizeObserver(() => {
-      fitLivePreview();
-    });
-    ro.observe(document.documentElement);
-
-    const attachMainObservers = () => {
-      document
-        .querySelectorAll(".live-preview-window__main")
-        .forEach((el) => ro.observe(el));
     };
 
     const runLightPass = () => {
       scanPasswordInputs();
       friendlySlugHints();
       stripEditGuides();
+      clearLegacyDeviceLocks();
       ensureSplitHandle();
-      attachMainObservers();
-      fitLivePreview();
     };
 
     runLightPass();
 
-    // Debounced childList observer — not continuous style thrash
+    // childList only — do not re-enter on every style attribute Payload writes
+    // when the editor switches Desktop → Laptop → Mobile.
     let debounceTimer: number | null = null;
     const observer = new MutationObserver(() => {
       if (debounceTimer != null) window.clearTimeout(debounceTimer);
       debounceTimer = window.setTimeout(() => {
         debounceTimer = null;
+        // After navigation/remount, allow cleanup of any new scaled marks
+        // if a stale admin tab had them (rare).
+        didLegacyCleanup = false;
         runLightPass();
       }, 200);
     });
     observer.observe(document.body, { childList: true, subtree: true });
 
-    window.addEventListener("resize", fitLivePreview);
-
     return () => {
       observer.disconnect();
-      ro.disconnect();
       if (debounceTimer != null) window.clearTimeout(debounceTimer);
-      window.removeEventListener("resize", fitLivePreview);
     };
   }, []);
 

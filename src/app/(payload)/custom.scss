@@ -5081,9 +5081,15 @@ input[name="live-preview-height"]::-webkit-inner-spin-button {
 iframe.live-preview-iframe,
 iframe.iframe-loader__iframe,
 #live-preview-iframe {
-  /* No min-width: 1280 device scale uses true device size + CSS scale */
+  /* Fill Payload’s device frame (Desktop 1280, Laptop 1024, Mobile 390…).
+     Never set a fixed min-width — that freezes every breakpoint to one size.
+     Do not force transform — Payload zoom uses transform: scale() here. */
+  width: 100% !important;
+  height: 100% !important;
   min-width: 0 !important;
   min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
   background: #fff !important;
   border: 1px solid rgba(1, 13, 29, 0.1) !important;
   border-radius: 8px !important;
@@ -5093,14 +5099,26 @@ iframe.iframe-loader__iframe,
   opacity: 1 !important;
 }
 
-/* Device stage: left origin so fit-scale aligns cleanly */
+/*
+ * Device frame chain (outer → frame with inline NNpx from Payload → iframe).
+ * Only min-width:0 for flex overflow; never rewrite width/height/transform —
+ * those are how Desktop/Laptop/Tablet/Mobile switching works.
+ */
 .live-preview-window__main > div {
   min-width: 0 !important;
   min-height: 0 !important;
-  transform-origin: top left;
+  max-width: none !important;
 }
+.live-preview-window__main .iframe-loader,
 .live-preview-window__main .iframe-loader__container {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
   min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  /* Keep Payload zoom / layout control on the iframe and device frame. */
+  box-sizing: border-box !important;
 }
 
 /* Form half when live preview is open — width driven by --atcon-form-pct
@@ -5183,36 +5201,63 @@ body:has(.live-preview-window--is-live-previewing) {
   .field-type {
     max-width: none !important;
   }
-  .render-fields input[type="text"]:not([id*="react-select"]),
-  .render-fields input[type="email"],
-  .render-fields input[type="url"],
-  .render-fields input[type="password"],
-  .render-fields input[type="number"],
-  .render-fields input[type="tel"],
-  .render-fields textarea,
-  .render-fields select:not([class*="rs__"]),
-  .render-fields .rs__control,
-  .field-type input[type="text"]:not([id*="react-select"]),
-  .field-type input[type="email"],
-  .field-type input[type="url"],
-  .field-type input[type="password"],
-  .field-type input[type="number"],
-  .field-type input[type="tel"],
-  .field-type textarea,
-  .field-type select:not([class*="rs__"]),
-  .field-type .rs__control {
+  /* Only form fields — never Live Preview toolbar WxH / zoom inputs. */
+  .document-fields
+    .render-fields
+    input[type="text"]:not([id*="react-select"]):not(.toolbar-input):not(
+      [name="live-preview-width"]
+    ):not([name="live-preview-height"]),
+  .document-fields .render-fields input[type="email"],
+  .document-fields .render-fields input[type="url"],
+  .document-fields .render-fields input[type="password"],
+  .document-fields
+    .render-fields
+    input[type="number"]:not(.toolbar-input):not(
+      [name="live-preview-width"]
+    ):not([name="live-preview-height"]),
+  .document-fields .render-fields input[type="tel"],
+  .document-fields .render-fields textarea,
+  .document-fields .render-fields select:not([class*="rs__"]),
+  .document-fields .render-fields .rs__control,
+  .document-fields
+    .field-type
+    input[type="text"]:not([id*="react-select"]):not(.toolbar-input):not(
+      [name="live-preview-width"]
+    ):not([name="live-preview-height"]),
+  .document-fields .field-type input[type="email"],
+  .document-fields .field-type input[type="url"],
+  .document-fields .field-type input[type="password"],
+  .document-fields
+    .field-type
+    input[type="number"]:not(.toolbar-input):not(
+      [name="live-preview-width"]
+    ):not([name="live-preview-height"]),
+  .document-fields .field-type input[type="tel"],
+  .document-fields .field-type textarea,
+  .document-fields .field-type select:not([class*="rs__"]),
+  .document-fields .field-type .rs__control {
     max-width: 100% !important;
     width: 100% !important;
   }
 
   /* Live-preview width:100% must never crush select chips */
-  .render-fields .rs__control input,
-  .field-type .rs__control input,
-  .render-fields input[id*="react-select"],
-  .field-type input[id*="react-select"] {
+  .document-fields .render-fields .rs__control input,
+  .document-fields .field-type .rs__control input,
+  .document-fields .render-fields input[id*="react-select"],
+  .document-fields .field-type input[id*="react-select"] {
     width: auto !important;
     max-width: none !important;
     min-width: 2px !important;
+  }
+
+  /* Device toolbar is outside the form — belt-and-braces in case it nests. */
+  .live-preview-window input.toolbar-input,
+  .live-preview-window input[name="live-preview-width"],
+  .live-preview-window input[name="live-preview-height"],
+  .live-preview-toolbar input {
+    width: 56px !important;
+    max-width: 56px !important;
+    min-width: 56px !important;
   }
 }
 
@@ -5293,10 +5338,8 @@ body.atcon-lp-resizing iframe {
   max-height: 100vh !important;
 }
 
-/* Scale-to-fit is applied in JS; keep the stage from blowing the pane open. */
-.live-preview-window__main [data-atcon-lp-scaled="1"] {
-  will-change: transform;
-}
+/* Scroll the preview canvas when Desktop 1280 is wider than the pane —
+   do not scale the device frame down (that hid real media-query differences). */
 .live-preview-window__main {
   overflow: auto !important;
 }

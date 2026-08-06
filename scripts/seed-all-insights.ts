@@ -776,6 +776,43 @@ export type SeedInsightsOptions = {
   mode?: "fill-missing" | "upsert";
 };
 
+/**
+ * Finds an existing article by slug, including rows the query layer cannot see.
+ *
+ * Articles created before drafts/versions existed (the v2 schema) can have
+ * `_status` NULL and no row in `_insights_v`, so `find` returns nothing for them
+ * even with `draft: true`. Creating over one then trips the unique slug and
+ * Payload reports "The following field is invalid: slug" — which is exactly how
+ * the production seed failed. `slug` is unique and indexed, so falling back to a
+ * direct lookup by slug is safe and exact.
+ */
+async function findInsightBySlug(payload: any, slug: string) {
+  const found = await payload.find({
+    collection: "insights",
+    where: { slug: { equals: slug } },
+    limit: 1,
+    draft: true,
+    overrideAccess: true,
+  });
+  if (found.docs[0]) return found.docs[0];
+
+  const rows = await payload.db.pool
+    ?.query('SELECT "id" FROM "insights" WHERE "slug" = $1 LIMIT 1', [slug])
+    .catch(() => null);
+  const legacyId = rows?.rows?.[0]?.id;
+  if (legacyId == null) return null;
+
+  console.log(`  found legacy row for ${slug} (id ${legacyId}) outside drafts`);
+  return await payload
+    .findByID({
+      collection: "insights",
+      id: legacyId,
+      draft: true,
+      overrideAccess: true,
+    })
+    .catch(() => ({ id: legacyId }));
+}
+
 async function upsertInsight(
   payload: any,
   seed: ArticleSeed,
@@ -807,16 +844,10 @@ async function upsertInsight(
     _status: "published",
   };
 
-  const existing = await payload.find({
-    collection: "insights",
-    where: { slug: { equals: seed.slug } },
-    limit: 1,
-    draft: true,
-    overrideAccess: true,
-  });
+  const existingDoc = await findInsightBySlug(payload, seed.slug);
 
-  if (existing.docs[0]) {
-    const doc = existing.docs[0] as { id: number | string; body?: unknown };
+  if (existingDoc) {
+    const doc = existingDoc as { id: number | string; body?: unknown };
     const bodyLen = Array.isArray(doc.body) ? doc.body.length : 0;
     if (mode === "fill-missing" && bodyLen > 0) {
       console.log(
