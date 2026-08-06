@@ -1,10 +1,35 @@
 import { NextResponse } from "next/server";
-import { readFile, readdir } from "fs/promises";
+import { readFile } from "fs/promises";
 import path from "path";
 import { Pool, type PoolClient } from "pg";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
+
+/**
+ * Canonical v3 migration order — MUST match `src/migrations/index.ts`.
+ *
+ * Do not readdir the migrations folder: Azure zip deploys leave orphaned v2
+ * migration files on disk, which pollutes the queue and confuses the ledger.
+ */
+const CANONICAL_MIGRATIONS = [
+  "20260804_085417_initial",
+  "20260804_170000_home_page_fidelity_fields",
+  "20260804_200000_seo_fields",
+  "20260806_120000_cms_content_gap_fields",
+] as const;
+
+/** Tables that only exist after a real v3 base (home global rewrite). */
+const V3_BASE_TABLES = [
+  "home_page",
+  "home_page_problems_items",
+  "home_page_services_cards",
+  "home_page_impact_stats",
+  "career_page",
+  "contact_page",
+  "insights_page",
+  "privacy_policy",
+] as const;
 
 const MIGRATIONS_TABLE = `
   CREATE TABLE IF NOT EXISTS payload_migrations (
@@ -16,28 +41,25 @@ const MIGRATIONS_TABLE = `
   )
 `;
 
-/** Body of `export async function up(...) { ... }`. */
 const UP_FUNCTION_REGEX =
   /export async function up[\s\S]*?\{([\s\S]*?)\n\}\s*(?:\n|export async function down|$)/;
 
-/**
- * Postgres errors that mean “object already there” — expected when applying a
- * regenerated v3 initial migration against a live v2 production schema that
- * already has the same enums/tables/columns.
- */
-const IDEMPOTENT_CODES = new Set([
-  "42710", // duplicate_object (type, constraint, …)
-  "42P07", // duplicate_table
+/** Errors that mean “object already present” during an idempotent CREATE/ADD. */
+const ALREADY_EXISTS_CODES = new Set([
+  "42710", // duplicate_object
+  "42P07", // duplicate_table / relation (incl. some indexes)
   "42701", // duplicate_column
   "42723", // duplicate_function
-  "42P16", // invalid_table_definition sometimes used for existing membership
-  "23505", // unique_violation (e.g. re-insert seed row) — rare in DDL
+  "23505", // unique_violation
 ]);
 
-/**
- * Extract raw SQL from every `db.execute(sql\`...\`)` and
- * `db.execute(sql.raw(\`...\`))` call in the up() function.
- */
+/** Errors safe to ignore on DROP / destructive cleanup only. */
+const MISSING_OBJECT_CODES = new Set([
+  "42P01", // undefined_table
+  "42703", // undefined_column
+  "42704", // undefined_object
+]);
+
 function extractSqlBlocks(upBody: string): string[] {
   const blocks: string[] = [];
   for (const m of upBody.matchAll(
@@ -51,12 +73,6 @@ function extractSqlBlocks(upBody: string): string[] {
   return blocks;
 }
 
-/**
- * Split a SQL template block into single statements so one already-exists
- * CREATE TYPE cannot abort a whole multi-hundred-line migration block.
- *
- * Dollar-quoted bodies (`$$…$$` / `$tag$…$tag$`) are preserved as one unit.
- */
 function splitSqlStatements(block: string): string[] {
   const stmts: string[] = [];
   let current = "";
@@ -76,7 +92,6 @@ function splitSqlStatements(block: string): string[] {
       continue;
     }
 
-    // Start of dollar quote: $tag$ or $$
     if (block[i] === "$") {
       const m = block.slice(i).match(/^\$[A-Za-z_][A-Za-z0-9_]*\$|^\$\$/);
       if (m) {
@@ -104,16 +119,61 @@ function splitSqlStatements(block: string): string[] {
   return stmts;
 }
 
-function isIdempotentError(err: unknown): boolean {
-  const e = err as { code?: string; message?: string };
-  if (e.code && IDEMPOTENT_CODES.has(e.code)) return true;
-  const msg = (e.message ?? "").toLowerCase();
+function isDropLike(stmt: string): boolean {
   return (
+    /^\s*DROP\b/i.test(stmt) || /^\s*ALTER\s+TABLE\b[\s\S]*\bDROP\b/i.test(stmt)
+  );
+}
+
+function isIdempotentError(err: unknown, stmt: string): boolean {
+  const e = err as { code?: string; message?: string };
+  const code = e.code ?? "";
+  const msg = (e.message ?? "").toLowerCase();
+
+  if (ALREADY_EXISTS_CODES.has(code)) return true;
+  if (
     msg.includes("already exists") ||
     msg.includes("duplicate key") ||
-    // Postgres when ADD CONSTRAINT name collides
     msg.includes("multiple primary keys")
+  ) {
+    return true;
+  }
+
+  // Only ignore missing objects when dropping something that might not exist yet.
+  if (MISSING_OBJECT_CODES.has(code) && isDropLike(stmt)) return true;
+  if (
+    isDropLike(stmt) &&
+    (msg.includes("does not exist") || msg.includes("undefined"))
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+async function tableExists(
+  client: PoolClient,
+  table: string,
+): Promise<boolean> {
+  const { rows } = await client.query<{ exists: boolean }>(
+    `SELECT EXISTS (
+       SELECT 1 FROM information_schema.tables
+       WHERE table_schema = 'public' AND table_name = $1
+     ) AS exists`,
+    [table],
   );
+  return Boolean(rows[0]?.exists);
+}
+
+/**
+ * True when production is still on a v2-ish base (or partial adopt) and is
+ * missing the v3 home_page graph that later ALTERs assume.
+ */
+async function v3BaseComplete(client: PoolClient): Promise<boolean> {
+  for (const table of V3_BASE_TABLES) {
+    if (!(await tableExists(client, table))) return false;
+  }
+  return true;
 }
 
 async function runBlockIdempotent(
@@ -121,59 +181,78 @@ async function runBlockIdempotent(
   block: string,
   migrationName: string,
   warnings: string[],
-): Promise<void> {
-  const statements = splitSqlStatements(block);
-  for (const stmt of statements) {
+): Promise<{ ok: number; ignored: number }> {
+  let ok = 0;
+  let ignored = 0;
+  for (const stmt of splitSqlStatements(block)) {
     try {
       await client.query(stmt);
+      ok += 1;
     } catch (err) {
-      if (isIdempotentError(err)) {
+      if (isIdempotentError(err, stmt)) {
+        ignored += 1;
         const e = err as { code?: string; message?: string };
         warnings.push(
-          `${migrationName}: ignored already-exists (${e.code ?? "?"}): ${(
-            e.message ?? ""
-          ).slice(0, 160)}`,
+          `${migrationName}: ignored ${e.code ?? "?"} — ${(e.message ?? "").slice(0, 140)}`,
         );
         continue;
       }
       throw err;
     }
   }
+  return { ok, ignored };
 }
 
-/**
- * Production upgrade: payload_migrations may list only legacy (v2) names while
- * the deploy ships a regenerated v3 `*_initial`. Enums/tables already exist —
- * mark the new initial applied without replaying destructive DDL when the
- * live schema is clearly present.
- */
-async function shouldAdoptInitialMigration(
+async function loadMigrationSql(
+  migrationsDir: string,
+  name: string,
+): Promise<string[]> {
+  const file = `${name}.ts`;
+  const content = await readFile(path.join(migrationsDir, file), "utf-8");
+  const fnMatch = content.match(UP_FUNCTION_REGEX);
+  if (!fnMatch) {
+    throw new Error(`Could not locate up() function in ${file}`);
+  }
+  const sqlBlocks = extractSqlBlocks(fnMatch[1]);
+  if (sqlBlocks.some((b) => /\$\{/.test(b))) {
+    throw new Error(
+      `Migration ${file} contains \${...} interpolation; only literal SQL is supported`,
+    );
+  }
+  if (sqlBlocks.length === 0) {
+    throw new Error(`No db.execute(sql\`...\`) blocks found in ${file}`);
+  }
+  return sqlBlocks;
+}
+
+async function migrationRecorded(
   client: PoolClient,
   name: string,
 ): Promise<boolean> {
-  if (!/_initial$/i.test(name)) return false;
-
-  const { rows } = await client.query<{ ok: boolean }>(`
-    SELECT (
-      EXISTS (
-        SELECT 1 FROM information_schema.tables
-        WHERE table_schema = 'public' AND table_name = 'insights'
-      )
-      AND EXISTS (
-        SELECT 1 FROM pg_type t
-        JOIN pg_namespace n ON n.oid = t.typnamespace
-        WHERE n.nspname = 'public'
-          AND t.typname = 'enum_insights_blocks_heading_level'
-      )
-      AND EXISTS (
-        SELECT 1 FROM information_schema.tables
-        WHERE table_schema = 'public' AND table_name = 'users'
-      )
-    ) AS ok
-  `);
-  return Boolean(rows[0]?.ok);
+  const { rows } = await client.query(
+    "SELECT 1 FROM payload_migrations WHERE name = $1",
+    [name],
+  );
+  return rows.length > 0;
 }
 
+async function recordMigration(
+  client: PoolClient,
+  name: string,
+): Promise<void> {
+  await client.query(
+    `INSERT INTO payload_migrations (name, batch)
+     VALUES ($1, 1)
+     ON CONFLICT (name) DO NOTHING`,
+    [name],
+  );
+}
+
+/**
+ * Bridge path for v2 prod → v3 app:
+ * always *execute* initial SQL idempotently if the v3 base is incomplete,
+ * even when a previous "adopt" already stamped the ledger.
+ */
 export async function POST(req: Request) {
   const auth = req.headers.get("authorization");
   const expected = `Bearer ${process.env.MIGRATE_SECRET ?? ""}`;
@@ -195,7 +274,7 @@ export async function POST(req: Request) {
 
   const applied: string[] = [];
   const skipped: string[] = [];
-  const adopted: string[] = [];
+  const bridged: string[] = [];
   const droppedOnBootstrap: string[] = [];
   const warnings: string[] = [];
 
@@ -222,8 +301,7 @@ export async function POST(req: Request) {
           {
             error:
               "Refusing destructive bootstrap: payload_migrations is empty but content tables already exist. " +
-              "This protects production data. Set ALLOW_MIGRATE_BOOTSTRAP=true only for a disposable empty DB, " +
-              "or restore the correct payload_migrations history first.",
+              "Set ALLOW_MIGRATE_BOOTSTRAP=true only for a disposable empty DB.",
             applied,
             skipped,
           },
@@ -248,132 +326,97 @@ export async function POST(req: Request) {
           await pool.query(`DROP TYPE IF EXISTS "${row.typname}" CASCADE`);
           droppedOnBootstrap.push(`type:${row.typname}`);
         }
-      } else if (!hasContentTables) {
-        warnings.push(
-          "Empty database with no content tables — applying migrations without wipe.",
-        );
       }
     }
 
     const migrationsDir = path.join(process.cwd(), "src/migrations");
-    const files = (await readdir(migrationsDir))
-      .filter((f) => f.endsWith(".ts") && f !== "index.ts")
-      .sort();
+    const client = await pool.connect();
 
-    for (const file of files) {
-      const name = file.replace(/\.ts$/, "");
-      const { rows } = await pool.query(
-        "SELECT 1 FROM payload_migrations WHERE name = $1",
-        [name],
-      );
-      if (rows.length > 0) {
-        skipped.push(name);
-        continue;
-      }
+    try {
+      for (const name of CANONICAL_MIGRATIONS) {
+        const recorded = await migrationRecorded(client, name);
+        const isInitial = name === "20260804_085417_initial";
+        const baseOk = isInitial ? await v3BaseComplete(client) : true;
 
-      const client = await pool.connect();
-      try {
-        // Adopt regenerated initial onto an already-populated production schema.
-        if (await shouldAdoptInitialMigration(client, name)) {
-          await client.query("BEGIN");
-          await client.query(
-            "INSERT INTO payload_migrations (name, batch) VALUES ($1, 1)",
-            [name],
-          );
-          await client.query("COMMIT");
-          adopted.push(name);
-          warnings.push(
-            `${name}: adopted (schema already present from prior deploy) — skipped CREATE of existing objects`,
-          );
+        // Fully applied and schema complete → skip.
+        if (recorded && (!isInitial || baseOk)) {
+          skipped.push(name);
           continue;
         }
 
-        const content = await readFile(path.join(migrationsDir, file), "utf-8");
-        const fnMatch = content.match(UP_FUNCTION_REGEX);
-        if (!fnMatch) {
-          return NextResponse.json(
-            {
-              error: `Could not locate up() function in ${file}`,
-              applied,
-              skipped,
-              adopted,
-              droppedOnBootstrap,
-              warnings,
-            },
-            { status: 500 },
+        // False adopt / incomplete v3 base: re-run initial SQL without reinventing the chain.
+        const mustBridgeInitial = isInitial && (!recorded || !baseOk);
+
+        if (mustBridgeInitial) {
+          warnings.push(
+            recorded
+              ? `${name}: ledger said applied but v3 base incomplete — replaying SQL (idempotent bridge)`
+              : `${name}: applying with idempotent CREATE against existing v2 objects`,
           );
         }
 
-        const sqlBlocks = extractSqlBlocks(fnMatch[1]);
-        const interpolated = sqlBlocks.find((b) => /\$\{/.test(b));
-        if (interpolated) {
-          return NextResponse.json(
-            {
-              error: `Migration ${file} contains a template-literal interpolation \${...} inside sql\`...\`. The custom migrate route only supports literal SQL.`,
-              applied,
-              skipped,
-              adopted,
-              droppedOnBootstrap,
-              warnings,
-            },
-            { status: 500 },
-          );
-        }
-        if (sqlBlocks.length === 0) {
-          return NextResponse.json(
-            {
-              error: `No db.execute(sql\`...\`) / db.execute(sql.raw(\`...\`)) blocks found in ${file}`,
-              applied,
-              skipped,
-              adopted,
-              droppedOnBootstrap,
-              warnings,
-            },
-            { status: 500 },
-          );
-        }
+        const blocks = await loadMigrationSql(migrationsDir, name);
 
         await client.query("BEGIN");
-        for (const block of sqlBlocks) {
-          await runBlockIdempotent(client, block, name, warnings);
-        }
-        await client.query(
-          "INSERT INTO payload_migrations (name, batch) VALUES ($1, 1)",
-          [name],
-        );
-        await client.query("COMMIT");
-        applied.push(name);
-      } catch (err) {
         try {
+          let totalIgnored = 0;
+          for (const block of blocks) {
+            const r = await runBlockIdempotent(client, block, name, warnings);
+            totalIgnored += r.ignored;
+          }
+
+          if (isInitial && !(await v3BaseComplete(client))) {
+            throw new Error(
+              `${name}: still missing v3 base tables after idempotent apply ` +
+                `(need ${V3_BASE_TABLES.join(", ")}). Manual DB inspection required.`,
+            );
+          }
+
+          await recordMigration(client, name);
+          await client.query("COMMIT");
+
+          if (mustBridgeInitial && recorded) {
+            bridged.push(name);
+          } else {
+            applied.push(name);
+          }
+          if (totalIgnored > 0) {
+            warnings.push(
+              `${name}: ${totalIgnored} statement(s) ignored as already-present`,
+            );
+          }
+        } catch (err) {
           await client.query("ROLLBACK");
-        } catch {
-          // connection may already be aborted
+          throw err;
         }
-        throw err;
-      } finally {
-        client.release();
       }
+    } finally {
+      client.release();
     }
 
     return NextResponse.json({
       ok: true,
+      mode: "canonical-v3-bridge",
       applied,
+      bridged,
       skipped,
-      adopted,
       droppedOnBootstrap,
-      warnings,
+      warnings: warnings.slice(0, 80),
+      warningCount: warnings.length,
+      canonical: CANONICAL_MIGRATIONS,
     });
   } catch (err) {
     const e = err as Error & { code?: string };
     return NextResponse.json(
       {
+        ok: false,
         error: e.message,
         code: e.code,
         applied,
+        bridged,
         skipped,
-        adopted,
         droppedOnBootstrap,
-        warnings,
+        warnings: warnings.slice(0, 40),
       },
       { status: 500 },
     );
