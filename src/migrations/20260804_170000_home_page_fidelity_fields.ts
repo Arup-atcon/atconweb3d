@@ -29,46 +29,49 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from "@payloadcms/db-postgres";
  * narrow -> tall. The `down` reverses that mapping.
  */
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+  // Idempotent-friendly: v2→v3 bridge may create base tables then re-run this.
   await db.execute(sql`
-   CREATE TYPE "public"."enum_home_page_services_cards_layout" AS ENUM('wide', 'tall');
-  CREATE TYPE "public"."enum_home_page_services_cards_column" AS ENUM('data', 'scale', 'automate');
-  CREATE TYPE "public"."enum_home_page_services_cards_reveal" AS ENUM('fromLeft', 'fromRight', 'fromUp');
-  CREATE TYPE "public"."enum__home_page_v_version_services_cards_layout" AS ENUM('wide', 'tall');
-  CREATE TYPE "public"."enum__home_page_v_version_services_cards_column" AS ENUM('data', 'scale', 'automate');
-  CREATE TYPE "public"."enum__home_page_v_version_services_cards_reveal" AS ENUM('fromLeft', 'fromRight', 'fromUp');
+   DO $$ BEGIN CREATE TYPE "public"."enum_home_page_services_cards_layout" AS ENUM('wide', 'tall'); EXCEPTION WHEN duplicate_object THEN null; END $$;
+  DO $$ BEGIN CREATE TYPE "public"."enum_home_page_services_cards_column" AS ENUM('data', 'scale', 'automate'); EXCEPTION WHEN duplicate_object THEN null; END $$;
+  DO $$ BEGIN CREATE TYPE "public"."enum_home_page_services_cards_reveal" AS ENUM('fromLeft', 'fromRight', 'fromUp'); EXCEPTION WHEN duplicate_object THEN null; END $$;
+  DO $$ BEGIN CREATE TYPE "public"."enum__home_page_v_version_services_cards_layout" AS ENUM('wide', 'tall'); EXCEPTION WHEN duplicate_object THEN null; END $$;
+  DO $$ BEGIN CREATE TYPE "public"."enum__home_page_v_version_services_cards_column" AS ENUM('data', 'scale', 'automate'); EXCEPTION WHEN duplicate_object THEN null; END $$;
+  DO $$ BEGIN CREATE TYPE "public"."enum__home_page_v_version_services_cards_reveal" AS ENUM('fromLeft', 'fromRight', 'fromUp'); EXCEPTION WHEN duplicate_object THEN null; END $$;
 
-  ALTER TABLE "home_page_problems_items" ADD COLUMN "animation_id" integer;
-  ALTER TABLE "_home_page_v_version_problems_items" ADD COLUMN "animation_id" integer;
+  ALTER TABLE "home_page_problems_items" ADD COLUMN IF NOT EXISTS "animation_id" integer;
+  ALTER TABLE "_home_page_v_version_problems_items" ADD COLUMN IF NOT EXISTS "animation_id" integer;
 
-  ALTER TABLE "home_page_services_cards" ADD COLUMN "layout" "public"."enum_home_page_services_cards_layout";
-  ALTER TABLE "home_page_services_cards" ADD COLUMN "column" "public"."enum_home_page_services_cards_column";
-  ALTER TABLE "home_page_services_cards" ADD COLUMN "reveal" "public"."enum_home_page_services_cards_reveal" DEFAULT 'fromUp';
-  ALTER TABLE "_home_page_v_version_services_cards" ADD COLUMN "layout" "public"."enum__home_page_v_version_services_cards_layout";
-  ALTER TABLE "_home_page_v_version_services_cards" ADD COLUMN "column" "public"."enum__home_page_v_version_services_cards_column";
-  ALTER TABLE "_home_page_v_version_services_cards" ADD COLUMN "reveal" "public"."enum__home_page_v_version_services_cards_reveal" DEFAULT 'fromUp';
+  ALTER TABLE "home_page_services_cards" ADD COLUMN IF NOT EXISTS "layout" "public"."enum_home_page_services_cards_layout";
+  ALTER TABLE "home_page_services_cards" ADD COLUMN IF NOT EXISTS "column" "public"."enum_home_page_services_cards_column";
+  ALTER TABLE "home_page_services_cards" ADD COLUMN IF NOT EXISTS "reveal" "public"."enum_home_page_services_cards_reveal" DEFAULT 'fromUp';
+  ALTER TABLE "_home_page_v_version_services_cards" ADD COLUMN IF NOT EXISTS "layout" "public"."enum__home_page_v_version_services_cards_layout";
+  ALTER TABLE "_home_page_v_version_services_cards" ADD COLUMN IF NOT EXISTS "column" "public"."enum__home_page_v_version_services_cards_column";
+  ALTER TABLE "_home_page_v_version_services_cards" ADD COLUMN IF NOT EXISTS "reveal" "public"."enum__home_page_v_version_services_cards_reveal" DEFAULT 'fromUp';
 
   UPDATE "home_page_services_cards"
     SET "layout" = (CASE WHEN "width" = 'narrow' THEN 'tall' ELSE 'wide' END)::"public"."enum_home_page_services_cards_layout"
-    WHERE "width" IS NOT NULL;
+    WHERE "width" IS NOT NULL AND "layout" IS NULL;
   UPDATE "_home_page_v_version_services_cards"
     SET "layout" = (CASE WHEN "width" = 'narrow' THEN 'tall' ELSE 'wide' END)::"public"."enum__home_page_v_version_services_cards_layout"
-    WHERE "width" IS NOT NULL;
+    WHERE "width" IS NOT NULL AND "layout" IS NULL;
 
-  ALTER TABLE "home_page_services_cards" DROP COLUMN "width";
-  ALTER TABLE "_home_page_v_version_services_cards" DROP COLUMN "width";
-  DROP TYPE "public"."enum_home_page_services_cards_width";
-  DROP TYPE "public"."enum__home_page_v_version_services_cards_width";
+  ALTER TABLE "home_page_services_cards" DROP COLUMN IF EXISTS "width";
+  ALTER TABLE "_home_page_v_version_services_cards" DROP COLUMN IF EXISTS "width";
+  DROP TYPE IF EXISTS "public"."enum_home_page_services_cards_width";
+  DROP TYPE IF EXISTS "public"."enum__home_page_v_version_services_cards_width";
 
-  ALTER TABLE "home_page_impact_stats" ADD COLUMN "card_height" numeric DEFAULT 224;
-  ALTER TABLE "_home_page_v_version_impact_stats" ADD COLUMN "card_height" numeric DEFAULT 224;
+  ALTER TABLE "home_page_impact_stats" ADD COLUMN IF NOT EXISTS "card_height" numeric DEFAULT 224;
+  ALTER TABLE "_home_page_v_version_impact_stats" ADD COLUMN IF NOT EXISTS "card_height" numeric DEFAULT 224;
 
-  ALTER TABLE "home_page" ADD COLUMN "services_build_app_label" varchar DEFAULT 'Build an app';
-  ALTER TABLE "_home_page_v" ADD COLUMN "version_services_build_app_label" varchar DEFAULT 'Build an app';
+  ALTER TABLE "home_page" ADD COLUMN IF NOT EXISTS "services_build_app_label" varchar DEFAULT 'Build an app';
+  ALTER TABLE "_home_page_v" ADD COLUMN IF NOT EXISTS "version_services_build_app_label" varchar DEFAULT 'Build an app';
 
+  ALTER TABLE "home_page_problems_items" DROP CONSTRAINT IF EXISTS "home_page_problems_items_animation_id_media_id_fk";
   ALTER TABLE "home_page_problems_items" ADD CONSTRAINT "home_page_problems_items_animation_id_media_id_fk" FOREIGN KEY ("animation_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_home_page_v_version_problems_items" DROP CONSTRAINT IF EXISTS "_home_page_v_version_problems_items_animation_id_media_id_fk";
   ALTER TABLE "_home_page_v_version_problems_items" ADD CONSTRAINT "_home_page_v_version_problems_items_animation_id_media_id_fk" FOREIGN KEY ("animation_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
-  CREATE INDEX "home_page_problems_items_animation_idx" ON "home_page_problems_items" USING btree ("animation_id");
-  CREATE INDEX "_home_page_v_version_problems_items_animation_idx" ON "_home_page_v_version_problems_items" USING btree ("animation_id");`);
+  CREATE INDEX IF NOT EXISTS "home_page_problems_items_animation_idx" ON "home_page_problems_items" USING btree ("animation_id");
+  CREATE INDEX IF NOT EXISTS "_home_page_v_version_problems_items_animation_idx" ON "_home_page_v_version_problems_items" USING btree ("animation_id");`);
 }
 
 export async function down({
