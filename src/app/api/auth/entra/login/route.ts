@@ -29,11 +29,13 @@ export async function GET(req: Request) {
   const state = randomToken();
   const codeVerifier = randomToken();
   const codeChallenge = pkceChallenge(codeVerifier);
+  const nonce = randomToken();
 
   const url = buildAuthorizeUrl({
     redirectUri: redirectUri(req),
     state,
     codeChallenge,
+    nonce,
   });
 
   const res = NextResponse.redirect(url);
@@ -49,5 +51,6 @@ export async function GET(req: Request) {
   };
   res.cookies.set("entra_state", state, opts);
   res.cookies.set("entra_verifier", codeVerifier, opts);
+  res.cookies.set("entra_nonce", nonce, opts);
   return res;
 }

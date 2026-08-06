@@ -4,8 +4,16 @@ import type {
   CollectionConfig,
 } from "payload";
 import { revalidatePath } from "next/cache";
+import { authenticatedOrPublished } from "../access/authenticatedOrPublished";
+import { isEditor } from "../access/roles";
 
-const revalidateOnChange: CollectionAfterChangeHook = ({ doc }) => {
+const revalidateOnChange: CollectionAfterChangeHook = ({
+  doc,
+  previousDoc,
+}) => {
+  if (doc?._status !== "published" && previousDoc?._status !== "published") {
+    return doc;
+  }
   try {
     revalidatePath("/career");
   } catch {
@@ -27,20 +35,24 @@ export const Jobs: CollectionConfig = {
   slug: "jobs",
   admin: {
     useAsTitle: "title",
-    defaultColumns: ["title", "department", "location", "order", "published"],
+    defaultColumns: ["title", "department", "location"],
     description:
-      "Open roles shown on the /career page. Published jobs are sorted by `order` ascending. Add or delete entries here and the website's career section updates automatically.",
-    group: "Marketing",
+      "Open roles shown on the /career page. Drag rows to reorder. Add or delete entries here and the website's career section updates automatically.",
+    group: "Content",
     components: {
       views: { list: { Component: "/views/lists/JobsList.tsx#default" } },
     },
   },
   access: {
-    read: () => true,
-    create: ({ req: { user } }) => Boolean(user),
-    update: ({ req: { user } }) => Boolean(user),
-    delete: ({ req: { user } }) => Boolean(user),
+    read: authenticatedOrPublished,
+    create: isEditor,
+    update: isEditor,
+    delete: isEditor,
   },
+  versions: {
+    drafts: true,
+  },
+  orderable: true,
   hooks: {
     afterChange: [revalidateOnChange],
     afterDelete: [revalidateOnDelete],
@@ -91,7 +103,8 @@ export const Jobs: CollectionConfig = {
       name: "aboutRole",
       type: "textarea",
       admin: {
-        description: '"About the Role" paragraph shown at the top of the More details modal.',
+        description:
+          '"About the Role" paragraph shown at the top of the More details modal.',
       },
     },
     {
@@ -106,38 +119,17 @@ export const Jobs: CollectionConfig = {
       name: "requirements",
       type: "richText",
       admin: {
-        description: '"Requirements" column — shown on the left of the two-column footer.',
+        description:
+          '"Requirements" column — shown on the left of the two-column footer.',
       },
     },
     {
       name: "qualifications",
       type: "richText",
       admin: {
-        description: '"Qualifications (Nice to Have)" column — shown on the right.',
-      },
-    },
-    {
-      name: "moreDetails",
-      type: "richText",
-      admin: {
         description:
-          "Legacy free-form description. If the structured fields above are empty, this is rendered instead.",
-        condition: () => false,
+          '"Qualifications (Nice to Have)" column — shown on the right.',
       },
-    },
-    {
-      name: "order",
-      type: "number",
-      defaultValue: 100,
-      admin: {
-        description: "Lower numbers appear first. Use 10/20/30 to leave gaps for reordering.",
-      },
-    },
-    {
-      name: "published",
-      type: "checkbox",
-      defaultValue: true,
-      index: true,
     },
   ],
 };

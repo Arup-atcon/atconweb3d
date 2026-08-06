@@ -33,7 +33,9 @@ export async function getPageBySlug(
 
     const { docs } = await payload.find({
       collection: "pages",
-      where: { and: [{ slug: { equals: slug } }, { _status: { equals: "published" } }] },
+      where: {
+        and: [{ slug: { equals: slug } }, { _status: { equals: "published" } }],
+      },
       limit: 1,
       depth: 2,
     });
@@ -41,6 +43,38 @@ export async function getPageBySlug(
   } catch (err) {
     console.warn("[pages] getPageBySlug failed:", (err as Error).message);
     return null;
+  }
+}
+
+/**
+ * Published pages as `{ slug, updatedAt, seo }` for the sitemap. `seo` comes
+ * along so the sitemap can skip pages an editor marked noIndex without a second
+ * query per page.
+ */
+export async function listPagesForSitemap(): Promise<
+  { slug: string; updatedAt: string; seo?: Page["seo"] }[]
+> {
+  try {
+    const payload = await getPayloadSafe();
+    if (!payload) return [];
+    const { docs } = await payload.find({
+      collection: "pages",
+      where: { _status: { equals: "published" } },
+      sort: "slug",
+      limit: 5000,
+      depth: 0,
+      pagination: false,
+    });
+    return (docs as Page[])
+      .filter((d) => d.slug)
+      .map((d) => ({
+        slug: d.slug as string,
+        updatedAt: d.updatedAt,
+        seo: d.seo,
+      }));
+  } catch (err) {
+    console.warn("[pages] listPagesForSitemap failed:", (err as Error).message);
+    return [];
   }
 }
 

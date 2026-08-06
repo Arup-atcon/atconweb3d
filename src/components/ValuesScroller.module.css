@@ -1,0 +1,133 @@
+/* Career values — a full-bleed image on the LEFT pins (sticky top:0) and
+   crossfades as each statement (right column) scrolls past. Matches the Framer
+   layout: image flush to the left edge, 706×600, square corners; statements at
+   28px/500 with ~300px vertical spacing. */
+
+.section {
+  position: relative;
+  background: #f1f4f9;
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: calc(50% - 50px) 1fr;
+  /* NO align-items:start — the image column must STRETCH to the full row height
+     so its sticky child has real travel to pin. */
+}
+
+/* --- left: pinned crossfading image (flush to the viewport's left edge) --- */
+.imageCol {
+  position: relative;
+}
+.imageSticky {
+  position: sticky;
+  top: calc(50vh - 300px);
+  height: 600px;
+  width: 100%;
+  overflow: hidden;
+  background: #e6ebf4;
+}
+.img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* opacity + z-index are driven inline by the component: the active image
+     fades in ON TOP of the previous one (which stays opaque underneath), so the
+     crossfade never dips to the background colour. */
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+/* --- right: scrolling statements --- */
+.list {
+  padding: 80px 100px 80px 148px;
+}
+.item {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 560px;
+  opacity: 0.32;
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.item[data-active="true"] {
+  opacity: 1;
+}
+/* Inline per-statement image — desktop uses the pinned crossfade instead. */
+.itemImage {
+  display: none;
+}
+.icon {
+  width: 60px;
+  height: 60px;
+  display: block;
+  margin-bottom: 24px;
+}
+.itemTitle {
+  margin: 0 0 14px;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: #0a1020;
+}
+.itemDesc {
+  margin: 0;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #5a6472;
+  max-width: 460px;
+}
+
+/* Intermediate widths: reduce padding for text so it isn't crushed. */
+@media (max-width: 1280px) and (min-width: 1101px) {
+  .list {
+    padding-left: 80px;
+  }
+}
+
+/* Mobile: single column, each statement stacks its own image inline (the pinned
+   crossfade doesn't read on small screens) and all statements are full-opacity. */
+@media (max-width: 1100px) {
+  .inner {
+    grid-template-columns: 1fr;
+  }
+  .imageCol {
+    display: none;
+  }
+  .list {
+    padding: 8px 24px 40px;
+  }
+  .item {
+    min-height: 0;
+    padding: 30px 0;
+    max-width: none;
+    opacity: 1;
+  }
+  .itemImage {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 706 / 520;
+    object-fit: cover;
+    border-radius: 14px;
+    margin-bottom: 22px;
+  }
+  .itemTitle {
+    font-size: 24px;
+  }
+  .itemDesc {
+    font-size: 16px;
+  }
+  .icon {
+    width: 50px;
+    height: 50px;
+    margin-bottom: 20px;
+  }
+}

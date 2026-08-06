@@ -1,0 +1,137 @@
+# GitLab CI/CD — Azure App Service deploy (atcon-website)
+#
+# Pipeline:
+#   1. build    → npm ci, next build, zip artifact
+#   2. deploy   → az login (service principal) → az webapp deploy (zip)
+#   3. migrate  → call /api/migrate so any new Payload migrations apply
+#                 (seed is intentionally NOT a CI job — it's controlled from CMS)
+#
+# Required GitLab CI/CD variables (Settings → CI/CD → Variables, masked + protected):
+#   AZURE_CLIENT_ID         — Service Principal appId
+#   AZURE_CLIENT_SECRET     — Service Principal password
+#   AZURE_TENANT_ID         — Entra tenant id
+#   AZURE_SUBSCRIPTION_ID   — Azure subscription id
+#   AZURE_RESOURCE_GROUP    — resource group containing the web app
+#   AZURE_WEBAPP_NAME       — e.g. atcon-website-app
+#   PAYLOAD_SECRET_BUILD    — any random string; needed by next build, not runtime
+#   MIGRATE_SECRET          — bearer token /api/migrate requires
+
+stages:
+  - build
+  - deploy
+  - migrate
+
+variables:
+  NODE_VERSION: "24"
+  ZIP_NAME: "deploy.zip"
+
+build:
+  stage: build
+  image: node:${NODE_VERSION}
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq zip
+  script:
+    - echo "Installing dependencies..."
+    # Keep `npm install` (not `npm ci`) — CI's Node 24 npm rejects the
+    # lockfile shape even though `npm ci --dry-run` passes locally. Lockfile
+    # is still consulted, install just isn't strict.
+    - npm install --no-audit --no-fund
+    - echo "Generating Payload types (src/payload-types.ts is gitignored)..."
+    # Payload typegen is required before next build — @/payload-types is
+    # generated from payload.config.ts and excluded from git to avoid churn,
+    # so the CI regenerates it on each run.
+    - PAYLOAD_SECRET="$PAYLOAD_SECRET_BUILD" DATABASE_URI="postgresql://build:build@localhost:5432/build" npm run generate:types
+    - echo "Building Next.js + Payload admin..."
+    # DATABASE_URI placeholder — Payload's postgres adapter only opens the pool on first query,
+    # so a syntactically valid URL is enough to satisfy build-time validation. Real DB connection
+    # comes from the App Service env at runtime.
+    #
+    # NEXT_PUBLIC_SERVER_URL must be set HERE (build time): Next.js inlines
+    # NEXT_PUBLIC_* values into the bundle at `next build`, so a runtime App
+    # Service setting is ignored. It's the public CMS domain (not a secret), so
+    # it's pinned inline. This is the base for the Entra OAuth redirect URI —
+    # it MUST match the Redirect URI registered in the Entra app registration.
+    - PAYLOAD_SECRET="$PAYLOAD_SECRET_BUILD" DATABASE_URI="postgresql://build:build@localhost:5432/build" NEXT_PUBLIC_SERVER_URL="https://atconglobal.com" npm run build
+    - echo "Pruning dev dependencies..."
+    - npm prune --omit=dev
+    - echo "Creating deployment zip..."
+    - |
+      zip -r ${ZIP_NAME} . \
+        -x ".git/*" \
+        -x ".gitlab-ci.yml" \
+        -x ".next/cache/*" \
+        -x "node_modules/.cache/*" \
+        -x ".env*" \
+        -x "*.log" \
+        > /dev/null
+    - ls -lh ${ZIP_NAME}
+  artifacts:
+    name: "deploy-${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - ${ZIP_NAME}
+    expire_in: 7 days
+  only:
+    - main
+
+deploy:
+  stage: deploy
+  image: mcr.microsoft.com/azure-cli:latest
+  needs: [build]
+  before_script:
+    - az login
+        --service-principal
+        --username "$AZURE_CLIENT_ID"
+        --password "$AZURE_CLIENT_SECRET"
+        --tenant "$AZURE_TENANT_ID"
+        > /dev/null
+    - az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+  script:
+    - echo "Deploying ${ZIP_NAME} to ${AZURE_WEBAPP_NAME}..."
+    - az webapp deploy
+        --resource-group "$AZURE_RESOURCE_GROUP"
+        --name "$AZURE_WEBAPP_NAME"
+        --src-path "${ZIP_NAME}"
+        --type zip
+        --async true
+    - echo "Restarting web app to pick up any env var changes..."
+    - az webapp restart
+        --resource-group "$AZURE_RESOURCE_GROUP"
+        --name "$AZURE_WEBAPP_NAME"
+    - sleep 10
+    - APP_URL=$(az webapp show --resource-group "$AZURE_RESOURCE_GROUP" --name "$AZURE_WEBAPP_NAME" --query defaultHostName -o tsv)
+    - echo "App URL https://${APP_URL}"
+  only:
+    - main
+
+# Apply pending Payload migrations against the live DB after the app is up.
+# Idempotent: skips migrations already recorded in payload_migrations.
+migrate:
+  stage: migrate
+  image: curlimages/curl:latest
+  needs: [deploy]
+  variables:
+    APP_HOST: "atcon-website-app-akgrc8btg8g2g6dz.belgiumcentral-01.azurewebsites.net"
+  script:
+    - echo "Waiting for /api/health to respond 200..."
+    - |
+      for i in $(seq 1 60); do
+        code=$(curl -s -o /dev/null -w "%{http_code}" "https://${APP_HOST}/api/health/")
+        echo "  attempt $i  HTTP $code"
+        if [ "$code" = "200" ]; then
+          echo "ready"
+          break
+        fi
+        sleep 5
+      done
+    - echo "Running /api/migrate..."
+    - |
+      RESP=$(curl -s -w "\n%{http_code}" -X POST "https://${APP_HOST}/api/migrate/" \
+        -H "Authorization: Bearer ${MIGRATE_SECRET}" \
+        -H "Content-Type: application/json")
+      BODY=$(echo "$RESP" | sed '$d')
+      CODE=$(echo "$RESP" | tail -n1)
+      echo "HTTP $CODE"
+      echo "$BODY"
+      [ "$CODE" = "200" ] || exit 1
+  only:
+    - main

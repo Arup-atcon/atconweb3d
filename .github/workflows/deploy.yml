@@ -12,7 +12,7 @@
 #     AZURE_TENANT_ID        — Entra tenant id                         (OIDC)
 #     AZURE_SUBSCRIPTION_ID  — Azure subscription id                   (OIDC)
 #     PAYLOAD_SECRET_BUILD   — any random string; build-time only (Payload typegen + build)
-#     MIGRATE_SECRET         — bearer token the /api/migrate endpoint checks
+#     MIGRATE_SECRET         — bearer for /api/migrate and /api/seed
 #   Variables:
 #     AZURE_RESOURCE_GROUP   — resource group containing the web app
 #     AZURE_WEBAPP_NAME      — e.g. atcon-website-app
@@ -20,47 +20,39 @@
 #   NOTE: with OIDC there is NO AZURE_CLIENT_SECRET. Runtime app config
 #   (real DATABASE_URI, real PAYLOAD_SECRET, API keys, SSO, etc.) lives on the
 #   App Service / secure vault — never in this workflow.
+#
+# Pipeline: build → deploy → migrate → seed Insights into CMS (Payload API).
+# Website never hardcodes article HTML; seed only fills the database.
 # ============================================================================
 
 name: deploy
 
 on:
   push:
-    branches: [main]      # site deploys on merge to main
-  workflow_dispatch: {}   # allow manual runs from the Actions tab
+    branches: [main]
+  workflow_dispatch: {}
 
-# OIDC needs id-token: write. contents: read is the least-privilege default.
 permissions:
   id-token: write
   contents: read
 
-# Don't let two deploys race; a newer push waits for the in-progress one.
 concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: false
 
 env:
-  NODE_VERSION: "24"      # matches the GitLab pipeline's node:24 image
+  NODE_VERSION: "24"
   ZIP_NAME: "deploy.zip"
+  APP_HOST: "atcon-website-app-akgrc8btg8g2g6dz.belgiumcentral-01.azurewebsites.net"
 
 jobs:
-  # ──────────────────────────────────────────────────────────────────────────
   build:
     runs-on: ubuntu-latest
     env:
-      # Build-time only. Payload requires PAYLOAD_SECRET set during typegen and
-      # build; the real runtime secret comes from the App Service env, not here.
       PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET_BUILD }}
-      # Placeholder URL — Payload's postgres adapter only opens the pool on the
-      # first query, so a syntactically valid URL satisfies build-time
-      # validation. The real DB connection comes from the App Service at runtime.
       DATABASE_URI: "postgresql://build:build@localhost:5432/build"
-      # NEXT_PUBLIC_* values are inlined into the bundle at `next build`, so a
-      # runtime App Service setting is ignored — this MUST be set at build time.
-      # It's the public CMS origin and the base for the Entra OAuth redirect URI,
-      # so it's pinned inline (not a secret) and must match the redirect URI
-      # registered in the Entra app registration. (Ported from the GitLab build.)
       NEXT_PUBLIC_SERVER_URL: "https://atconglobal.com"
+      NEXT_PUBLIC_SITE_URL: "https://atconglobal.com"
     steps:
       - uses: actions/checkout@v4
 
@@ -69,26 +61,22 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
 
-      # Using `npm install` (not `npm ci`) — CI's Node 24 npm rejects the
-      # lockfile shape even though `npm ci --dry-run` passes locally. The
-      # lockfile is still consulted; install just isn't strict.
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      # Payload typegen is required before next build — src/payload-types.ts is
-      # generated from payload.config.ts and gitignored, so regenerate it in CI.
       - name: Generate Payload types
         run: npm run generate:types
+
+      - name: Unit tests
+        run: npm test
 
       - name: Build (Next.js + Payload admin)
         run: npm run build
 
-      # CI-build standard: ship a ready-to-run artifact (App Service does NOT
-      # rebuild). Prune dev deps so the bundle is lean.
       - name: Prune dev dependencies
         run: npm prune --omit=dev
 
-      # Zip everything App Service needs; exclude caches / VCS / local files.
+      # Keep scripts/seed-media so /api/seed can upload covers into CMS media.
       - name: Create deployment zip
         run: |
           zip -r "$ZIP_NAME" . \
@@ -98,6 +86,8 @@ jobs:
             -x "node_modules/.cache/*" \
             -x ".env*" \
             -x "*.log" \
+            -x ".tmp-shots/*" \
+            -x "image/*" \
             > /dev/null
           ls -lh "$ZIP_NAME"
 
@@ -108,7 +98,6 @@ jobs:
           path: ${{ env.ZIP_NAME }}
           retention-days: 7
 
-  # ──────────────────────────────────────────────────────────────────────────
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -131,16 +120,13 @@ jobs:
           azcliversion: latest
           inlineScript: |
             echo "Deploying $ZIP_NAME to ${{ vars.AZURE_WEBAPP_NAME }}..."
-            # --async true uses OneDeploy with internal polling, which returns
-            # the correct success/failure status (the blocking path was prone
-            # to false 504s).
             az webapp deploy \
               --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
               --name "${{ vars.AZURE_WEBAPP_NAME }}" \
               --src-path "$ZIP_NAME" \
               --type zip \
               --async true
-            echo "Restarting web app to pick up any env var changes..."
+            echo "Restarting web app..."
             az webapp restart \
               --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
               --name "${{ vars.AZURE_WEBAPP_NAME }}"
@@ -151,16 +137,9 @@ jobs:
               --query defaultHostName -o tsv)
             echo "App URL: https://$APP_URL"
 
-  # ──────────────────────────────────────────────────────────────────────────
-  # Apply pending Payload migrations against the live DB after the app is up, by
-  # calling the authenticated /api/migrate endpoint (the atcon-website pattern).
-  # Idempotent: migrations already recorded in payload_migrations are skipped.
-  # Seeding is intentionally NOT a CI job — it's controlled from the CMS.
   migrate:
     needs: deploy
     runs-on: ubuntu-latest
-    env:
-      APP_HOST: "atcon-website-app-akgrc8btg8g2g6dz.belgiumcentral-01.azurewebsites.net"
     steps:
       - name: Wait for health, then run migrations
         run: |
@@ -172,10 +151,47 @@ jobs:
             sleep 5
           done
           echo "Running /api/migrate..."
-          RESP=$(curl -s -w "\n%{http_code}" -X POST "https://$APP_HOST/api/migrate/" \
+          RESP=$(curl -sS -w "\n%{http_code}" -X POST "https://$APP_HOST/api/migrate/" \
             -H "Authorization: Bearer ${{ secrets.MIGRATE_SECRET }}" \
             -H "Content-Type: application/json")
           CODE=$(echo "$RESP" | tail -n1)
-          echo "$RESP" | sed '$d'
+          BODY=$(echo "$RESP" | sed '$d')
+          echo "$BODY"
           echo "HTTP $CODE"
           [ "$CODE" = "200" ] || exit 1
+          # Accept applied/adopted/skipped success payloads.
+          echo "$BODY" | grep -qE '"ok"\s*:\s*true|"applied"' || {
+            echo "Unexpected migrate response shape"
+            exit 1
+          }
+
+  # Fill empty Insights through Payload CMS (DB). Not website hardcode —
+  # Content land in Admin → Insights and remain editable. fill-missing never
+  # overwrites articles that already have body blocks.
+  seed:
+    needs: migrate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait healthy, then seed Insights into CMS
+        run: |
+          set -euo pipefail
+          echo "Confirming app is still healthy before seed..."
+          for i in $(seq 1 24); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://$APP_HOST/api/health/")
+            [ "$code" = "200" ] && break
+            sleep 5
+          done
+          echo "Seeding insights via /api/seed (fill-missing)..."
+          RESP=$(curl -sS -w "\n%{http_code}" -X POST "https://$APP_HOST/api/seed/" \
+            -H "Authorization: Bearer ${{ secrets.MIGRATE_SECRET }}" \
+            -H "Content-Type: application/json" \
+            -d '{"mode":"fill-missing"}')
+          CODE=$(echo "$RESP" | tail -n1)
+          BODY=$(echo "$RESP" | sed '$d')
+          echo "$BODY"
+          echo "HTTP $CODE"
+          [ "$CODE" = "200" ] || exit 1
+          echo "$BODY" | grep -q '"ok":true\|"ok": true' || {
+            echo "Seed response missing ok:true"
+            exit 1
+          }

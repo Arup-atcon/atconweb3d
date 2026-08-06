@@ -1,4 +1,3 @@
-import InsightsAdminTools from "../../components/InsightsAdminTools";
 import type { ListConfig } from "./types";
 
 // Category labels used by Insights
@@ -44,8 +43,16 @@ export const insightsConfig: ListConfig = {
   newButton: { label: "New insight" },
   kpis: [
     { label: "Total", accent: "ink" },
-    { label: "Published", accent: "success", where: { _status: { equals: "published" } } },
-    { label: "Drafts", accent: "muted", where: { _status: { not_equals: "published" } } },
+    {
+      label: "Published",
+      accent: "success",
+      where: { _status: { equals: "published" } },
+    },
+    {
+      label: "Drafts",
+      accent: "muted",
+      where: { _status: { not_equals: "published" } },
+    },
     { label: "Added · 7d", accent: "brand", sinceDays: 7 },
   ],
   statusValues: {
@@ -56,26 +63,54 @@ export const insightsConfig: ListConfig = {
     draftWhere: { _status: { not_equals: "published" } },
   },
   columns: [
-    { key: "title", label: "Title", type: "title", subKey: "excerpt", width: "1fr" },
-    { key: "category", label: "Category", type: "tag", labels: INSIGHT_CAT, width: "140px" },
+    {
+      key: "title",
+      label: "Title",
+      type: "title",
+      subKey: "excerpt",
+      width: "1fr",
+    },
+    {
+      key: "category",
+      label: "Category",
+      type: "tag",
+      labels: INSIGHT_CAT,
+      width: "140px",
+    },
     { key: "date", label: "Date", type: "date", width: "120px" },
-    { key: "_status", label: "Status", type: "status", width: "110px",
-      statusMap: { livePredicate: (v) => v === "published", liveLabel: "Live", draftLabel: "Draft" } },
+    {
+      key: "_status",
+      label: "Status",
+      type: "status",
+      width: "110px",
+      statusMap: {
+        livePredicate: (v) => v === "published",
+        liveLabel: "Live",
+        draftLabel: "Draft",
+      },
+    },
   ],
-  customTool: <InsightsAdminTools />,
 };
 
-// ---------- Pages ----------
+// ---------- Invented pages (sections stack) ----------
 export const pagesConfig: ListConfig = {
   collection: "pages",
-  eyebrow: "Content",
-  title: "Pages",
+  eyebrow: "Pages",
+  title: "Invented pages",
   searchKey: "title",
-  newButton: { label: "New page" },
+  newButton: { label: "Invent a page" },
   kpis: [
     { label: "Total", accent: "ink" },
-    { label: "Published", accent: "success", where: { _status: { equals: "published" } } },
-    { label: "Drafts", accent: "muted", where: { _status: { not_equals: "published" } } },
+    {
+      label: "Published",
+      accent: "success",
+      where: { _status: { equals: "published" } },
+    },
+    {
+      label: "Drafts",
+      accent: "muted",
+      where: { _status: { not_equals: "published" } },
+    },
   ],
   statusValues: {
     liveLabel: "Published",
@@ -85,10 +120,25 @@ export const pagesConfig: ListConfig = {
     draftWhere: { _status: { not_equals: "published" } },
   },
   columns: [
-    { key: "title", label: "Title", type: "title", subKey: "slug", width: "1fr" },
+    {
+      key: "title",
+      label: "Title",
+      type: "title",
+      subKey: "slug",
+      width: "1fr",
+    },
     { key: "slug", label: "Slug", type: "text", width: "180px" },
-    { key: "_status", label: "Status", type: "status", width: "110px",
-      statusMap: { livePredicate: (v) => v === "published", liveLabel: "Live", draftLabel: "Draft" } },
+    {
+      key: "_status",
+      label: "Status",
+      type: "status",
+      width: "110px",
+      statusMap: {
+        livePredicate: (v) => v === "published",
+        liveLabel: "Live",
+        draftLabel: "Draft",
+      },
+    },
   ],
 };
 
@@ -101,22 +151,44 @@ export const resourcesConfig: ListConfig = {
   newButton: { label: "New resource" },
   kpis: [
     { label: "Total", accent: "ink" },
-    { label: "Published", accent: "success", where: { published: { equals: true } } },
-    { label: "Drafts", accent: "muted", where: { published: { not_equals: true } } },
+    {
+      label: "Published",
+      accent: "success",
+      where: { _status: { equals: "published" } },
+    },
+    {
+      label: "Drafts",
+      accent: "muted",
+      where: { _status: { not_equals: "published" } },
+    },
   ],
   statusValues: {
     liveLabel: "Published",
     draftLabel: "Drafts",
-    isLive: (d) => Boolean(d.published),
-    publishedWhere: { published: { equals: true } },
-    draftWhere: { published: { not_equals: true } },
+    isLive: (d) => d._status === "published",
+    publishedWhere: { _status: { equals: "published" } },
+    draftWhere: { _status: { not_equals: "published" } },
   },
   columns: [
-    { key: "title", label: "Title", type: "title", subKey: "description", width: "1fr" },
+    {
+      key: "title",
+      label: "Title",
+      type: "title",
+      subKey: "description",
+      width: "1fr",
+    },
     { key: "slug", label: "Slug", type: "text", width: "180px" },
-    { key: "order", label: "Order", type: "number", width: "80px", align: "right" },
-    { key: "published", label: "Status", type: "status", width: "110px",
-      statusMap: { livePredicate: Boolean, liveLabel: "Live", draftLabel: "Draft" } },
+    {
+      key: "_status",
+      label: "Status",
+      type: "status",
+      width: "110px",
+      statusMap: {
+        livePredicate: (v) => v === "published",
+        liveLabel: "Live",
+        draftLabel: "Draft",
+      },
+    },
   ],
 };
 
@@ -130,22 +202,118 @@ export const testimonialsConfig: ListConfig = {
   newButton: { label: "New testimonial" },
   kpis: [
     { label: "Total", accent: "ink" },
-    { label: "Published", accent: "success", where: { published: { equals: true } } },
-    { label: "Drafts", accent: "muted", where: { published: { not_equals: true } } },
+    {
+      label: "Published",
+      accent: "success",
+      where: { _status: { equals: "published" } },
+    },
+    {
+      label: "Drafts",
+      accent: "muted",
+      where: { _status: { not_equals: "published" } },
+    },
   ],
   statusValues: {
     liveLabel: "Published",
     draftLabel: "Drafts",
-    isLive: (d) => Boolean(d.published),
-    publishedWhere: { published: { equals: true } },
-    draftWhere: { published: { not_equals: true } },
+    isLive: (d) => d._status === "published",
+    publishedWhere: { _status: { equals: "published" } },
+    draftWhere: { _status: { not_equals: "published" } },
   },
   columns: [
-    { key: "authorName", label: "Author", type: "title", subKey: "quote", width: "1fr" },
+    {
+      key: "authorName",
+      label: "Author",
+      type: "title",
+      subKey: "quote",
+      width: "1fr",
+    },
     { key: "authorTitle", label: "Role", type: "text", width: "200px" },
-    { key: "order", label: "Order", type: "number", width: "80px", align: "right" },
-    { key: "published", label: "Status", type: "status", width: "110px",
-      statusMap: { livePredicate: Boolean, liveLabel: "Live", draftLabel: "Draft" } },
+    {
+      key: "_status",
+      label: "Status",
+      type: "status",
+      width: "110px",
+      statusMap: {
+        livePredicate: (v) => v === "published",
+        liveLabel: "Live",
+        draftLabel: "Draft",
+      },
+    },
+  ],
+};
+
+// ---------- Case Studies ----------
+export const caseStudiesConfig: ListConfig = {
+  collection: "case-studies",
+  eyebrow: "Content",
+  title: "Case studies",
+  searchKey: "title",
+  newButton: { label: "New case study" },
+  kpis: [
+    { label: "Total", accent: "ink" },
+    {
+      label: "Published",
+      accent: "success",
+      where: { _status: { equals: "published" } },
+    },
+    {
+      label: "Drafts",
+      accent: "muted",
+      where: { _status: { not_equals: "published" } },
+    },
+  ],
+  statusValues: {
+    liveLabel: "Published",
+    draftLabel: "Drafts",
+    isLive: (d) => d._status === "published",
+    publishedWhere: { _status: { equals: "published" } },
+    draftWhere: { _status: { not_equals: "published" } },
+  },
+  columns: [
+    {
+      key: "title",
+      label: "Title",
+      type: "title",
+      subKey: "description",
+      width: "1fr",
+    },
+    { key: "category", label: "Category", type: "text", width: "200px" },
+    {
+      key: "_status",
+      label: "Status",
+      type: "status",
+      width: "110px",
+      statusMap: {
+        livePredicate: (v) => v === "published",
+        liveLabel: "Live",
+        draftLabel: "Draft",
+      },
+    },
+  ],
+};
+
+// ---------- Authors ----------
+export const authorsConfig: ListConfig = {
+  collection: "authors",
+  eyebrow: "Content",
+  title: "Authors",
+  searchKey: "name",
+  searchPlaceholder: "Search by name…",
+  newButton: { label: "New author" },
+  sort: "name",
+  kpis: [
+    { label: "Total", accent: "ink" },
+    { label: "Added · 30d", accent: "brand", sinceDays: 30 },
+  ],
+  columns: [
+    { key: "name", label: "Name", type: "title", subKey: "role", width: "1fr" },
+    {
+      key: "updatedAt",
+      label: "Last update",
+      type: "datetime",
+      width: "200px",
+    },
   ],
 };
 
@@ -167,7 +335,13 @@ export const mediaConfig: ListConfig = {
     { key: "thumb", label: "", type: "thumbnail", width: "56px" },
     { key: "filename", label: "File", type: "filename", width: "1fr" },
     { key: "mimeType", label: "Type", type: "text", width: "140px" },
-    { key: "filesize", label: "Size", type: "filesize", width: "100px", align: "right" },
+    {
+      key: "filesize",
+      label: "Size",
+      type: "filesize",
+      width: "100px",
+      align: "right",
+    },
     { key: "alt", label: "Alt", type: "text", width: "200px" },
   ],
 };
@@ -175,28 +349,50 @@ export const mediaConfig: ListConfig = {
 // ---------- Jobs ----------
 export const jobsConfig: ListConfig = {
   collection: "jobs",
-  eyebrow: "Operations",
+  eyebrow: "Content",
   title: "Jobs",
   searchKey: "title",
   newButton: { label: "New job" },
   kpis: [
     { label: "Total", accent: "ink" },
-    { label: "Published", accent: "success", where: { published: { equals: true } } },
-    { label: "Drafts", accent: "muted", where: { published: { not_equals: true } } },
+    {
+      label: "Published",
+      accent: "success",
+      where: { _status: { equals: "published" } },
+    },
+    {
+      label: "Drafts",
+      accent: "muted",
+      where: { _status: { not_equals: "published" } },
+    },
   ],
   statusValues: {
     liveLabel: "Published",
     draftLabel: "Drafts",
-    isLive: (d) => Boolean(d.published),
-    publishedWhere: { published: { equals: true } },
-    draftWhere: { published: { not_equals: true } },
+    isLive: (d) => d._status === "published",
+    publishedWhere: { _status: { equals: "published" } },
+    draftWhere: { _status: { not_equals: "published" } },
   },
   columns: [
-    { key: "title", label: "Title", type: "title", subKey: "department", width: "1fr" },
+    {
+      key: "title",
+      label: "Title",
+      type: "title",
+      subKey: "department",
+      width: "1fr",
+    },
     { key: "location", label: "Location", type: "text", width: "160px" },
-    { key: "order", label: "Order", type: "number", width: "80px", align: "right" },
-    { key: "published", label: "Status", type: "status", width: "110px",
-      statusMap: { livePredicate: Boolean, liveLabel: "Live", draftLabel: "Draft" } },
+    {
+      key: "_status",
+      label: "Status",
+      type: "status",
+      width: "110px",
+      statusMap: {
+        livePredicate: (v) => v === "published",
+        liveLabel: "Live",
+        draftLabel: "Draft",
+      },
+    },
   ],
 };
 
@@ -204,7 +400,7 @@ export const jobsConfig: ListConfig = {
 export const formSubmissionsConfig: ListConfig = {
   collection: "form-submissions",
   eyebrow: "Inbox",
-  title: "Form Submissions",
+  title: "Contact inquiries",
   searchKey: "email",
   searchPlaceholder: "Search by email…",
   sort: "-createdAt",
@@ -214,9 +410,21 @@ export const formSubmissionsConfig: ListConfig = {
     { label: "Last 7 days", accent: "success", sinceDays: 7 },
   ],
   columns: [
-    { key: "name", label: "Name", type: "title", subKey: "company", width: "1fr" },
+    {
+      key: "name",
+      label: "Name",
+      type: "title",
+      subKey: "company",
+      width: "1fr",
+    },
     { key: "email", label: "Email", type: "email", width: "240px" },
-    { key: "status", label: "Status", type: "select", labels: FORM_STATUS, width: "140px" },
+    {
+      key: "status",
+      label: "Status",
+      type: "select",
+      labels: FORM_STATUS,
+      width: "140px",
+    },
     { key: "createdAt", label: "Received", type: "datetime", width: "180px" },
   ],
 };
@@ -235,9 +443,21 @@ export const solutionInquiriesConfig: ListConfig = {
     { label: "Last 7 days", accent: "success", sinceDays: 7 },
   ],
   columns: [
-    { key: "name", label: "Name", type: "title", subKey: "company", width: "1fr" },
+    {
+      key: "name",
+      label: "Name",
+      type: "title",
+      subKey: "company",
+      width: "1fr",
+    },
     { key: "email", label: "Email", type: "email", width: "240px" },
-    { key: "status", label: "Status", type: "select", labels: FORM_STATUS, width: "140px" },
+    {
+      key: "status",
+      label: "Status",
+      type: "select",
+      labels: FORM_STATUS,
+      width: "140px",
+    },
     { key: "createdAt", label: "Received", type: "datetime", width: "180px" },
   ],
 };
@@ -256,9 +476,21 @@ export const careerApplicationsConfig: ListConfig = {
     { label: "Last 30 days", accent: "success", sinceDays: 30 },
   ],
   columns: [
-    { key: "fullName", label: "Applicant", type: "title", subKey: "email", width: "1fr" },
+    {
+      key: "fullName",
+      label: "Applicant",
+      type: "title",
+      subKey: "email",
+      width: "1fr",
+    },
     { key: "role", label: "Role", type: "text", width: "200px" },
-    { key: "status", label: "Status", type: "select", labels: CAREER_STATUS, width: "140px" },
+    {
+      key: "status",
+      label: "Status",
+      type: "select",
+      labels: CAREER_STATUS,
+      width: "140px",
+    },
     { key: "createdAt", label: "Applied", type: "datetime", width: "180px" },
   ],
 };
@@ -267,18 +499,28 @@ export const careerApplicationsConfig: ListConfig = {
 export const newsletterSubscriptionsConfig: ListConfig = {
   collection: "newsletter-subscriptions",
   eyebrow: "Inbox",
-  title: "Newsletter Subscriptions",
+  title: "Newsletter subscribers",
   searchKey: "email",
   searchPlaceholder: "Search by email…",
   sort: "-createdAt",
   kpis: [
     { label: "Total", accent: "ink" },
-    { label: "Active", accent: "success", where: { status: { equals: "active" } } },
+    {
+      label: "Active",
+      accent: "success",
+      where: { status: { equals: "active" } },
+    },
     { label: "Last 7 days", accent: "brand", sinceDays: 7 },
   ],
   columns: [
     { key: "email", label: "Email", type: "title", width: "1fr" },
-    { key: "status", label: "Status", type: "select", labels: NEWSLETTER_STATUS, width: "140px" },
+    {
+      key: "status",
+      label: "Status",
+      type: "select",
+      labels: NEWSLETTER_STATUS,
+      width: "140px",
+    },
     { key: "source", label: "Source", type: "text", width: "160px" },
     { key: "createdAt", label: "Subscribed", type: "datetime", width: "180px" },
   ],
@@ -299,7 +541,13 @@ export const analyticsEventsConfig: ListConfig = {
     { label: "Last 7 days", accent: "success", sinceDays: 7 },
   ],
   columns: [
-    { key: "path", label: "Path", type: "title", subKey: "referrer", width: "1fr" },
+    {
+      key: "path",
+      label: "Path",
+      type: "title",
+      subKey: "referrer",
+      width: "1fr",
+    },
     { key: "browser", label: "Browser", type: "text", width: "120px" },
     { key: "country", label: "Country", type: "text", width: "120px" },
     { key: "createdAt", label: "When", type: "datetime", width: "180px" },
@@ -312,7 +560,7 @@ export const usersConfig: ListConfig = {
   eyebrow: "Operations",
   title: "Users",
   searchKey: "email",
-  newButton: { label: "Invite user" },
+  // No "new user" button: accounts are auto-provisioned on first Entra login.
   sort: "-createdAt",
   kpis: [
     { label: "Total", accent: "ink" },
@@ -320,7 +568,13 @@ export const usersConfig: ListConfig = {
   ],
   columns: [
     { key: "email", label: "Email", type: "title", width: "1fr" },
+    { key: "role", label: "Role", type: "text", width: "120px" },
     { key: "createdAt", label: "Joined", type: "date", width: "180px" },
-    { key: "updatedAt", label: "Last update", type: "datetime", width: "200px" },
+    {
+      key: "updatedAt",
+      label: "Last update",
+      type: "datetime",
+      width: "200px",
+    },
   ],
 };

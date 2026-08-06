@@ -11,17 +11,23 @@
   --color-chip-bg: #ffffff;
   --color-chip-bg-active: #0a0a0a;
   --color-chip-text-active: #ffffff;
-  --color-card-shadow: 0 1px 2px rgba(10, 10, 10, 0.04), 0 8px 24px rgba(10, 10, 10, 0.06);
-  --color-card-shadow-hover: 0 2px 6px rgba(10, 10, 10, 0.06), 0 16px 40px rgba(10, 10, 10, 0.1);
+  --color-card-shadow:
+    0 1px 2px rgba(10, 10, 10, 0.04), 0 8px 24px rgba(10, 10, 10, 0.06);
+  --color-card-shadow-hover:
+    0 2px 6px rgba(10, 10, 10, 0.06), 0 16px 40px rgba(10, 10, 10, 0.1);
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
   --radius-xl: 28px;
   --container-max: 1280px;
   --container-pad: clamp(20px, 4vw, 56px);
-  --font-sans: var(--font-geist), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-sans:
+    var(--font-geist), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
   --font-display: var(--font-geist), var(--font-sans);
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
 
   /* Canonical Framer easing — used everywhere for transitions/animations. */
   --ease-framer: cubic-bezier(0.44, 0, 0.56, 1);
@@ -32,11 +38,13 @@
      Sized so the yellow 74% stop lands at the visible pill edge —
      blue dominates the inside, yellow forms a thin halo, olive
      darkens the corners. */
-  --cta-sheen: radial-gradient(124.206% 105.686% at 50% 56.6058%,
-      #04032f 4.32692%,
-      #0053b3 40.3846%,
-      #ebff39 73.5577%,
-      #0f1d20 100%);
+  --cta-sheen: radial-gradient(
+    124.206% 105.686% at 50% 56.6058%,
+    #04032f 4.32692%,
+    #0053b3 40.3846%,
+    #ebff39 73.5577%,
+    #0f1d20 100%
+  );
 }
 
 *,
@@ -62,6 +70,28 @@ body {
 a {
   color: inherit;
   text-decoration: none;
+  cursor: pointer;
+}
+
+/* Finger cursor on every interactive control — matches Framer data-highlight. */
+a[href],
+button,
+[role="button"],
+summary,
+label[for],
+input[type="submit"],
+input[type="button"],
+input[type="reset"],
+select {
+  cursor: pointer;
+}
+
+/* Disabled / non-actionable stay default. */
+button:disabled,
+[aria-disabled="true"],
+input:disabled,
+select:disabled {
+  cursor: not-allowed;
 }
 
 img,
@@ -76,7 +106,6 @@ button {
   background: none;
   border: none;
   padding: 0;
-  cursor: pointer;
 }
 
 h1,
@@ -113,7 +142,9 @@ p {
   width: min(1560px, calc(100vw - 24px));
   height: 85px;
   pointer-events: none;
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
+  transition:
+    transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.35s ease;
   will-change: transform;
 }
 
@@ -159,6 +190,7 @@ p {
   margin: 0 auto;
 }
 
+/* Also apply sheen/hover on site header CTA (label sits above sheen). */
 .site-header__cta {
   position: relative;
   display: inline-flex;
@@ -176,8 +208,10 @@ p {
   line-height: 1;
   letter-spacing: 0;
   overflow: hidden;
-  isolation: isolate;
-  transition: color 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  transition:
+    color 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.3s ease;
 }
 
 .site-header__cta::before {
@@ -186,18 +220,22 @@ p {
   inset: 0;
   border-radius: inherit;
   background: var(--cta-sheen);
-  box-shadow: rgba(255, 255, 255, 0.55) 0px 0px 12px 0px inset, rgba(255, 255, 255, 0.7) 0px 0px 2px 0px inset;
+  box-shadow:
+    rgba(255, 255, 255, 0.55) 0px 0px 12px 0px inset,
+    rgba(255, 255, 255, 0.7) 0px 0px 2px 0px inset;
   transform: scale(0.28, 0.12);
   opacity: 0;
   transform-origin: center;
-  transition: 
+  transition:
     transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
     opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-  z-index: -1;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .site-header__cta:hover {
   color: #ffffff;
+  background: transparent;
 }
 
 .site-header__cta:hover::before {
@@ -215,6 +253,7 @@ p {
   color: rgba(255, 255, 255, 0.7);
   transition: var(--t-framer);
   position: relative;
+  cursor: pointer;
 }
 
 .site-header__nav a:hover {
@@ -355,8 +394,12 @@ main {
 }
 
 @keyframes atcon-mm-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .atcon-mm-card {
@@ -370,8 +413,14 @@ main {
 }
 
 @keyframes atcon-mm-slide {
-  from { transform: translateY(-12px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 .atcon-mm-card-head {
@@ -399,7 +448,9 @@ main {
   border-radius: 10px;
   color: #6b7280;
   cursor: pointer;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
 }
 
 .atcon-mm-close:hover,
@@ -438,17 +489,37 @@ main {
   outline: none;
 }
 
+.atcon-mm-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 8px 0 16px;
+  padding: 14px 22px;
+  border-radius: 72px;
+  background: #001025;
+  color: #fff;
+  font-family: var(--font-geist), system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+.atcon-mm-cta:hover,
+.atcon-mm-cta:focus-visible {
+  background: #0065ed;
+  outline: none;
+}
+
 .site-footer {
   margin-top: 0;
   background:
-    radial-gradient(120% 80% at 50% 105%,
+    radial-gradient(
+      120% 80% at 50% 105%,
       #0065ed 0%,
       rgba(0, 101, 237, 0.55) 42%,
-      rgba(0, 17, 42, 0) 78%),
-    linear-gradient(0deg,
-      #003a96 0%,
-      #002461 35%,
-      #001025 70%);
+      rgba(0, 17, 42, 0) 78%
+    ),
+    linear-gradient(0deg, #003a96 0%, #002461 35%, #001025 70%);
   color: #ffffff;
   position: relative;
   z-index: 5;
@@ -484,7 +555,11 @@ main {
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  background: linear-gradient(90deg, rgb(132, 188, 136) 0%, rgb(25, 108, 220) 100%);
+  background: linear-gradient(
+    90deg,
+    rgb(132, 188, 136) 0%,
+    rgb(25, 108, 220) 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -580,6 +655,24 @@ main {
   color: #ffffff;
 }
 
+.site-footer__addresses {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.site-footer__address-link {
+  color: inherit;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.site-footer__address-link:hover {
+  opacity: 0.85;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .site-footer__address-name {
   font-weight: 500;
   margin: 0;
@@ -590,6 +683,27 @@ main {
   margin: 0;
 }
 
+.site-footer__phones {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.site-footer__phone-label {
+  font-weight: 300;
+  opacity: 0.75;
+}
+
+.site-footer__plain-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-footer__plain-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .site-footer__value {
   font-family: var(--font-display);
   font-size: 16px;
@@ -598,6 +712,11 @@ main {
   color: #ffffff;
   white-space: nowrap;
   margin: 0;
+}
+
+.site-footer__value--wrap {
+  white-space: normal;
+  font-weight: 400;
 }
 
 .site-footer__nav {
@@ -653,7 +772,6 @@ main {
   mix-blend-mode: hard-light;
 }
 
-
 @media (max-width: 1024px) {
   .site-footer__inner {
     flex-direction: column;
@@ -693,3 +811,97 @@ main {
     gap: 16px 24px;
   }
 }
+/* ---------------------------------------------------------------------------
+   Scroll entrance animation (Framer "appear" — opacity + rise + slight scale).
+   Elements tagged data-reveal start hidden and animate in when the shared
+   ScrollReveal observer sets data-revealed. Stagger siblings with
+   style="--reveal-delay: 120ms". Reuses the Framer easing.
+--------------------------------------------------------------------------- */
+[data-reveal] {
+  opacity: 0.001;
+  transform: translateY(80px) scale(0.9);
+  transition:
+    opacity 2s cubic-bezier(0.16, 1, 0.3, 1)
+      calc(200ms + var(--reveal-delay, 0ms)),
+    transform 2s cubic-bezier(0.16, 1, 0.3, 1)
+      calc(200ms + var(--reveal-delay, 0ms));
+  will-change: opacity, transform;
+}
+[data-reveal][data-revealed="true"] {
+  opacity: 1;
+  transform: none;
+  /* Release the compositor hint after the one-shot entrance. */
+  will-change: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Scroll pop-in (Framer scale(.5) spring — home §4 process steps, §7 case
+   rows). Same ScrollReveal observer sets data-revealed. data-pop="group"
+   springs each direct child around its own centre (matches Framer, where
+   every RichTextContainer carries its own transform); bare data-pop springs
+   the element itself. Keyframes traced from the live site at ~70ms samples.
+--------------------------------------------------------------------------- */
+@keyframes pop-spring {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  14% {
+    opacity: 0.16;
+    transform: scale(0.58);
+  }
+  29% {
+    opacity: 0.73;
+    transform: scale(0.865);
+  }
+  43% {
+    opacity: 0.97;
+    transform: scale(0.987);
+  }
+  57% {
+    opacity: 1;
+    transform: scale(1.0076);
+  }
+  71% {
+    opacity: 1;
+    transform: scale(1.004);
+  }
+  86% {
+    opacity: 1;
+    transform: scale(1.001);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+[data-pop]:not([data-pop="group"]),
+[data-pop="group"] > * {
+  opacity: 0.001;
+  transform: scale(0.5);
+  will-change: opacity, transform;
+}
+[data-pop][data-revealed="true"]:not([data-pop="group"]),
+[data-pop="group"][data-revealed="true"] > * {
+  animation: pop-spring 490ms linear 350ms both;
+  will-change: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-pop]:not([data-pop="group"]),
+  [data-pop="group"] > *,
+  [data-pop][data-revealed="true"]:not([data-pop="group"]),
+  [data-pop="group"][data-revealed="true"] > * {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+/* No-JS / hydration-failure fallback: never leave revealed content permanently
+   invisible for sighted users when ScrollReveal can't run. */

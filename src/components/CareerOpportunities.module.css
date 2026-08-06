@@ -1,0 +1,580 @@
+/* Current opportunities — CMS-driven job list + detail/apply modals */
+
+.opps {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 80px 100px 0;
+  box-sizing: border-box;
+}
+
+.oppsHeading {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 56px;
+  font-weight: 400;
+  line-height: 56px;
+  color: #fff;
+}
+
+.oppsSub {
+  margin: 16px auto 60px;
+  max-width: 520px;
+  text-align: center;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 18px;
+  line-height: 26px;
+  color: rgba(255, 255, 255, 0.5);
+  white-space: pre-line;
+}
+
+.jobList {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* 6+ roles: slightly denser so the dark band stays scannable */
+.jobListDense {
+  gap: 16px;
+}
+
+.jobListDense .jobCard {
+  padding: 26px 36px;
+  border-radius: 24px;
+}
+
+.jobListDense .jobTitle {
+  font-size: 24px;
+}
+
+.jobListDense .jobMeta {
+  margin-top: 12px;
+  gap: 4px;
+}
+
+.jobListDense .jobApply,
+.jobListDense .jobMore {
+  padding: 12px 20px;
+  font-size: 14px;
+}
+
+.jobsEmpty {
+  text-align: center;
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-geist), sans-serif;
+  font-size: 18px;
+  margin: 0;
+  padding: 24px;
+}
+
+.jobCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 34px 44px;
+  background: #fff;
+  border-radius: 28px;
+}
+
+.jobInfo {
+  min-width: 0;
+}
+
+.jobTitle {
+  margin: 0;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.jobName {
+  font-weight: 600;
+  background: linear-gradient(90deg, #0065ed 0%, #ebff39 144%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.jobSub {
+  font-weight: 300;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.jobMeta {
+  margin: 16px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jobMetaRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 16px;
+}
+
+.jobMetaRow dt {
+  width: 96px;
+  color: rgba(0, 0, 0, 0.4);
+  font-weight: 500;
+}
+
+.jobDash {
+  color: rgba(0, 0, 0, 0.3);
+}
+
+.jobMetaRow dd {
+  margin: 0;
+  font-weight: 500;
+  color: #001025;
+}
+
+.jobActions {
+  display: flex;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.jobApply,
+.jobMore {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px 26px;
+  border-radius: 50px;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background 180ms ease,
+    border-color 180ms ease;
+  white-space: nowrap;
+}
+
+.jobApply {
+  background: #001025;
+  color: #fff;
+  border: 1px solid #001025;
+}
+
+.jobApply:hover {
+  transform: translateY(-1px);
+  background: #0a1f3d;
+}
+
+.jobMore {
+  background: #fff;
+  color: #0b1220;
+  border: 1px solid #d3d8e0;
+}
+
+.jobMore:hover {
+  transform: translateY(-1px);
+  background: #f4f6fa;
+  border-color: rgba(1, 13, 29, 0.35);
+}
+
+/* ── Modals ─────────────────────────────────────────────────────────────── */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(1, 13, 29, 0.6);
+  backdrop-filter: blur(8px) saturate(140%);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  box-sizing: border-box;
+  animation: fadeIn 180ms ease both;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal {
+  width: 100%;
+  max-width: 1100px;
+  height: min(640px, calc(100vh - 96px));
+  background: #fff;
+  color: #010d1d;
+  border-radius: 28px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 32px 80px -24px rgba(1, 13, 29, 0.4),
+    0 10px 28px rgba(1, 13, 29, 0.16);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: rise 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 32px 40px 22px;
+  border-bottom: 1px solid rgba(1, 13, 29, 0.08);
+  flex-shrink: 0;
+}
+
+.modalHeadLeft {
+  min-width: 0;
+  flex: 1;
+}
+
+.modalTitleRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.modalTitle {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  background: linear-gradient(90deg, #0065ed 0%, #ebff39 144%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.modalExp {
+  font-size: 18px;
+  font-weight: 400;
+  color: #6b7280;
+}
+
+.modalMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #001025;
+}
+
+.modalMetaRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modalMetaLabel {
+  color: rgba(1, 13, 29, 0.45);
+  min-width: 88px;
+  font-weight: 500;
+}
+
+.modalActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.btnPrimary,
+.btnGhost {
+  appearance: none;
+  border-radius: 999px;
+  padding: 11px 26px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition:
+    transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 160ms ease,
+    border-color 160ms ease;
+  white-space: nowrap;
+}
+
+.btnPrimary {
+  background: #010d1d;
+  color: #fff;
+  box-shadow: 0 6px 18px -8px rgba(1, 13, 29, 0.6);
+}
+
+.btnPrimary:hover {
+  background: #0a1b35;
+  transform: translateY(-1px);
+}
+
+.btnPrimary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btnGhost {
+  background: transparent;
+  color: #010d1d;
+  border-color: rgba(1, 13, 29, 0.22);
+}
+
+.btnGhost:hover {
+  border-color: rgba(1, 13, 29, 0.55);
+  background: rgba(1, 13, 29, 0.035);
+}
+
+.modalBody {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 28px 40px 36px;
+  scrollbar-width: thin;
+}
+
+.section {
+  margin-bottom: 24px;
+}
+
+.section:last-child {
+  margin-bottom: 0;
+}
+
+.section h3 {
+  font-size: 17px;
+  font-weight: 600;
+  color: #010d1d;
+  margin: 0 0 10px;
+  letter-spacing: -0.005em;
+}
+
+.prose {
+  font-size: 15px;
+  line-height: 1.55;
+  color: rgba(1, 13, 29, 0.82);
+}
+
+.prose :global(p) {
+  margin: 0 0 8px;
+}
+
+.prose :global(p:last-child) {
+  margin-bottom: 0;
+}
+
+.prose :global(ul),
+.prose :global(ol) {
+  margin: 0;
+  padding: 0 0 0 18px;
+}
+
+.prose :global(li) {
+  margin-bottom: 4px;
+}
+
+.prose :global(strong) {
+  color: #010d1d;
+  font-weight: 600;
+}
+
+.prose :global(.empty),
+.prose :global(p.empty) {
+  font-style: italic;
+  color: rgba(1, 13, 29, 0.5);
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+}
+
+/* Apply modal */
+.applyModal {
+  width: 100%;
+  max-width: 460px;
+  background: #fff;
+  border-radius: 24px;
+  padding: 28px 28px 32px;
+  box-shadow: 0 32px 80px -24px rgba(1, 13, 29, 0.4);
+  animation: rise 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.applyTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.applyKicker {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(1, 13, 29, 0.45);
+}
+
+.applyRole {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, #0065ed 0%, #5bb37e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.applyForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.field input[type="text"],
+.field input[type="email"],
+.field input:not([type="file"]) {
+  border: 1px solid rgba(1, 13, 29, 0.12);
+  border-radius: 10px;
+  padding: 11px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #0b1220;
+  background: #fff;
+}
+
+.field input[type="file"] {
+  font-size: 13px;
+}
+
+.field em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(1, 13, 29, 0.45);
+}
+
+.error {
+  margin: 0;
+  color: #b42318;
+  font-size: 13px;
+}
+
+.applySuccess {
+  text-align: center;
+  padding: 12px 8px 4px;
+}
+
+.applySuccess h3 {
+  margin: 12px 0 8px;
+  font-size: 20px;
+}
+
+.applySuccess p {
+  margin: 0;
+  color: rgba(1, 13, 29, 0.7);
+  line-height: 1.5;
+  font-size: 14.5px;
+}
+
+.successMark {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: #e8f5e9;
+  color: #1b7a3d;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+@media (max-width: 1040px) {
+  .opps {
+    padding: 40px 24px 0;
+  }
+  .oppsHeading {
+    font-size: 38px;
+    line-height: 40px;
+  }
+  .jobCard {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px;
+  }
+  .jobActions {
+    width: 100%;
+  }
+  .jobApply,
+  .jobMore {
+    flex: 1;
+  }
+  .cols {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .modalHeader {
+    flex-direction: column;
+    padding: 24px 24px 18px;
+  }
+  .modalActions {
+    width: 100%;
+  }
+  .modalActions .btnPrimary,
+  .modalActions .btnGhost {
+    flex: 1;
+  }
+  .modalBody {
+    padding: 20px 24px 28px;
+  }
+}
+
+@media (max-width: 560px) {
+  .overlay {
+    padding: 16px 12px;
+  }
+  .modal {
+    height: calc(100vh - 32px);
+    border-radius: 22px;
+  }
+  .modalTitle {
+    font-size: 22px;
+  }
+}

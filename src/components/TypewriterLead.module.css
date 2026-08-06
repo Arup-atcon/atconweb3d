@@ -1,0 +1,88 @@
+/* "THIS IS WHERE ATCON COMES IN" — Framer animation1 typewriter shell. */
+
+.lead {
+  margin: 0;
+  max-width: 900px;
+  width: 100%;
+  text-align: center;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 52px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.02px;
+  color: #111111;
+  /* Live uses pre so typed spaces hold width while the caret walks. */
+  white-space: pre-wrap;
+}
+
+.typed {
+  display: inline;
+}
+
+.grad {
+  background: linear-gradient(90deg, #84bc88 0%, #196cdd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Live caret: 2×1.05em, #111, margin-left 2px, translates slightly down. */
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 2px;
+  padding-left: 0;
+  vertical-align: baseline;
+  transform: translateY(0.1em);
+  background: #111111;
+  border-radius: 0;
+  transition: opacity 120ms linear;
+  opacity: 0;
+}
+.caret[data-visible="true"] {
+  opacity: 1;
+}
+
+/* Blink only after the full line is typed (while typing the caret stays solid). */
+.caret[data-blink="true"][data-visible="true"] {
+  animation: caret-blink 1.05s steps(1, end) infinite;
+}
+
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 900px) {
+  .lead {
+    font-size: clamp(28px, 7vw, 40px);
+    line-height: 1.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+    opacity: 0;
+  }
+}

@@ -1,0 +1,114 @@
+/* Privacy Policy — rebuilt 1:1 from the original Framer export.
+   Measured at 1440px: title Geist 64/400, headings Inter 700 26/-0.04em,
+   body Geist 24/#666 lh1.4, 1240px column with 100px gutters, #f1f4f9 bg. */
+
+.page {
+  background: #f1f4f9;
+}
+
+.container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 150px 100px 120px;
+}
+
+/* ---- header ---- */
+.title {
+  margin: 0;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 64px;
+  font-weight: 400;
+  line-height: 64px;
+  letter-spacing: normal;
+  color: #000;
+}
+
+.updated {
+  margin: 16px 0 0;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 33.6px;
+  color: #666;
+}
+
+/* ---- sections ---- */
+.section {
+  margin-top: 62px;
+}
+
+.heading {
+  margin: 0 0 10px;
+  font-family: var(--font-inter-heading), "Inter", sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 36.4px;
+  letter-spacing: -0.04em;
+  color: #000;
+}
+
+/* body rich text: paragraphs + bullet lists */
+.body,
+.body :is(p, li) {
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 33.6px;
+  color: #666;
+}
+
+/* Paragraphs get a clear gap (matching Framer); a list abuts the paragraph that
+   introduces it, then a gap again before any following paragraph. */
+.body p {
+  margin: 0;
+}
+.body p + p {
+  margin-top: 16px;
+}
+
+.body ul {
+  margin: 4px 0 0;
+  padding-left: 32px;
+  list-style: disc;
+}
+.body ul + p {
+  margin-top: 16px;
+}
+.body li {
+  margin: 0;
+}
+.body li::marker {
+  color: #666;
+}
+
+.body strong {
+  font-weight: 700;
+  color: inherit;
+}
+
+/* ---- responsive (tuned against the Framer mobile breakpoint) ---- */
+@media (max-width: 900px) {
+  .container {
+    padding: 120px 24px 80px;
+  }
+  .title {
+    font-size: 40px;
+    line-height: 44px;
+  }
+  .updated {
+    font-size: 18px;
+    line-height: 25px;
+  }
+  .section {
+    margin-top: 44px;
+  }
+  .heading {
+    font-size: 22px;
+    line-height: 30px;
+  }
+  .body,
+  .body :is(p, li) {
+    font-size: 17px;
+    line-height: 26px;
+  }
+}

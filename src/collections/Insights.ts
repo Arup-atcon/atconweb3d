@@ -6,7 +6,12 @@ import type {
 } from "payload";
 import { revalidatePath } from "next/cache";
 import { authenticatedOrPublished } from "../access/authenticatedOrPublished";
-import { buildPreviewUrl } from "../lib/preview";
+import { isEditor } from "../access/roles";
+import {
+  livePreviewBreakpoints,
+  livePreviewDocView,
+} from "../lib/livePreviewTab";
+import { buildPreviewUrlFromReq } from "../lib/preview";
 
 // Block vocabulary for the Insights body. Editors stack these freely to match
 // the Figma showcase layout — every section type the design uses is here, so
@@ -34,9 +39,7 @@ const HeadingBlock: Block = {
 const ParagraphBlock: Block = {
   slug: "paragraph",
   labels: { singular: "Paragraph", plural: "Paragraphs" },
-  fields: [
-    { name: "text", type: "richText", required: true },
-  ],
+  fields: [{ name: "text", type: "richText", required: true }],
 };
 
 const QuoteBlock: Block = {
@@ -69,11 +72,13 @@ const ListBlock: Block = {
     {
       name: "items",
       type: "array",
+      admin: {
+        initCollapsed: true,
+        components: { RowLabel: "/components/ArrayRowLabel.tsx#ArrayRowLabel" },
+      },
       minRows: 1,
       labels: { singular: "Item", plural: "Items" },
-      fields: [
-        { name: "text", type: "richText", required: true },
-      ],
+      fields: [{ name: "text", type: "richText", required: true }],
     },
   ],
 };
@@ -96,7 +101,10 @@ const ImageBlock: Block = {
   ],
 };
 
-const revalidateOnChange: CollectionAfterChangeHook = ({ doc, previousDoc }) => {
+const revalidateOnChange: CollectionAfterChangeHook = ({
+  doc,
+  previousDoc,
+}) => {
   // With drafts enabled, afterChange fires on every autosave too. Only bust the
   // public ISR cache when the PUBLISHED state changes — i.e. the doc is (or was)
   // published. Pure draft autosaves leave the live site cache untouched.
@@ -130,31 +138,31 @@ export const Insights: CollectionConfig = {
   admin: {
     useAsTitle: "title",
     defaultColumns: ["title", "category", "date", "_status"],
-    group: "Marketing",
+    group: "Content",
     // Live Preview — renders the real /insights/<slug> route in an admin iframe
     // with a mobile/tablet/desktop width switcher. The URL points at the
     // draft-enabling preview route, which authorises via the admin session.
     livePreview: {
-      url: ({ data }) =>
-        buildPreviewUrl(process.env.NEXT_PUBLIC_SERVER_URL ?? "", "insights", String(data?.slug ?? "")),
-      breakpoints: [
-        { name: "mobile", label: "Mobile", width: 390, height: 844 },
-        { name: "tablet", label: "Tablet", width: 768, height: 1024 },
-        { name: "desktop", label: "Desktop", width: 1440, height: 900 },
-      ],
+      url: ({ data, req }) =>
+        buildPreviewUrlFromReq(req, "insights", String(data?.slug ?? "")),
+      breakpoints: livePreviewBreakpoints,
     },
     components: {
       // Custom list view replaces Payload's default — hand-built shell with
       // header, KPI strip, refined search, status pills, custom table.
-      // The InsightsAdminTools (seed buttons) is imported directly inside
-      // the view since beforeListTable is bypassed by a full view override.
       views: {
         list: { Component: "/views/InsightsList/index.tsx#default" },
+        // Payload 3.84 has no built-in Live Preview doc tab — see
+        // src/lib/livePreviewTab.ts. This registers one.
+        edit: livePreviewDocView,
       },
     },
   },
   access: {
     read: authenticatedOrPublished,
+    create: isEditor,
+    update: isEditor,
+    delete: isEditor,
   },
   // Native drafts: adds the `_status` (draft|published) field, a versions table,
   // and autosave. Pairs with Live Preview and gives editors a real
@@ -176,7 +184,8 @@ export const Insights: CollectionConfig = {
       unique: true,
       index: true,
       admin: {
-        description: "URL slug, e.g. 'specialized-medical-ai' (used in /insights/<slug>)",
+        description:
+          "URL slug, e.g. 'specialized-medical-ai' (used in /insights/<slug>)",
       },
     },
     {
@@ -209,11 +218,13 @@ export const Insights: CollectionConfig = {
     {
       name: "tags",
       type: "array",
-      labels: { singular: "Tag", plural: "Tags" },
-      fields: [{ name: "label", type: "text", required: true }],
       admin: {
+        initCollapsed: true,
+        components: { RowLabel: "/components/ArrayRowLabel.tsx#ArrayRowLabel" },
         description: 'Small chips shown on the card (e.g. "AI").',
       },
+      labels: { singular: "Tag", plural: "Tags" },
+      fields: [{ name: "label", type: "text", required: true }],
     },
     {
       name: "coverImage",
@@ -243,20 +254,10 @@ export const Insights: CollectionConfig = {
       admin: { description: "Minutes" },
     },
     {
-      name: "authorName",
-      type: "text",
-      admin: { description: "Shown next to the avatar in the meta strip." },
-    },
-    {
-      name: "authorRole",
-      type: "text",
-      admin: { description: 'Optional role under the author name, e.g. "Strategy Director".' },
-    },
-    {
-      name: "authorAvatar",
-      type: "upload",
-      relationTo: "media",
-      admin: { description: "Square portrait. Rendered at 156px with corner-rounded frame." },
+      name: "author",
+      type: "relationship",
+      relationTo: "authors",
+      admin: { description: "Article author" },
     },
     {
       name: "featuredOnInsights",
@@ -266,14 +267,6 @@ export const Insights: CollectionConfig = {
       admin: {
         description:
           "Show this article as the hero card on /insights. If none are flagged the newest published article is used.",
-      },
-    },
-    {
-      name: "order",
-      type: "number",
-      admin: {
-        description:
-          "Manual sort position in the insights grid (lower numbers first). Leave blank to fall back to newest-first by date.",
       },
     },
   ],

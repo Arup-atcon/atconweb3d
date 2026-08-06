@@ -1,12 +1,24 @@
 import type { CollectionConfig } from "payload";
+import { notifySubmission } from "@/lib/notify";
 
 export const SolutionInquiries: CollectionConfig = {
   slug: "solution-inquiries",
+  hooks: {
+    /* Notify on creation only — an editor changing status to "contacted" must
+       not re-send. Lives here rather than in the API route so a submission
+       created by any path (admin, REST, GraphQL, seed) is announced too. */
+    afterChange: [
+      async ({ doc, operation, req }) => {
+        if (operation !== "create") return;
+        await notifySubmission(req.payload, "solution", doc);
+      },
+    ],
+  },
   admin: {
     useAsTitle: "email",
     defaultColumns: ["name", "email", "company", "challenge", "timeline", "budget", "status", "createdAt"],
     description: "Multi-step solution wizard submissions from the home page.",
-    group: "Submissions",
+    group: "Inbox",
     components: {
       views: { list: { Component: "/views/lists/SolutionInquiriesList.tsx#default" } },
     },

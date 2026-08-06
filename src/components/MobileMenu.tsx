@@ -3,15 +3,30 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-const NAV = [
+type NavLink = { href: string; label: string };
+
+const FALLBACK_NAV: NavLink[] = [
   { href: "/", label: "HOME" },
   { href: "/insights/", label: "INSIGHTS" },
   { href: "/career/", label: "CAREER" },
   { href: "/contact-us/", label: "CONTACT US" },
 ];
 
-export function MobileMenu() {
+/**
+ * Mobile drawer. Links + CTA must come from Site Settings (header nav) so the
+ * menu stays fully CMS-driven and never drifts from the desktop SiteNav.
+ */
+export function MobileMenu({
+  links,
+  ctaLabel = "Let's talk",
+  ctaHref = "/contact-us/",
+}: {
+  links?: NavLink[] | null;
+  ctaLabel?: string;
+  ctaHref?: string;
+}) {
   const [open, setOpen] = useState(false);
+  const nav = links?.length ? links : FALLBACK_NAV;
 
   useEffect(() => {
     if (!open) return;
@@ -101,14 +116,21 @@ export function MobileMenu() {
               </button>
             </div>
             <ul className="atcon-mm-list">
-              {NAV.map((n) => (
-                <li key={n.href}>
+              {nav.map((n) => (
+                <li key={`${n.href}-${n.label}`}>
                   <Link href={n.href} onClick={() => setOpen(false)}>
                     {n.label}
                   </Link>
                 </li>
               ))}
             </ul>
+            <Link
+              href={ctaHref}
+              className="atcon-mm-cta"
+              onClick={() => setOpen(false)}
+            >
+              {ctaLabel}
+            </Link>
           </div>
         </div>
       ) : null}

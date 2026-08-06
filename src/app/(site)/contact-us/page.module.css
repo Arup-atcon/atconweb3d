@@ -1,0 +1,163 @@
+/* Contact page — rebuilt 1:1 from the Framer export.
+   Hero gradient #001029 → #0065ed → #f1f4f9 (810px). Body #f1f4f9, two columns:
+   Geist eyebrow(gradient) + 56px headline + 24px intro | DM Sans form card. */
+
+.page {
+  background: #f1f4f9;
+}
+
+/* ---------- hero ---------- */
+.hero {
+  min-height: 810px;
+  display: flex;
+  justify-content: center;
+  background: linear-gradient(
+    180deg,
+    #001029 15.3%,
+    #0065ed 71.2%,
+    #f1f4f9 100%
+  );
+  padding: 343px 24px 0;
+  box-sizing: border-box;
+}
+
+.heroInner {
+  width: 100%;
+  max-width: 1000px;
+  text-align: center;
+}
+
+.heroTitle {
+  margin: 0 auto;
+  max-width: 960px;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 64px;
+  font-weight: 400;
+  line-height: 64px;
+  color: #fff;
+}
+
+.heroSubtitle {
+  margin: 24px auto 0;
+  max-width: 620px;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 26px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* ---------- body ---------- */
+.body {
+  position: relative;
+  overflow: hidden;
+  background: #f1f4f9;
+}
+
+.bodyInner {
+  position: relative;
+  z-index: 1;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 178px 100px 150px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 601px;
+  column-gap: 88px;
+  align-items: center;
+}
+
+/* decorative lime shard, lower-left (approximation of the Framer graphic) */
+.deco {
+  position: absolute;
+  left: -40px;
+  bottom: 120px;
+  width: 320px;
+  height: 260px;
+  background: linear-gradient(
+    120deg,
+    rgba(180, 224, 92, 0.55),
+    rgba(132, 188, 136, 0) 70%
+  );
+  transform: skewX(-18deg);
+  filter: blur(2px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+}
+
+.eyebrow {
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #84bc88 0%, #196cdd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  width: fit-content;
+}
+
+.headline {
+  margin: 16px 0 0;
+  max-width: 540px;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 56px;
+  font-weight: 400;
+  line-height: 56px;
+  letter-spacing: normal;
+  color: #000;
+}
+
+.intro {
+  margin: 28px 0 0;
+  max-width: 540px;
+  font-family: var(--font-geist), "Geist Placeholder", sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 33.6px;
+  color: #000;
+}
+
+.right {
+  display: flex;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1040px) {
+  .bodyInner {
+    grid-template-columns: 1fr;
+    row-gap: 48px;
+    padding: 72px 24px 100px;
+  }
+  .right {
+    max-width: 560px;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    min-height: 620px;
+    padding: 220px 24px 0;
+  }
+  .heroTitle {
+    font-size: 40px;
+    line-height: 44px;
+  }
+  .heroSubtitle {
+    font-size: 17px;
+    line-height: 23px;
+  }
+  .headline {
+    font-size: 38px;
+    line-height: 40px;
+  }
+  .intro {
+    font-size: 18px;
+    line-height: 26px;
+  }
+}
