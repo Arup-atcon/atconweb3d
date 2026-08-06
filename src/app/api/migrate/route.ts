@@ -27,6 +27,9 @@ const CANONICAL_MIGRATIONS = [
   "20260806_170000_schema_drift_reconcile",
 ] as const;
 
+/** Arbitrary constant so every deploy contends on the same advisory lock. */
+const MIGRATE_LOCK_KEY = 872_041_193;
+
 /** Tables that only exist after a real v3 base (home global rewrite). */
 const V3_BASE_TABLES = [
   "home_page",
@@ -316,6 +319,26 @@ export async function POST(req: Request) {
     const migrationsDir = path.join(process.cwd(), "src/migrations");
     const client = await pool.connect();
 
+    // Azure's front end cuts HTTP requests at ~230s, so a slow migrate can look
+    // like a failed deploy while it is still running. The workflow retries, and
+    // this lock makes that safe: a second call reports "running" instead of
+    // issuing concurrent DDL against the same tables.
+    const { rows: lockRows } = await client.query<{ locked: boolean }>(
+      "SELECT pg_try_advisory_lock($1) AS locked",
+      [MIGRATE_LOCK_KEY],
+    );
+    if (!lockRows[0]?.locked) {
+      client.release(); // the outer finally closes the pool
+      return NextResponse.json(
+        {
+          ok: false,
+          running: true,
+          error: "another migrate run holds the advisory lock",
+        },
+        { status: 409 },
+      );
+    }
+
     try {
       for (const name of CANONICAL_MIGRATIONS) {
         await ensureIdle(client);
@@ -368,6 +391,12 @@ export async function POST(req: Request) {
         );
       }
     } finally {
+      await ensureIdle(client);
+      await client
+        .query("SELECT pg_advisory_unlock($1)", [MIGRATE_LOCK_KEY])
+        .catch(() => {
+          // Lock is session-scoped; releasing the client drops it anyway.
+        });
       client.release();
     }
 

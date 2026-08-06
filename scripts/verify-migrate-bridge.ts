@@ -266,9 +266,28 @@ async function main() {
     `   HTTP ${second.status} skipped=${JSON.stringify(second.body.skipped)}`,
   );
 
-  console.log("── stage 6: assertions ──");
+  let lockFailure: string | null = null;
+  console.log("── stage 6: advisory lock blocks a concurrent run ──");
+  {
+    const holder = new Pool({ connectionString: uri });
+    const held = await holder.connect();
+    await held.query("SELECT pg_advisory_lock($1)", [872_041_193]);
+    const blocked = await call();
+    await held.query("SELECT pg_advisory_unlock($1)", [872_041_193]);
+    held.release();
+    await holder.end();
+    console.log(
+      `   while lock held: HTTP ${blocked.status} running=${blocked.body.running}`,
+    );
+    if (blocked.status !== 409) {
+      lockFailure = `concurrent migrate should return 409, got ${blocked.status}`;
+    }
+  }
+
+  console.log("── stage 7: assertions ──");
   const verify = new Pool({ connectionString: uri });
   const failures: string[] = [];
+  if (lockFailure) failures.push(lockFailure);
 
   if (first.status !== 200 || first.body.ok !== true) {
     failures.push(`first migrate not ok (HTTP ${first.status})`);
