@@ -3,6 +3,7 @@ import * as migration_20260804_170000_home_page_fidelity_fields from "./20260804
 import * as migration_20260804_200000_seo_fields from "./20260804_200000_seo_fields";
 import * as migration_20260806_120000_cms_content_gap_fields from "./20260806_120000_cms_content_gap_fields";
 import * as migration_20260806_170000_schema_drift_reconcile from "./20260806_170000_schema_drift_reconcile";
+import * as migration_20260810_090000_site_settings_favicon from "./20260810_090000_site_settings_favicon";
 
 export const migrations = [
   {
@@ -29,5 +30,10 @@ export const migrations = [
     up: migration_20260806_170000_schema_drift_reconcile.up,
     down: migration_20260806_170000_schema_drift_reconcile.down,
     name: "20260806_170000_schema_drift_reconcile",
+  },
+  {
+    up: migration_20260810_090000_site_settings_favicon.up,
+    down: migration_20260810_090000_site_settings_favicon.down,
+    name: "20260810_090000_site_settings_favicon",
   },
 ];

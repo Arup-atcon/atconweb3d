@@ -34,8 +34,17 @@ export const SiteSettings: GlobalConfig = {
         {
           label: "General",
           description:
-            "Header, footer, logos, and the shared hero background video.",
+            "Header, footer, logos, favicon, and the shared hero background video.",
           fields: [
+            {
+              name: "favicon",
+              type: "upload",
+              relationTo: "media",
+              admin: {
+                description:
+                  "Browser tab and Google search icon. Use a square image (512×512 PNG, or an SVG) — non-square icons get cropped. Leave empty for the built-in ATCON mark. Google refreshes its copy on its own recrawl, so search results can lag by days.",
+              },
+            },
             {
               name: "heroBackgroundVideo",
               type: "upload",

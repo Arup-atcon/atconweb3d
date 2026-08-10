@@ -10,6 +10,7 @@ import { MobileMenu } from "@/components/MobileMenu";
 import { SiteAnalytics } from "@/components/SiteAnalytics";
 import { SiteNav } from "@/components/SiteNav";
 import { FALLBACKS, getSiteSettings, mediaUrl, pick } from "@/lib/cms";
+import { faviconFrom } from "@/lib/favicon";
 import { JsonLd } from "@/components/JsonLd";
 import {
   SITE_LOCALE,
@@ -68,7 +69,8 @@ export async function generateMetadata(): Promise<Metadata> {
       ? { verification: { google: googleVerification } }
       : {}),
     icons: {
-      icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+      // Site Settings → General → Favicon; bundled SVG when empty.
+      icon: [faviconFrom(s?.favicon)],
     },
     openGraph: {
       type: "website",
