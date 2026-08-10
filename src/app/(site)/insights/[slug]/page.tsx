@@ -11,8 +11,10 @@ import {
   articleSchema,
   breadcrumbSchema,
   buildPageMetadata,
+  canonicalUrl,
   ogImageFrom,
 } from "@/lib/seo";
+import { shareTargets } from "@/lib/share-links";
 import { RichText } from "@/lib/payload-richtext";
 import { buildToc } from "@/lib/insights-toc";
 import {
@@ -251,18 +253,20 @@ export default async function InsightDetailPage({ params }: PageProps) {
             <div className={styles.metaBlock}>
               <span className={styles.metaLabel}>Share this on</span>
               <div className={styles.share}>
-                <a aria-label="Share on LinkedIn" href="#">
-                  <SocialIcon name="linkedin" />
-                </a>
-                <a aria-label="Share on X" href="#">
-                  <SocialIcon name="x" />
-                </a>
-                <a aria-label="Share on Instagram" href="#">
-                  <SocialIcon name="instagram" />
-                </a>
-                <a aria-label="Share on Facebook" href="#">
-                  <SocialIcon name="facebook" />
-                </a>
+                {shareTargets(
+                  canonicalUrl(`/insights/${insight.slug}/`),
+                  insight.title,
+                ).map((target) => (
+                  <a
+                    key={target.name}
+                    aria-label={target.label}
+                    href={target.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <SocialIcon name={target.name} />
+                  </a>
+                ))}
               </div>
             </div>
           </div>

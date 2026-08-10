@@ -154,13 +154,20 @@ export default async function CareerPreviewPage() {
     image?: unknown;
     icon?: unknown;
   }[] = c.valueItems?.length ? c.valueItems : VALUES.map((v) => ({ ...v }));
+  /* Section-level pinned image: the shared fallback for any value that has no
+     image of its own. Editors could upload it before but nothing ever read it,
+     so it silently did nothing. */
+  const valuesFallbackImage = mediaUrl(c.valuesImage, "");
   const valueScrollItems = valueSource.map((v, i) => ({
     title: v.title,
     desc:
       (v as { description?: string; desc?: string }).description ??
       (v as { desc?: string }).desc ??
       "",
-    image: mediaUrl(v.image, VALUE_IMAGES[i % VALUE_IMAGES.length]),
+    image: mediaUrl(
+      v.image,
+      valuesFallbackImage || VALUE_IMAGES[i % VALUE_IMAGES.length],
+    ),
     icon: mediaUrl(v.icon, VALUE_ICONS[i % VALUE_ICONS.length]),
   }));
 

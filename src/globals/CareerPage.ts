@@ -206,7 +206,7 @@ export const CareerPage: GlobalConfig = {
           fields: [
             media(
               "valuesImage",
-              "The large pinned image beside the value statements.",
+              "Fallback for the large pinned image beside the value statements — used for any value below that has no image of its own.",
             ),
             {
               name: "valueItems",

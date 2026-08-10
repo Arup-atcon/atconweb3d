@@ -358,11 +358,37 @@ export const SiteSettings: GlobalConfig = {
                   },
                 },
                 {
+                  name: "ogHeading",
+                  type: "text",
+                  admin: {
+                    description:
+                      "Headline drawn on the auto-generated share card. Leave empty to reuse the default title.",
+                  },
+                },
+                {
+                  name: "siteName",
+                  type: "text",
+                  defaultValue: "Atcon",
+                  admin: {
+                    description:
+                      "Short brand name for social cards (og:site_name) and structured data. Keep it short — the full legal name goes in Organization name below.",
+                  },
+                },
+                {
                   name: "organizationName",
                   type: "text",
                   defaultValue: "Atcon Global",
                   admin: {
                     description: "Organization name for structured data / SEO.",
+                  },
+                },
+                {
+                  name: "organizationLogo",
+                  type: "upload",
+                  relationTo: "media",
+                  admin: {
+                    description:
+                      "Logo Google may show beside the brand in search results. Must be at least 112×112 and square, and must read on a WHITE background — a white or light logo will look blank there. Leave empty to fall back to the header logo.",
                   },
                 },
                 {

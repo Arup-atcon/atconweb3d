@@ -14,10 +14,10 @@ import { faviconFrom } from "@/lib/favicon";
 import { JsonLd } from "@/components/JsonLd";
 import {
   SITE_LOCALE,
-  SITE_NAME,
   SITE_URL,
   ogImageFrom,
   organizationSchema,
+  siteName,
   websiteSchema,
 } from "@/lib/seo";
 
@@ -74,7 +74,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     openGraph: {
       type: "website",
-      siteName: SITE_NAME,
+      siteName: siteName(s),
       locale: SITE_LOCALE,
       url: `${SITE_URL}/`,
       title: defaultTitle,
@@ -86,7 +86,7 @@ export async function generateMetadata(): Promise<Metadata> {
                 url: imageUrl,
                 width: image?.width,
                 height: image?.height,
-                alt: image?.alt ?? SITE_NAME,
+                alt: image?.alt ?? siteName(s),
               },
             ],
           }
@@ -159,8 +159,12 @@ export default async function SiteLayout({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const emailFieldLabel = pick((footer as any)?.emailFieldLabel, "Email");
 
+  /* Split so the mobile drawer can tell "editor uploaded a logo" from "using the
+     bundled default": that default is white-filled for the dark header and would
+     vanish on the drawer's white card. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const logoSrc = mediaUrl((header as any)?.logo, "/assets/atcon-logo.svg");
+  const cmsLogoSrc = mediaUrl((header as any)?.logo);
+  const logoSrc = cmsLogoSrc || "/assets/atcon-logo.svg";
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const logoAlt = pick((header as any)?.logoAlt, "Atcon");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -224,6 +228,9 @@ export default async function SiteLayout({
               links={navLinks}
               ctaLabel={headerCta}
               ctaHref={headerCtaHref}
+              logoSrc={cmsLogoSrc}
+              logoAlt={logoAlt}
+              logoWidth={logoWidth}
             />
           </div>
         </header>
