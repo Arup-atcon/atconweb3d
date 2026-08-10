@@ -11,27 +11,11 @@ const INSIGHT_CAT: Record<string, string> = {
   engineering: "Engineering",
 };
 
-const FORM_STATUS: Record<string, string> = {
-  new: "New",
-  in_progress: "In progress",
-  responded: "Responded",
-  closed: "Closed",
-  spam: "Spam",
-};
-
-const CAREER_STATUS: Record<string, string> = {
-  new: "New",
-  reviewing: "Reviewing",
-  shortlisted: "Shortlisted",
-  rejected: "Rejected",
-  hired: "Hired",
-};
-
-const NEWSLETTER_STATUS: Record<string, string> = {
-  active: "Active",
-  unsubscribed: "Unsubscribed",
-  bounced: "Bounced",
-};
+/* Status columns carry no `labels` map: the list view reads the option labels
+   off the collection field itself. The three maps that used to live here had
+   each drifted from the field they described (in_progress, shortlisted, active
+   were not values any of these collections offered), so real statuses reached
+   the screen as raw lowercase strings. */
 
 // ---------- Insights ----------
 export const insightsConfig: ListConfig = {
@@ -149,6 +133,7 @@ export const resourcesConfig: ListConfig = {
   title: "Resources",
   searchKey: "title",
   newButton: { label: "New resource" },
+  orderable: true,
   kpis: [
     { label: "Total", accent: "ink" },
     {
@@ -200,6 +185,7 @@ export const testimonialsConfig: ListConfig = {
   searchKey: "authorName",
   searchPlaceholder: "Search by author…",
   newButton: { label: "New testimonial" },
+  orderable: true,
   kpis: [
     { label: "Total", accent: "ink" },
     {
@@ -250,6 +236,7 @@ export const caseStudiesConfig: ListConfig = {
   title: "Case studies",
   searchKey: "title",
   newButton: { label: "New case study" },
+  orderable: true,
   kpis: [
     { label: "Total", accent: "ink" },
     {
@@ -353,6 +340,7 @@ export const jobsConfig: ListConfig = {
   title: "Jobs",
   searchKey: "title",
   newButton: { label: "New job" },
+  orderable: true,
   kpis: [
     { label: "Total", accent: "ink" },
     {
@@ -422,7 +410,6 @@ export const formSubmissionsConfig: ListConfig = {
       key: "status",
       label: "Status",
       type: "select",
-      labels: FORM_STATUS,
       width: "140px",
     },
     { key: "createdAt", label: "Received", type: "datetime", width: "180px" },
@@ -455,7 +442,6 @@ export const solutionInquiriesConfig: ListConfig = {
       key: "status",
       label: "Status",
       type: "select",
-      labels: FORM_STATUS,
       width: "140px",
     },
     { key: "createdAt", label: "Received", type: "datetime", width: "180px" },
@@ -488,7 +474,6 @@ export const careerApplicationsConfig: ListConfig = {
       key: "status",
       label: "Status",
       type: "select",
-      labels: CAREER_STATUS,
       width: "140px",
     },
     { key: "createdAt", label: "Applied", type: "datetime", width: "180px" },
@@ -506,9 +491,9 @@ export const newsletterSubscriptionsConfig: ListConfig = {
   kpis: [
     { label: "Total", accent: "ink" },
     {
-      label: "Active",
+      label: "Subscribed",
       accent: "success",
-      where: { status: { equals: "active" } },
+      where: { status: { equals: "subscribed" } },
     },
     { label: "Last 7 days", accent: "brand", sinceDays: 7 },
   ],
@@ -518,7 +503,6 @@ export const newsletterSubscriptionsConfig: ListConfig = {
       key: "status",
       label: "Status",
       type: "select",
-      labels: NEWSLETTER_STATUS,
       width: "140px",
     },
     { key: "source", label: "Source", type: "text", width: "160px" },

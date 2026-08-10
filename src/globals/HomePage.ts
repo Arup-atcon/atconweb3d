@@ -865,6 +865,7 @@ export const HomePage: GlobalConfig = {
                 },
                 {
                   name: "ctaLabel",
+                  label: "Button label",
                   type: "text",
                   defaultValue: "View case study",
                   admin: {
@@ -1174,6 +1175,7 @@ export const HomePage: GlobalConfig = {
           fields: [
             {
               name: "seo",
+              label: "SEO",
               type: "group",
               fields: [
                 {

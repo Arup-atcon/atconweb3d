@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { isEditor } from "../access/roles";
 
 export const AnalyticsEvents: CollectionConfig = {
   slug: "analytics-events",
@@ -9,7 +10,9 @@ export const AnalyticsEvents: CollectionConfig = {
       "Built-in pageview log. Each row is one visit, written by /api/track. View aggregated charts at /stats.",
     group: "Operations",
     components: {
-      views: { list: { Component: "/views/lists/AnalyticsEventsList.tsx#default" } },
+      views: {
+        list: { Component: "/views/lists/AnalyticsEventsList.tsx#default" },
+      },
     },
   },
   access: {
@@ -17,7 +20,8 @@ export const AnalyticsEvents: CollectionConfig = {
     create: () => true,
     read: ({ req: { user } }) => Boolean(user),
     update: () => false,
-    delete: ({ req: { user } }) => Boolean(user),
+    // Cleanup is an operations job, not something a read-only viewer should touch.
+    delete: isEditor,
   },
   fields: [
     { name: "path", type: "text", required: true, index: true },
@@ -38,7 +42,10 @@ export const AnalyticsEvents: CollectionConfig = {
     {
       name: "userAgent",
       type: "text",
-      admin: { description: "Raw User-Agent header. Useful for debugging unknown bots." },
+      admin: {
+        description:
+          "Raw User-Agent header. Useful for debugging unknown bots.",
+      },
     },
   ],
   timestamps: true,

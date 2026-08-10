@@ -245,6 +245,7 @@ export const ContactPage: GlobalConfig = {
           fields: [
             {
               name: "seo",
+              label: "SEO",
               type: "group",
               admin: {
                 description:

@@ -231,6 +231,7 @@ export const InsightsPage: GlobalConfig = {
                 },
                 {
                   name: "cardCta",
+                  label: "Card button",
                   type: "text",
                   defaultValue: "Download",
                   admin: { description: "Per-card button label." },
@@ -244,6 +245,7 @@ export const InsightsPage: GlobalConfig = {
           fields: [
             {
               name: "seo",
+              label: "SEO",
               type: "group",
               admin: {
                 description:

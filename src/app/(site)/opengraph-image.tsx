@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 
 import { getSiteSettings, pick } from "@/lib/cms";
+import { SITE_URL, siteName } from "@/lib/seo";
 
 /**
  * Default social-share card for the site (Open Graph + Twitter).
@@ -27,6 +28,10 @@ export default async function OpengraphImage() {
     seo.ogHeading ?? seo.defaultTitle,
     "A trusted tech partner for business-led innovation",
   ).replace(/\s*—\s*Atcon\s*$/i, "");
+  const brand = siteName(s).toUpperCase();
+  // Shown as the card's footer; derived so it can never contradict the
+  // canonical origin the rest of the metadata uses.
+  const domain = new URL(SITE_URL).host;
 
   return new ImageResponse(
     <div
@@ -64,7 +69,7 @@ export default async function OpengraphImage() {
             color: "#FFFFFF",
           }}
         >
-          ATCON
+          {brand}
         </span>
       </div>
 
@@ -88,7 +93,7 @@ export default async function OpengraphImage() {
             display: "flex",
           }}
         >
-          atconglobal.com
+          {domain}
         </div>
       </div>
     </div>,

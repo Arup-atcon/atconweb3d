@@ -7,11 +7,15 @@ import { useEffect } from "react";
  *
  * Light-weight only:
  *  1. Password show/hide on login fields
- *  2. Friendlier slug field copy
- *  3. Strip leftover training tip DOM
- *  4. Live Preview: optional resizable form|preview split (CSS vars only)
+ *  2. Strip leftover training tip DOM
+ *  3. Live Preview: optional resizable form|preview split (CSS vars only)
  *
  * What we deliberately do NOT do (past bugs):
+ *  - Never rewrite field descriptions by matching their text. A pass that
+ *    replaced any description containing "auto-generated" with slug wording
+ *    silently relabelled unrelated fields — the OG heading and the solution
+ *    recommendation both ended up telling editors to edit a slug. Field copy
+ *    belongs in the field config, where it is reviewable.
  *  - Never rewrite iframe / device-frame width, height, or transform
  *  - Never "scale-to-fit" every breakpoint to the pane width (made Desktop /
  *    Laptop / Tablet / Mobile all look the same size)
@@ -79,22 +83,6 @@ export default function AdminEnhancements({
           'input[type="password"]:not([data-atcon-pw-decorated="true"])',
         )
         .forEach(decoratePasswordInput);
-    };
-
-    const friendlySlugHints = () => {
-      document
-        .querySelectorAll<HTMLElement>(".field-description")
-        .forEach((el) => {
-          const t = el.textContent?.trim().toLowerCase() ?? "";
-          if (
-            t.includes("auto-generated") &&
-            el.dataset.atconHinted !== "true"
-          ) {
-            el.dataset.atconHinted = "true";
-            el.textContent =
-              "Auto-filled from the title — you can edit it before publishing.";
-          }
-        });
     };
 
     const stripEditGuides = () => {
@@ -238,7 +226,6 @@ export default function AdminEnhancements({
 
     const runLightPass = () => {
       scanPasswordInputs();
-      friendlySlugHints();
       stripEditGuides();
       clearLegacyDeviceLocks();
       ensureSplitHandle();

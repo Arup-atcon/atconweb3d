@@ -1,12 +1,21 @@
 // Inlined from @atconglobal/platform-ui (components/logo.tsx) — see cn.ts.
-// Only LogoWordmark is consumed by this app (AdminNav); LogoMark/Logo omitted.
+// LogoMark/Logo omitted. The wordmark-only mark is kept for parity with
+// upstream, but admin chrome uses components/BrandLockup.tsx instead: pairing
+// this svg with a separate A mark needed a CSS gap, and that gap kept drifting
+// until "ATCON" read as two words.
 import { cn } from "./cn";
 
 const WORD_W = 103;
 const WORD_H = 21;
 
 /** Atcon wordmark (aspect 103:21). */
-export function LogoWordmark({ size = 17, className }: { size?: number; className?: string }) {
+export function LogoWordmark({
+  size = 17,
+  className,
+}: {
+  size?: number;
+  className?: string;
+}) {
   const width = Math.round((size * WORD_W) / WORD_H);
   return (
     <svg

@@ -11,8 +11,8 @@ import React, {
 } from "react";
 import { createPortal } from "react-dom";
 
+import { BrandLockup } from "./BrandLockup";
 import { Icon } from "./Icon";
-import { LogoWordmark } from "./platform-ui/logo";
 
 /**
  * ATCON admin sidebar — replaces Payload's default `Nav`.
@@ -516,12 +516,17 @@ const AdminNav: React.FC = () => {
           className="atcon-sb__brand"
           aria-label="ATCON CMS — dashboard"
         >
-          <span className="atcon-sb__mark" aria-hidden="true">
-            <Icon />
-          </span>
-          <span className="atcon-sb__word" aria-hidden="true">
-            <LogoWordmark size={15} />
-          </span>
+          {/* Collapsed rail has room for the A only; expanded shows the full
+              lockup as a single svg so the mark and wordmark cannot separate. */}
+          {collapsed ? (
+            <span className="atcon-sb__mark" aria-hidden="true">
+              <Icon />
+            </span>
+          ) : (
+            <span className="atcon-sb__lockup" aria-hidden="true">
+              <BrandLockup height={20} accent />
+            </span>
+          )}
           <span className="atcon-sb__sub" aria-hidden="true">
             CMS
           </span>

@@ -182,6 +182,7 @@ export const Pages: CollectionConfig = {
           fields: [
             {
               name: "seo",
+              label: "SEO",
               type: "group",
               admin: {
                 description:

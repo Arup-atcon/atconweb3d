@@ -25,6 +25,8 @@ const CANONICAL_MIGRATIONS = [
   "20260804_200000_seo_fields",
   "20260806_120000_cms_content_gap_fields",
   "20260806_170000_schema_drift_reconcile",
+  "20260810_090000_site_settings_favicon",
+  "20260810_113000_seo_identity_fields",
 ] as const;
 
 /** Arbitrary constant so every deploy contends on the same advisory lock. */

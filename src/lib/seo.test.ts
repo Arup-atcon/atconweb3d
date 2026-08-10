@@ -9,13 +9,87 @@ import {
   faqSchema,
   jobPostingSchema,
   ogImageFrom,
+  organizationLogo,
   readSeoGroup,
+  siteName,
   SITE_URL,
 } from "./seo";
+import type { SiteSetting } from "@/payload-types";
+
+/** Cast helper: these tests only populate the fields under test. */
+const settings = (partial: Record<string, unknown>): SiteSetting =>
+  partial as unknown as SiteSetting;
 
 /* These tests cover the pure logic — path normalization and schema shape. The
    origin itself is environment-dependent, so assertions compare against
    canonicalUrl("/") rather than hardcoding a hostname. */
+
+describe("siteName", () => {
+  it("falls back to the bundled brand name with no CMS value", () => {
+    expect(siteName(null)).toBe("Atcon");
+    expect(siteName(settings({ seoDefaults: {} }))).toBe("Atcon");
+    expect(siteName(settings({ seoDefaults: { siteName: "   " } }))).toBe(
+      "Atcon",
+    );
+  });
+
+  it("prefers the editor's value", () => {
+    expect(
+      siteName(settings({ seoDefaults: { siteName: "ATCON Global" } })),
+    ).toBe("ATCON Global");
+  });
+});
+
+describe("organizationLogo", () => {
+  /* Google renders this logo on a white background and wants 112x112 minimum,
+     so the white-filled bundled lockup is a last resort, never a preference. */
+  it("uses the bundled lockup only when the CMS has no logo at all", () => {
+    expect(organizationLogo(null)).toEqual({
+      "@type": "ImageObject",
+      url: absoluteUrl("/assets/atcon-logo.svg"),
+    });
+  });
+
+  it("prefers the dedicated SEO logo over the header logo", () => {
+    const logo = organizationLogo(
+      settings({
+        seoDefaults: {
+          organizationLogo: {
+            url: "/api/media/file/seo.png",
+            width: 512,
+            height: 512,
+          },
+        },
+        header: { logo: { url: "/api/media/file/header.svg" } },
+      }),
+    );
+    expect(logo.url).toBe(absoluteUrl("/api/media/file/seo.png"));
+    expect(logo).toMatchObject({ width: 512, height: 512 });
+  });
+
+  it("falls back to the header logo when no SEO logo is set", () => {
+    expect(
+      organizationLogo(
+        settings({ header: { logo: { url: "/api/media/file/header.png" } } }),
+      ).url,
+    ).toBe(absoluteUrl("/api/media/file/header.png"));
+  });
+
+  it("declares contentUrl alongside url so parsers agree on the file", () => {
+    const logo = organizationLogo(
+      settings({ seoDefaults: { organizationLogo: { url: "/x.png" } } }),
+    );
+    expect(logo.contentUrl).toBe(logo.url);
+  });
+
+  it("omits dimensions the upload does not carry", () => {
+    const logo = organizationLogo(
+      settings({ seoDefaults: { organizationLogo: { url: "/x.svg" } } }),
+    );
+    expect(logo).not.toHaveProperty("width");
+    expect(logo).not.toHaveProperty("height");
+  });
+});
 
 describe("canonicalPath", () => {
   it("adds the trailing slash next.config.ts enforces", () => {

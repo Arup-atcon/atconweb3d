@@ -148,6 +148,16 @@ export function ogImageFrom(
 
 type SeoDefaults = NonNullable<SiteSetting["seoDefaults"]>;
 
+/**
+ * The short brand name for `og:site_name`, `WebSite.name` and share-card alt
+ * text. Editors set it in Site Settings → SEO; `SITE_NAME` is the fallback for
+ * a cold DB, not the source of truth.
+ */
+export function siteName(settings: SiteSetting | null): string {
+  const seo = (settings?.seoDefaults ?? {}) as SeoDefaults;
+  return seo.siteName?.trim() || SITE_NAME;
+}
+
 /** Site-wide fallback share image, if an editor uploaded one. */
 export function defaultOgImage(
   settings: SiteSetting | null,
@@ -155,7 +165,7 @@ export function defaultOgImage(
   const seo = (settings?.seoDefaults ?? {}) as SeoDefaults;
   return ogImageFrom(
     seo.ogImage,
-    `${SITE_NAME} — ${seo.defaultTitle ?? ""}`.trim(),
+    `${siteName(settings)} — ${seo.defaultTitle ?? ""}`.trim(),
   );
 }
 
@@ -266,7 +276,7 @@ export function buildPageMetadata(input: PageMetadataInput): Metadata {
     alternates: { canonical: canonicalPath(path) },
     openGraph: {
       type: ogType,
-      siteName: SITE_NAME,
+      siteName: siteName(settings ?? null),
       locale: SITE_LOCALE,
       url,
       title,
@@ -350,6 +360,41 @@ function footerContact(settings: SiteSetting | null): {
   };
 }
 
+/**
+ * The logo Google may show for the brand in Search and the knowledge panel.
+ *
+ * Google renders it on a purely white background and wants at least 112x112,
+ * square for the knowledge panel. The bundled `/assets/atcon-logo.svg` is a
+ * white-filled 131x22 lockup built for the site's dark header — invisible on
+ * white and under the size floor — so it is only a last resort here. Editors
+ * should upload a dark, square mark in Site Settings → SEO.
+ *
+ * Declaring width/height when the upload has them lets Google check the size
+ * floor without fetching the file.
+ */
+export function organizationLogo(settings: SiteSetting | null): JsonLdGraph {
+  const seo = (settings?.seoDefaults ?? {}) as SeoDefaults;
+  const header = settings?.header ?? {};
+  const upload = seo.organizationLogo ?? header.logo;
+
+  const url = mediaUrl(upload);
+  if (!url) {
+    return {
+      "@type": "ImageObject",
+      url: absoluteUrl("/assets/atcon-logo.svg"),
+    };
+  }
+
+  const media = upload as Partial<Media>;
+  return {
+    "@type": "ImageObject",
+    url: absoluteUrl(url),
+    contentUrl: absoluteUrl(url),
+    ...(typeof media?.width === "number" ? { width: media.width } : {}),
+    ...(typeof media?.height === "number" ? { height: media.height } : {}),
+  };
+}
+
 export function organizationSchema(settings: SiteSetting | null): JsonLdGraph {
   const seo = (settings?.seoDefaults ?? {}) as SeoDefaults & {
     organizationName?: string | null;
@@ -362,12 +407,9 @@ export function organizationSchema(settings: SiteSetting | null): JsonLdGraph {
     "@type": "Organization",
     "@id": ORGANIZATION_ID,
     name: seo.organizationName?.trim() || "Atcon Global",
-    alternateName: SITE_NAME,
+    alternateName: siteName(settings),
     url: `${SITE_URL}/`,
-    logo: {
-      "@type": "ImageObject",
-      url: absoluteUrl("/assets/atcon-logo.svg"),
-    },
+    logo: organizationLogo(settings),
     ...(seo.defaultDescription?.trim()
       ? { description: seo.defaultDescription.trim() }
       : {}),
@@ -407,7 +449,7 @@ export function websiteSchema(settings: SiteSetting | null): JsonLdGraph {
     "@type": "WebSite",
     "@id": WEBSITE_ID,
     url: `${SITE_URL}/`,
-    name: SITE_NAME,
+    name: siteName(settings),
     ...(seo.defaultDescription?.trim()
       ? { description: seo.defaultDescription.trim() }
       : {}),

@@ -443,7 +443,8 @@ main {
   padding-bottom: 6px;
 }
 
-.atcon-mm-logo svg {
+.atcon-mm-logo svg,
+.atcon-mm-logo img {
   display: block;
   height: 22px;
   width: auto;

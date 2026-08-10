@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { COLLECTION_GUIDES } from "@/lib/editorGuides";
 import SearchBar from "./SearchBar";
+import OrderableRows from "./OrderableRows";
 import type { ColumnDef, ListConfig } from "./types";
 
 type SearchParams = {
@@ -60,6 +61,71 @@ function fmtFilename(name: unknown) {
   );
 }
 
+/* Labels for select columns come from the collection's own field options.
+   Hand-written maps here drifted from the fields they described — the Inbox
+   lists rendered a raw lowercase "contacted", "archived" and "subscribed"
+   because those values were never in the copy — and drift like that is silent.
+   The field is the single source of truth, so ask it. */
+type FieldLike = {
+  name?: string;
+  type?: string;
+  options?: unknown;
+  fields?: FieldLike[];
+  tabs?: { fields?: FieldLike[] }[];
+};
+
+function findField(
+  fields: FieldLike[] | undefined,
+  name: string,
+): FieldLike | undefined {
+  for (const field of fields ?? []) {
+    if (field.name === name) return field;
+    const nested =
+      findField(field.fields, name) ??
+      field.tabs?.reduce<FieldLike | undefined>(
+        (found, tab) => found ?? findField(tab.fields, name),
+        undefined,
+      );
+    if (nested) return nested;
+  }
+  return undefined;
+}
+
+function optionLabels(field: FieldLike | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!Array.isArray(field?.options)) return out;
+  for (const option of field.options) {
+    if (typeof option === "string") out[option] = option;
+    else if (option && typeof option === "object") {
+      const { value, label } = option as { value?: unknown; label?: unknown };
+      if (typeof value === "string") {
+        out[value] = typeof label === "string" ? label : value;
+      }
+    }
+  }
+  return out;
+}
+
+/* Lifecycle values across the Inbox collections, grouped by what they mean to
+   the person scanning the list: still needs attention, went well, went badly,
+   or closed without drama. Anything unlisted stays neutral. */
+const TONE: Record<string, "brand" | "good" | "bad" | "muted"> = {
+  new: "brand",
+  pending: "brand",
+  reviewing: "brand",
+  contacted: "good",
+  hired: "good",
+  clean: "good",
+  subscribed: "good",
+  rejected: "bad",
+  infected: "bad",
+  bounced: "bad",
+  spam: "bad",
+  archived: "muted",
+  unsubscribed: "muted",
+  closed: "muted",
+};
+
 function getValue(doc: Record<string, unknown>, key: string): unknown {
   // Support dotted paths: "author.name"
   return key.split(".").reduce<unknown>((acc, k) => {
@@ -96,7 +162,11 @@ function renderThumb(doc: Record<string, unknown>) {
   );
 }
 
-function renderCell(col: ColumnDef, doc: Record<string, unknown>) {
+function renderCell(
+  col: ColumnDef,
+  doc: Record<string, unknown>,
+  fieldLabels: Record<string, string> = {},
+) {
   const raw = getValue(doc, col.key);
   switch (col.type) {
     case "thumbnail":
@@ -112,9 +182,16 @@ function renderCell(col: ColumnDef, doc: Record<string, unknown>) {
       return <span className="atcon-tag">{label}</span>;
     }
     case "select": {
-      const label = col.labels?.[String(raw)] ?? (raw ? String(raw) : "—");
+      const value = raw ? String(raw) : "";
+      if (!value) return <span style={{ color: "var(--muted-fg)" }}>—</span>;
+      const label = col.labels?.[value] ?? fieldLabels[value] ?? value;
+      /* Same pill vocabulary as the review screens, so a status means the same
+         thing whether you meet it in a list or on the document. */
       return (
-        <span style={{ color: raw ? "var(--fg)" : "var(--muted-fg)" }}>
+        <span
+          className={`atcon-status atcon-status--${TONE[value] ?? "neutral"}`}
+        >
+          <span className="atcon-status__dot" aria-hidden />
           {label}
         </span>
       );
@@ -188,10 +265,28 @@ function renderCell(col: ColumnDef, doc: Record<string, unknown>) {
 export default async function AtconListView(
   props: AdminViewServerProps & { config: ListConfig },
 ) {
-  const { payload, searchParams, config } = props as AdminViewServerProps & {
-    searchParams: SearchParams;
-    config: ListConfig;
-  };
+  const { payload, searchParams, config, initPageResult } =
+    props as AdminViewServerProps & {
+      searchParams: SearchParams;
+      config: ListConfig;
+    };
+
+  const role = (
+    initPageResult?.req?.user as { role?: string } | null | undefined
+  )?.role;
+  const canWrite = role === "admin" || role === "editor";
+  const orderable = Boolean(config.orderable);
+
+  /* Resolved once per render, not per row. An explicit `labels` map in the list
+     config still wins — Insights uses one to spell "eCommerce" and "AI". */
+  const collectionFields = payload.collections?.[
+    config.collection as keyof typeof payload.collections
+  ]?.config?.fields as FieldLike[] | undefined;
+  const derivedLabels: Record<string, Record<string, string>> = {};
+  for (const col of config.columns) {
+    if (col.type !== "select" && col.type !== "tag") continue;
+    derivedLabels[col.key] = optionLabels(findField(collectionFields, col.key));
+  }
 
   const PER_PAGE = config.perPage ?? 20;
   const search = (searchParams?.search ?? "").trim();
@@ -215,7 +310,8 @@ export default async function AtconListView(
     collection: config.collection as never,
     page,
     limit: PER_PAGE,
-    sort: config.sort ?? "-updatedAt",
+    // Orderable collections must be listed in `_order` so drag + site match.
+    sort: orderable ? "_order" : (config.sort ?? "-updatedAt"),
     where: (Object.keys(where).length ? where : undefined) as never,
     depth: 0,
   });
@@ -248,6 +344,21 @@ export default async function AtconListView(
   const kpis = await Promise.all(
     (config.kpis ?? []).map(async (k) => {
       try {
+        /* A tile filtering on a status value the field doesn't offer counts
+           nothing and looks like a real, permanent zero — the "Active"
+           subscriber tile read 0 for months against a value the field never
+           had. Say so in the log rather than let the number lie quietly. */
+        const statusFilter = (k.where as Record<string, { equals?: unknown }>)
+          ?.status?.equals;
+        if (typeof statusFilter === "string") {
+          const known = derivedLabels.status ?? {};
+          if (Object.keys(known).length && !(statusFilter in known)) {
+            payload.logger.warn(
+              `[list:${config.collection}] KPI "${k.label}" filters status="${statusFilter}", which is not one of: ${Object.keys(known).join(", ")}`,
+            );
+          }
+        }
+
         let where = k.where;
         if (k.sinceDays) {
           const since = new Date(
@@ -290,7 +401,9 @@ export default async function AtconListView(
     return q ? `?${q}` : "";
   };
 
-  const gridTemplate = config.columns.map((c) => c.width ?? "1fr").join(" ");
+  const columnsTemplate = config.columns.map((c) => c.width ?? "1fr").join(" ");
+  const gridTemplate =
+    orderable && canWrite ? `28px ${columnsTemplate}` : columnsTemplate;
 
   const newHref =
     config.newButton?.href ?? `/admin/collections/${config.collection}/create`;
@@ -329,7 +442,7 @@ export default async function AtconListView(
               ) : null}
             </p>
           </div>
-          {config.newButton ? (
+          {config.newButton && canWrite ? (
             <div className="atcon-list__header-actions">
               <Link
                 href={newHref}
@@ -455,7 +568,7 @@ export default async function AtconListView(
                 : (config.emptyDescription ??
                   "Once entries exist, they'll show up here.")}
             </p>
-            {!search && config.newButton ? (
+            {!search && config.newButton && canWrite ? (
               <Link
                 href={newHref}
                 prefetch={false}
@@ -490,6 +603,13 @@ export default async function AtconListView(
               role="row"
               style={{ gridTemplateColumns: gridTemplate }}
             >
+              {orderable && canWrite ? (
+                <div
+                  className="atcon-table__cell atcon-table__cell--handle"
+                  role="columnheader"
+                  aria-label="Reorder"
+                />
+              ) : null}
               {config.columns.map((c) => (
                 <div
                   key={c.key}
@@ -501,54 +621,82 @@ export default async function AtconListView(
                 </div>
               ))}
             </div>
-            <ul className="atcon-table__body">
-              {list.docs.map((d: Record<string, unknown>) => (
-                <li key={String(d.id)} className="atcon-table__row">
-                  <Link
-                    href={`/admin/collections/${config.collection}/${d.id}`}
-                    prefetch={false}
-                    className="atcon-table__link"
-                    role="row"
-                    style={{ gridTemplateColumns: gridTemplate }}
+            <ul
+              className={`atcon-table__body${orderable ? " atcon-table__body--orderable" : ""}`}
+            >
+              {(() => {
+                const rowEls = list.docs.map((d: Record<string, unknown>) => (
+                  <li
+                    key={String(d.id)}
+                    className="atcon-table__row"
+                    data-id={String(d.id)}
+                    data-order={
+                      typeof d._order === "string" ||
+                      typeof d._order === "number"
+                        ? String(d._order)
+                        : ""
+                    }
                   >
-                    {config.columns.map((c, ci) => {
-                      const isTitle = c.type === "title" || ci === 0;
-                      if (isTitle) {
-                        const raw = getValue(d, c.key);
-                        const sub = c.subKey ? getValue(d, c.subKey) : null;
+                    <Link
+                      href={`/admin/collections/${config.collection}/${d.id}`}
+                      prefetch={false}
+                      className="atcon-table__link"
+                      role="row"
+                      style={{
+                        gridTemplateColumns: columnsTemplate,
+                      }}
+                    >
+                      {config.columns.map((c, ci) => {
+                        const isTitle = c.type === "title" || ci === 0;
+                        if (isTitle) {
+                          const raw = getValue(d, c.key);
+                          const sub = c.subKey ? getValue(d, c.subKey) : null;
+                          return (
+                            <div
+                              key={c.key}
+                              className="atcon-table__cell atcon-table__cell--title"
+                              role="cell"
+                            >
+                              <span className="atcon-table__title">
+                                {raw != null && raw !== ""
+                                  ? String(raw)
+                                  : "Untitled"}
+                              </span>
+                              {sub != null && sub !== "" ? (
+                                <span className="atcon-table__excerpt">
+                                  {String(sub)}
+                                </span>
+                              ) : null}
+                            </div>
+                          );
+                        }
                         return (
                           <div
                             key={c.key}
-                            className="atcon-table__cell atcon-table__cell--title"
+                            className="atcon-table__cell"
                             role="cell"
+                            style={{ textAlign: c.align ?? "left" }}
                           >
-                            <span className="atcon-table__title">
-                              {raw != null && raw !== ""
-                                ? String(raw)
-                                : "Untitled"}
-                            </span>
-                            {sub != null && sub !== "" ? (
-                              <span className="atcon-table__excerpt">
-                                {String(sub)}
-                              </span>
-                            ) : null}
+                            {renderCell(c, d, derivedLabels[c.key])}
                           </div>
                         );
-                      }
-                      return (
-                        <div
-                          key={c.key}
-                          className="atcon-table__cell"
-                          role="cell"
-                          style={{ textAlign: c.align ?? "left" }}
-                        >
-                          {renderCell(c, d)}
-                        </div>
-                      );
-                    })}
-                  </Link>
-                </li>
-              ))}
+                      })}
+                    </Link>
+                  </li>
+                ));
+
+                if (orderable && canWrite) {
+                  return (
+                    <OrderableRows
+                      collection={config.collection}
+                      canReorder={canWrite}
+                    >
+                      {rowEls}
+                    </OrderableRows>
+                  );
+                }
+                return rowEls;
+              })()}
             </ul>
           </div>
         )}

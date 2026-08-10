@@ -28,9 +28,10 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { default as default_cd7c566f6c18d2a73c6748aa995eeaaf } from '../../../views/LivePreviewTab/index.tsx'
 import { default as default_84a34f84afef877f7ee5f60d94ed6a90 } from '../../../views/InsightsList/index.tsx'
 import { default as default_c9ae8033014b3b80ce847e07650de345 } from '../../../views/lists/JobsList.tsx'
+import { default as default_6a8a71089a73311c12f69e0a598e890c } from '../../../components/InquiryReview.tsx'
 import { StatusCell as StatusCell_e4d95e70c282eb36875a2c752acbd415 } from '../../../components/cells/StatusCell.tsx'
 import { default as default_6969937a056e232bec26e2727961926d } from '../../../views/lists/FormSubmissionsList.tsx'
-import { default as default_dd7e975099bbaa90680f8193c4b478ed } from '../../../components/CvPreview.tsx'
+import { default as default_917717ad9c6bcd8a1a477b2b2da0ffb4 } from '../../../components/ApplicationReview.tsx'
 import { default as default_9593cede46e71055181311ac410f8237 } from '../../../views/lists/CareerApplicationsList.tsx'
 import { default as default_d110fe37f0de1bebf1929b35abc1bf4a } from '../../../views/lists/PagesList.tsx'
 import { default as default_e822361f43f34a22d7319e231b8aa14c } from '../../../views/lists/SolutionInquiriesList.tsx'
@@ -81,9 +82,10 @@ export const importMap = {
   "/views/LivePreviewTab/index.tsx#default": default_cd7c566f6c18d2a73c6748aa995eeaaf,
   "/views/InsightsList/index.tsx#default": default_84a34f84afef877f7ee5f60d94ed6a90,
   "/views/lists/JobsList.tsx#default": default_c9ae8033014b3b80ce847e07650de345,
+  "/components/InquiryReview.tsx#default": default_6a8a71089a73311c12f69e0a598e890c,
   "/components/cells/StatusCell.tsx#StatusCell": StatusCell_e4d95e70c282eb36875a2c752acbd415,
   "/views/lists/FormSubmissionsList.tsx#default": default_6969937a056e232bec26e2727961926d,
-  "/components/CvPreview.tsx#default": default_dd7e975099bbaa90680f8193c4b478ed,
+  "/components/ApplicationReview.tsx#default": default_917717ad9c6bcd8a1a477b2b2da0ffb4,
   "/views/lists/CareerApplicationsList.tsx#default": default_9593cede46e71055181311ac410f8237,
   "/views/lists/PagesList.tsx#default": default_d110fe37f0de1bebf1929b35abc1bf4a,
   "/views/lists/SolutionInquiriesList.tsx#default": default_e822361f43f34a22d7319e231b8aa14c,

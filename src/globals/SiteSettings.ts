@@ -34,8 +34,17 @@ export const SiteSettings: GlobalConfig = {
         {
           label: "General",
           description:
-            "Header, footer, logos, and the shared hero background video.",
+            "Header, footer, logos, favicon, and the shared hero background video.",
           fields: [
+            {
+              name: "favicon",
+              type: "upload",
+              relationTo: "media",
+              admin: {
+                description:
+                  "Browser tab and Google search icon. Use a square image (512×512 PNG, or an SVG) — non-square icons get cropped. Leave empty for the built-in ATCON mark. Google refreshes its copy on its own recrawl, so search results can lag by days.",
+              },
+            },
             {
               name: "heroBackgroundVideo",
               type: "upload",
@@ -103,6 +112,7 @@ export const SiteSettings: GlobalConfig = {
                 },
                 {
                   name: "ctaLabel",
+                  label: "Button label",
                   type: "text",
                   maxLength: 30,
                   defaultValue: "Let’s talk",
@@ -112,6 +122,7 @@ export const SiteSettings: GlobalConfig = {
                 },
                 {
                   name: "ctaHref",
+                  label: "Button link",
                   type: "text",
                   defaultValue: "/contact-us/",
                   admin: {
@@ -141,12 +152,14 @@ export const SiteSettings: GlobalConfig = {
                 },
                 {
                   name: "ctaButton",
+                  label: "Button label",
                   type: "text",
                   maxLength: 60,
                   defaultValue: "Coffee’s on us, let’s talk",
                 },
                 {
                   name: "ctaHref",
+                  label: "Button link",
                   type: "text",
                   defaultValue: "/contact-us/",
                   admin: {
@@ -341,11 +354,30 @@ export const SiteSettings: GlobalConfig = {
                 },
                 {
                   name: "ogImage",
+                  label: "Social share image",
                   type: "upload",
                   relationTo: "media",
                   admin: {
                     description:
                       "Default Open Graph image (1200×630). Pages without their own share image use this.",
+                  },
+                },
+                {
+                  name: "ogHeading",
+                  label: "Social share heading",
+                  type: "text",
+                  admin: {
+                    description:
+                      "Headline drawn on the auto-generated share card. Leave empty to reuse the default title.",
+                  },
+                },
+                {
+                  name: "siteName",
+                  type: "text",
+                  defaultValue: "Atcon",
+                  admin: {
+                    description:
+                      "Short brand name for social cards (og:site_name) and structured data. Keep it short — the full legal name goes in Organization name below.",
                   },
                 },
                 {
@@ -357,7 +389,17 @@ export const SiteSettings: GlobalConfig = {
                   },
                 },
                 {
+                  name: "organizationLogo",
+                  type: "upload",
+                  relationTo: "media",
+                  admin: {
+                    description:
+                      "Logo Google may show beside the brand in search results. Must be at least 112×112 and square, and must read on a WHITE background — a white or light logo will look blank there. Leave empty to fall back to the header logo.",
+                  },
+                },
+                {
                   name: "linkedinUrl",
+                  label: "LinkedIn URL",
                   type: "text",
                   admin: {
                     description: "Company LinkedIn URL (JSON-LD sameAs).",
@@ -365,6 +407,7 @@ export const SiteSettings: GlobalConfig = {
                 },
                 {
                   name: "xUrl",
+                  label: "X (Twitter) URL",
                   type: "text",
                   admin: {
                     description: "X / Twitter profile URL (JSON-LD sameAs).",
