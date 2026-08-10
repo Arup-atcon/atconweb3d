@@ -84,6 +84,7 @@ export const CareerPage: GlobalConfig = {
                 },
                 {
                   name: "primaryCta",
+                  label: "Primary button",
                   type: "group",
                   fields: [
                     {
@@ -100,6 +101,7 @@ export const CareerPage: GlobalConfig = {
                 },
                 {
                   name: "secondaryCta",
+                  label: "Secondary button",
                   type: "group",
                   fields: [
                     {
@@ -354,11 +356,13 @@ export const CareerPage: GlobalConfig = {
             },
             {
               name: "formCvLabel",
+              label: "Form CV label",
               type: "text",
               defaultValue: "Resume",
             },
             {
               name: "formCvHint",
+              label: "Form CV hint",
               type: "text",
               defaultValue: "Max file size: 5MB (PDF, DOC, DOCX)",
             },
@@ -390,11 +394,13 @@ export const CareerPage: GlobalConfig = {
             },
             {
               name: "formCvRequiredError",
+              label: "Form CV required error",
               type: "text",
               defaultValue: "Please attach your CV.",
             },
             {
               name: "formCvSizeError",
+              label: "Form CV size error",
               type: "text",
               defaultValue: "CV exceeds 5 MB.",
             },
@@ -469,6 +475,7 @@ export const CareerPage: GlobalConfig = {
           fields: [
             {
               name: "seo",
+              label: "SEO",
               type: "group",
               admin: {
                 description: "Search-engine title and description for /career.",

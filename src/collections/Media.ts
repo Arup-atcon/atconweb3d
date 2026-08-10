@@ -1,5 +1,5 @@
 import type { CollectionConfig } from "payload";
-import { authenticated } from "../access/roles";
+import { isEditor } from "../access/roles";
 
 export const Media: CollectionConfig = {
   slug: "media",
@@ -13,10 +13,12 @@ export const Media: CollectionConfig = {
     },
   },
   access: {
+    // Public read so `<img>` and same-origin media URLs work without a session.
+    // Write is editor-only — public form routes create media with overrideAccess.
     read: () => true,
-    create: authenticated,
-    update: authenticated,
-    delete: authenticated,
+    create: isEditor,
+    update: isEditor,
+    delete: isEditor,
   },
   fields: [
     {

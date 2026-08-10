@@ -93,6 +93,7 @@ export const Jobs: CollectionConfig = {
     },
     {
       name: "applyUrl",
+      label: "Apply URL",
       type: "text",
       admin: {
         description:
@@ -101,6 +102,7 @@ export const Jobs: CollectionConfig = {
     },
     {
       name: "aboutRole",
+      label: "About the role",
       type: "textarea",
       admin: {
         description:
@@ -109,6 +111,7 @@ export const Jobs: CollectionConfig = {
     },
     {
       name: "whatYoullDo",
+      label: "What you'll do",
       type: "richText",
       admin: {
         description:

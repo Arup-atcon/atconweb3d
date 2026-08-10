@@ -112,6 +112,7 @@ export const SiteSettings: GlobalConfig = {
                 },
                 {
                   name: "ctaLabel",
+                  label: "Button label",
                   type: "text",
                   maxLength: 30,
                   defaultValue: "Let’s talk",
@@ -121,6 +122,7 @@ export const SiteSettings: GlobalConfig = {
                 },
                 {
                   name: "ctaHref",
+                  label: "Button link",
                   type: "text",
                   defaultValue: "/contact-us/",
                   admin: {
@@ -150,12 +152,14 @@ export const SiteSettings: GlobalConfig = {
                 },
                 {
                   name: "ctaButton",
+                  label: "Button label",
                   type: "text",
                   maxLength: 60,
                   defaultValue: "Coffee’s on us, let’s talk",
                 },
                 {
                   name: "ctaHref",
+                  label: "Button link",
                   type: "text",
                   defaultValue: "/contact-us/",
                   admin: {
@@ -350,6 +354,7 @@ export const SiteSettings: GlobalConfig = {
                 },
                 {
                   name: "ogImage",
+                  label: "Social share image",
                   type: "upload",
                   relationTo: "media",
                   admin: {
@@ -359,6 +364,7 @@ export const SiteSettings: GlobalConfig = {
                 },
                 {
                   name: "ogHeading",
+                  label: "Social share heading",
                   type: "text",
                   admin: {
                     description:
@@ -393,6 +399,7 @@ export const SiteSettings: GlobalConfig = {
                 },
                 {
                   name: "linkedinUrl",
+                  label: "LinkedIn URL",
                   type: "text",
                   admin: {
                     description: "Company LinkedIn URL (JSON-LD sameAs).",
@@ -400,6 +407,7 @@ export const SiteSettings: GlobalConfig = {
                 },
                 {
                   name: "xUrl",
+                  label: "X (Twitter) URL",
                   type: "text",
                   admin: {
                     description: "X / Twitter profile URL (JSON-LD sameAs).",

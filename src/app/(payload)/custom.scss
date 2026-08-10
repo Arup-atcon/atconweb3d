@@ -2778,6 +2778,56 @@ body:has(.global-edit) {
   gap: 4px;
   min-width: 0;
 }
+
+/* Drag reorder on orderable collections (jobs, case studies, …). The handle
+   sits outside the row link so a drag never navigates away mid-grab. */
+.atcon-table__row--orderable {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: stretch;
+}
+.atcon-table__row--orderable .atcon-table__link {
+  min-width: 0;
+}
+.atcon-table__row--orderable.is-dragging {
+  opacity: 0.45;
+}
+.atcon-table__row--orderable.is-over {
+  background: rgba(0, 101, 237, 0.06);
+}
+.atcon-table__row--orderable.is-busy {
+  pointer-events: none;
+}
+.atcon-order-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  color: var(--muted-fg);
+  user-select: none;
+  touch-action: none;
+}
+.atcon-order-handle:active {
+  cursor: grabbing;
+}
+.atcon-table__cell--handle {
+  /* spacer in the header only — width comes from grid */
+  min-width: 0;
+  padding: 0;
+}
+.atcon-order-error-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.atcon-order-error {
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: hsl(4, 72%, 36%);
+  background: rgba(180, 35, 24, 0.08);
+  border-bottom: 1px solid rgba(180, 35, 24, 0.15);
+}
 .atcon-table__title {
   font-weight: 500;
   color: var(--fg);
@@ -2886,6 +2936,12 @@ img.atcon-thumb {
   border-radius: 999px;
   display: inline-block;
 }
+/* A badge hugs its label. Table cells are column flexboxes, so the default
+   stretch made every pill span its whole column and read as a bar. */
+.atcon-table__cell > .atcon-status {
+  align-self: flex-start;
+  flex: 0 0 auto;
+}
 .atcon-status--live {
   background: rgba(16, 185, 129, 0.1);
   color: hsl(152, 69%, 28%);
@@ -2900,6 +2956,42 @@ img.atcon-thumb {
   color: var(--muted-fg);
 }
 .atcon-status--draft .atcon-status__dot {
+  background: var(--muted-fg);
+  opacity: 0.6;
+}
+
+/* Lifecycle tones for the Inbox lists. Same meanings as the pipeline control on
+   the review screens: brand = waiting on us, good = went well, bad = dead end,
+   muted/neutral = closed or unclassified. No pulse — these are states, not a
+   live signal. */
+.atcon-status--brand {
+  background: rgba(0, 101, 237, 0.1);
+  color: var(--accent-deep, hsl(215, 90%, 34%));
+}
+.atcon-status--brand .atcon-status__dot {
+  background: var(--accent, hsl(215, 100%, 46%));
+}
+.atcon-status--good {
+  background: rgba(16, 185, 129, 0.1);
+  color: hsl(152, 69%, 28%);
+}
+.atcon-status--good .atcon-status__dot {
+  background: hsl(152, 69%, 45%);
+}
+.atcon-status--bad {
+  background: rgba(180, 35, 24, 0.09);
+  color: hsl(4, 78%, 38%);
+}
+.atcon-status--bad .atcon-status__dot {
+  background: hsl(4, 72%, 52%);
+}
+.atcon-status--muted,
+.atcon-status--neutral {
+  background: var(--muted);
+  color: var(--muted-fg);
+}
+.atcon-status--muted .atcon-status__dot,
+.atcon-status--neutral .atcon-status__dot {
   background: var(--muted-fg);
   opacity: 0.6;
 }
@@ -4643,6 +4735,19 @@ img.atcon-thumb {
 .document-fields .tabs-field__tab > .render-fields,
 .document-fields .group-field__wrap > .render-fields {
   padding: 0 !important;
+}
+
+/* Same nesting tax, vertically, on `row` fields: the container Payload puts
+   inside a row added 28px of padding and 20px of margin under the inputs, which
+   landed on top of the row's own 26px rhythm — about 70px of blank card between
+   one line of inputs and the next. A row is layout only, so it holds no space of
+   its own and the rhythm comes from the row, exactly like a plain field. */
+.document-fields .field-type.row > .render-fields {
+  padding: 0 !important;
+  margin-bottom: 0 !important;
+}
+.document-fields .field-type.row > .render-fields > .field-type {
+  margin-bottom: 0;
 }
 
 /* §9 gives .render-fields the .data-card treatment — white fill, 22px radius and
@@ -6501,6 +6606,465 @@ div[class*="rs__"] input {
   background: rgba(0, 101, 237, 0.14) !important;
   color: #001025 !important;
   font-weight: 600 !important;
+}
+
+/* =============================================================================
+   CAREER APPLICATION REVIEW  (components/ApplicationReview.tsx)
+   -----------------------------------------------------------------------------
+   The review surface for one applicant: who they are, how to reach them, where
+   they sit in the pipeline, and their CV inline. Rendered as a `ui` field, so it
+   sits inside Payload's `.field-type` wrapper and has to shed that wrapper's
+   max-width to use the document canvas.
+
+   Everything is scoped under .atcon-ar. Keep it that way — these are product
+   styles for one screen, not admin chrome, and they must never leak into the
+   generic form styling the rest of this file fights over.
+   ============================================================================= */
+
+.field-type.ui:has(.atcon-ar) {
+  max-width: none !important;
+  width: 100% !important;
+}
+
+.atcon-ar {
+  --ar-line: #dee5ef;
+  --ar-surface: #fff;
+  --ar-canvas: #f6f8fc;
+
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 22px;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  color: var(--atcon-ink, #001025);
+}
+
+/* --- Identity + pipeline header ------------------------------------------- */
+
+.atcon-ar__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 20px;
+  background: var(--ar-surface);
+  border: 1px solid var(--ar-line);
+  border-radius: var(--atcon-radius, 14px);
+  box-shadow: var(--shadow-soft, 0 1px 2px rgba(0, 12, 28, 0.04));
+}
+
+.atcon-ar__id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.atcon-ar__avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(0, 101, 237, 0.1);
+  color: var(--atcon-accent, #0065ed);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.atcon-ar__idText {
+  min-width: 0;
+}
+
+/* No wrapping: a long address should wrap inside the heading and keep the copy
+   button beside it, rather than pushing the button onto a line of its own where
+   it reads as a stray chip. */
+.atcon-ar__nameRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.atcon-ar__name {
+  margin: 0;
+  min-width: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+/* Reads as the heading it is; the underline on hover is the only hint that the
+   address is also the mail link. */
+.atcon-ar__name a {
+  color: inherit;
+  text-decoration: none;
+}
+.atcon-ar__name a:hover,
+.atcon-ar__name a:focus-visible {
+  text-decoration: underline;
+}
+
+.atcon-ar__role {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--atcon-mid, #5b6472);
+}
+
+.atcon-ar__dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.atcon-ar__scan {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--atcon-mute, #8a92a0);
+}
+.atcon-ar__scan.is-good {
+  color: #17803d;
+}
+.atcon-ar__scan.is-bad {
+  color: #b42318;
+  font-weight: 600;
+}
+
+.atcon-ar__pipeline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.atcon-ar__pipelineLabel {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--atcon-mute, #8a92a0);
+}
+
+/* Segmented control: one visible track, dividers between stages. */
+.atcon-ar__stages {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  gap: 2px;
+  background: var(--ar-canvas);
+  border: 1px solid var(--ar-line);
+  border-radius: var(--r-pill, 9999px);
+}
+
+.atcon-ar__stage {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 7px 14px;
+  border-radius: var(--r-pill, 9999px);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--atcon-mid, #5b6472);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.atcon-ar__stage:hover {
+  background: rgba(0, 16, 37, 0.05);
+  color: var(--atcon-ink, #001025);
+}
+.atcon-ar__stage:focus-visible {
+  outline: 2px solid var(--atcon-accent, #0065ed);
+  outline-offset: 1px;
+}
+
+/* Active stage carries the meaning of the stage, not just "selected":
+   rejected reads as a stop, hired as a win. */
+.atcon-ar__stage.is-active {
+  background: var(--atcon-ink, #001025);
+  color: #fff;
+}
+.atcon-ar__stage.is-active:hover {
+  background: var(--atcon-ink, #001025);
+  color: #fff;
+}
+.atcon-ar__stage.is-reviewing.is-active {
+  background: var(--atcon-accent, #0065ed);
+}
+.atcon-ar__stage.is-contacted.is-active,
+.atcon-ar__stage.is-hired.is-active,
+.atcon-ar__stage.is-subscribed.is-active {
+  background: #17803d;
+}
+.atcon-ar__stage.is-rejected.is-active,
+.atcon-ar__stage.is-bounced.is-active {
+  background: #b42318;
+}
+/* Closed but not negative: archived and unsubscribed are endings, not failures. */
+.atcon-ar__stage.is-archived.is-active,
+.atcon-ar__stage.is-unsubscribed.is-active {
+  background: var(--atcon-mid, #5b6472);
+}
+
+.atcon-ar__hint {
+  font-size: 11px;
+  color: var(--atcon-mute, #8a92a0);
+}
+
+/* --- Contact strip -------------------------------------------------------- */
+
+/* Flex, not grid: a grid with auto-fit columns leaves a dead cell whenever the
+   contact count doesn't divide evenly into the track count (three details in two
+   columns showed an empty grey box). Flex items just stretch to fill the row. */
+.atcon-ar__contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  overflow: hidden;
+  /* The container colour shows through the 1px gaps as the dividers, so a
+     wrapped line gets separated without per-row borders that can't know which
+     line they landed on. */
+  background: var(--ar-line);
+  border: 1px solid var(--ar-line);
+  border-radius: var(--atcon-radius, 14px);
+}
+
+/* Label above the value, not beside it: three side-by-side columns share the
+   canvas, and an inline label left so little room that every email address
+   ellipsised — the one thing a reviewer needs to read in full. */
+.atcon-ar__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label label"
+    "value copy";
+  align-items: center;
+  gap: 3px 10px;
+  /* 260px basis keeps two details per line on the document canvas, which is wide
+     enough for a full email address on one line; a third detail then stretches
+     across the next line instead of leaving a dead cell. */
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: 11px 16px 12px;
+  background: var(--ar-surface);
+}
+
+.atcon-ar__rowLabel {
+  grid-area: label;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--atcon-mute, #8a92a0);
+}
+
+/* Wrap rather than ellipsise. A clipped email or profile URL is the one thing a
+   reviewer can't work around — two lines cost nothing here. */
+.atcon-ar__rowValue {
+  grid-area: value;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--atcon-ink, #001025);
+  text-decoration: none;
+}
+.atcon-ar__rowValue:hover {
+  color: var(--atcon-accent, #0065ed);
+  text-decoration: underline;
+}
+
+.atcon-ar__copy {
+  grid-area: copy;
+  appearance: none;
+  padding: 4px 10px;
+  border: 1px solid var(--ar-line);
+  border-radius: var(--r-pill, 9999px);
+  background: var(--ar-canvas);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--atcon-mid, #5b6472);
+  cursor: pointer;
+}
+.atcon-ar__copy:hover {
+  border-color: var(--atcon-accent, #0065ed);
+  color: var(--atcon-accent, #0065ed);
+}
+
+.atcon-ar__empty {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--ar-surface);
+  font-size: 13px;
+  color: var(--atcon-mute, #8a92a0);
+}
+
+/* --- CV viewer ------------------------------------------------------------ */
+
+.atcon-ar__cv {
+  overflow: hidden;
+  background: var(--ar-surface);
+  border: 1px solid var(--ar-line);
+  border-radius: var(--atcon-radius, 14px);
+  box-shadow: var(--shadow-soft, 0 1px 2px rgba(0, 12, 28, 0.04));
+}
+
+.atcon-ar__cvBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ar-line);
+  background: var(--ar-canvas);
+}
+
+.atcon-ar__cvMeta {
+  min-width: 0;
+}
+
+.atcon-ar__cvName {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.atcon-ar__cvSub {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--atcon-mute, #8a92a0);
+}
+
+.atcon-ar__cvActions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.atcon-ar__btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 15px;
+  border: 1px solid var(--ar-line);
+  border-radius: var(--r-pill, 9999px);
+  background: var(--ar-surface);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--atcon-ink, #001025);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.atcon-ar__btn:hover {
+  border-color: var(--atcon-accent, #0065ed);
+  color: var(--atcon-accent, #0065ed);
+}
+.atcon-ar__btn--primary {
+  background: var(--atcon-accent, #0065ed);
+  border-color: var(--atcon-accent, #0065ed);
+  color: #fff;
+}
+.atcon-ar__btn--primary:hover {
+  background: #0057cc;
+  border-color: #0057cc;
+  color: #fff;
+}
+
+/* Tall enough to read a CV page without scrolling the admin shell too. */
+.atcon-ar__frame {
+  display: block;
+  width: 100%;
+  height: min(72vh, 820px);
+  border: 0;
+  background: #f5f7fa;
+}
+
+/* --- Submitted message + wizard answers (InquiryReview) ------------------- */
+
+/* The visitor's own words. `pre-wrap` keeps the line breaks they typed, which a
+   textarea preserved but a plain <p> would collapse into one paragraph. */
+.atcon-ar__message {
+  margin: 0;
+  padding: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--atcon-ink, #001025);
+}
+
+.atcon-ar__brief {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  background: var(--ar-line);
+  border: 1px solid var(--ar-line);
+  border-radius: var(--atcon-radius, 14px);
+}
+
+.atcon-ar__briefItem {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 11px 16px 12px;
+  background: var(--ar-surface);
+}
+
+.atcon-ar__briefLabel {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--atcon-mute, #8a92a0);
+}
+
+.atcon-ar__briefValue {
+  margin: 3px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--atcon-ink, #001025);
+}
+
+.atcon-ar__notice {
+  margin: 0;
+  padding: 18px 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--atcon-mid, #5b6472);
+}
+.atcon-ar__notice.is-danger {
+  background: #fef3f2;
+  color: #912018;
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .atcon-ar__head {
+    flex-direction: column;
+  }
+  .atcon-ar__pipeline {
+    width: 100%;
+  }
 }
 
 /* =============================================================================

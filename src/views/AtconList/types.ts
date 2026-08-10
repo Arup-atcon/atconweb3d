@@ -49,6 +49,11 @@ export type ListConfig = {
   sort?: string; // default: -updatedAt
   perPage?: number; // default: 20
   columns: ColumnDef[]; // 2–5 typically
+  /**
+   * Collection uses Payload `orderable: true` (`_order` fractional index).
+   * The list sorts by that field and exposes drag handles that POST /api/reorder.
+   */
+  orderable?: boolean;
   kpis?: KpiDef[]; // optional summary tiles
   statusField?: string; // field that drives the All/Live/Draft pill filter
   statusValues?: {
