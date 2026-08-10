@@ -3572,7 +3572,13 @@ img.atcon-thumb {
   opacity: 1 !important;
   visibility: visible !important;
 }
-.atcon-sb__word {
+/* Full ATCON lockup (BrandLockup) — one svg, so the A and TCON keep the
+   spacing baked into the path coordinates. 20px tall → 119px wide, which
+   leaves the 250px rail room for the CMS badge.
+
+   Deliberately no `fill` override on the paths: the A's right leg is brand
+   blue and a blanket fill would flatten it to one colour. */
+.atcon-sb__lockup {
   display: inline-flex !important;
   align-items: center;
   flex: 0 0 auto;
@@ -3581,17 +3587,16 @@ img.atcon-thumb {
   color: #001025;
   line-height: 0;
 }
-.atcon-sb__word svg {
+.atcon-sb__lockup svg {
   display: block !important;
-  height: 15px !important;
+  height: 20px !important;
   width: auto !important;
-  /* size 16 → ~78px; keep room for CMS badge in 250px rail */
-  max-width: 90px;
+  max-width: 130px;
   overflow: visible !important;
 }
-.atcon-sb__word svg path {
-  fill: #001025 !important;
+.atcon-sb__lockup svg path {
   opacity: 1 !important;
+  visibility: visible !important;
 }
 .atcon-sb__sub {
   margin-left: 0;
@@ -4104,7 +4109,7 @@ img.atcon-thumb {
 /* ── Collapsed rail ───────────────────────────────────────────────────── */
 .atcon-sb[data-collapsed="true"] {
   /* text that is hidden must not be reachable by keyboard or screen readers */
-  .atcon-sb__word,
+  .atcon-sb__lockup,
   .atcon-sb__sub,
   .atcon-sb__filter,
   .atcon-sb__group-label,
@@ -5809,7 +5814,7 @@ body:has(.atcon-sb) .app-header {
    ============================================================================= */
 
 .atcon-sb[data-collapsed="true"] {
-  .atcon-sb__word,
+  .atcon-sb__lockup,
   .atcon-sb__sub {
     display: none !important;
   }
