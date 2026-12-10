@@ -95,10 +95,10 @@ export const work = {
   label: "How we work",
   heading: "We stay until the outcome is delivered.",
   steps: [
-    { tag: "01 · At the café", title: "Understand", body: "We assess before we advise: objectives, operational friction, system landscape, data, constraints and risks.", img: "/landing/img/o1.webp" },
-    { tag: "02 · At your table", title: "Design", body: "We structure the right solution: architecture, process redesign, automation opportunities and an implementation roadmap.", img: "/landing/img/o2.webp" },
-    { tag: "03 · Inside your team", title: "Drive", body: "Structured execution: stakeholder alignment, vendor coordination, delivery oversight, risk management and governance.", img: "/landing/img/o3.webp" },
-    { tag: "04 · Week after week", title: "Deliver and optimise", body: "We remain involved until the system performs. We measure impact, not activity.", img: "/landing/img/o4.webp" },
+    { tag: "01 · At the café", title: "Understand", body: "We assess before we advise: objectives, operational friction, system landscape, data, constraints and risks.", img: "/landing/img/v6/how-1.webp" },
+    { tag: "02 · At your table", title: "Design", body: "We structure the right solution: architecture, process redesign, automation opportunities and an implementation roadmap.", img: "/landing/img/v6/how-2.webp" },
+    { tag: "03 · Inside your team", title: "Drive", body: "Structured execution: stakeholder alignment, vendor coordination, delivery oversight, risk management and governance.", img: "/landing/img/v6/how-3.webp" },
+    { tag: "04 · Week after week", title: "Deliver and optimise", body: "We remain involved until the system performs. We measure impact, not activity.", img: "/landing/img/v6/how-4.webp" },
   ],
 };
 
@@ -123,10 +123,10 @@ export const cases = {
   label: "Case studies",
   heading: "Work that moved the numbers.",
   items: [
-    { tag: "Automation", title: "Intelligent Financial Automation Ecosystem", img: "/landing/img/automate-sm.webp" },
-    { tag: "Digital transformation", title: "B2B Valuation Platform Strategy", img: "/landing/img/data.webp" },
-    { tag: "Automation", title: "Healthcare AI Voice Agent", img: "/landing/img/o4-sm.webp" },
-    { tag: "Digital transformation", title: "Retail and distribution ecosystem for a major mobile brand", img: "/landing/img/scale.webp" },
+    { tag: "Automation", title: "Intelligent Financial Automation Ecosystem", img: "/landing/img/v6/case-1.webp" },
+    { tag: "Digital transformation", title: "B2B Valuation Platform Strategy", img: "/landing/img/v6/case-2.webp" },
+    { tag: "Automation", title: "Healthcare AI Voice Agent", img: "/landing/img/v6/case-3.webp" },
+    { tag: "Digital transformation", title: "Retail and distribution ecosystem for a major mobile brand", img: "/landing/img/v6/case-4.webp" },
   ],
 };
 

@@ -301,9 +301,9 @@
   overflow: hidden;
   border-radius: var(--r);
   aspect-ratio: 4 / 3;
-  color: #fff;
+  color: var(--navy);
   text-decoration: none;
-  background: #000;
+  background: #eef1f5;
 }
 .case img {
   position: absolute;
@@ -320,20 +320,29 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 38%);
+  /* Bright daylight photos: no dark veil; a soft white lift under the frosted strip instead. */
+  background: linear-gradient(0deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 40%);
+  pointer-events: none;
 }
 .caseText {
   position: relative;
   z-index: 1;
-  align-self: start;
+  z-index: 2;
+  align-self: end;
   display: grid;
   gap: 6px;
-  padding: 28px 30px;
+  margin: 14px;
+  padding: 18px 22px 20px;
+  border-radius: calc(var(--r) - 8px);
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: 0 8px 30px rgba(0, 16, 37, 0.1);
 }
 .caseTag {
   font-size: 0.875rem;
   font-weight: 600;
-  opacity: 0.85;
+  color: var(--blue, #0065ed);
 }
 .caseTitle {
   margin: 0;
