@@ -323,6 +323,102 @@ const laptop: Draw = (c, w, h, t) => {
   });
 };
 
+/** Desk laptop, west row: this week's delivery checklist, items ticking off. */
+const lapDelivery: Draw = (c, w, h, t) => {
+  c.fillStyle = "#fff";
+  c.fillRect(0, 0, w, h);
+  c.fillStyle = "#F4F6FA";
+  c.fillRect(0, 0, 210, h);
+  c.fillStyle = NAVY;
+  c.font = font(24, 700);
+  c.fillText("ATCON", 36, 64);
+  ["Overview", "Delivery", "Roadmap", "Team"].forEach((n, i) => {
+    if (i === 1) {
+      c.fillStyle = "#e3ecfb";
+      rr(c, 22, 100 + i * 52, 166, 40, 10);
+      c.fill();
+    }
+    c.fillStyle = i === 1 ? BLUE : "#5b6b80";
+    c.font = font(19, i === 1 ? 600 : 500);
+    c.fillText(n, 38, 127 + i * 52);
+  });
+  c.fillStyle = NAVY;
+  c.font = font(30, 600);
+  c.fillText("Week 48 delivery", 248, 74);
+  c.fillStyle = "#7d8aa0";
+  c.font = font(18);
+  c.fillText("Client portal · Release 3.2", 248, 106);
+  const items = ["SSO with client Azure AD", "Invoice export to Exact", "Audit log retention", "Load test at 5× traffic", "Release notes to stakeholders"];
+  const done = Math.floor(t / 1.6) % (items.length + 3);
+  items.forEach((it, i) => {
+    const y = 160 + i * 78;
+    const ok = i < done;
+    c.fillStyle = "#F7F9FC";
+    rr(c, 248, y, w - 290, 62, 14);
+    c.fill();
+    c.fillStyle = ok ? BLUE : "#fff";
+    c.strokeStyle = ok ? BLUE : "#c9d2df";
+    c.lineWidth = 2;
+    rr(c, 268, y + 17, 28, 28, 8);
+    c.fill();
+    c.stroke();
+    if (ok) {
+      c.strokeStyle = "#fff";
+      c.lineWidth = 3.5;
+      c.beginPath();
+      c.moveTo(275, y + 31);
+      c.lineTo(281, y + 37);
+      c.lineTo(290, y + 25);
+      c.stroke();
+    }
+    c.fillStyle = ok ? "#7d8aa0" : NAVY;
+    c.font = font(21, ok ? 500 : 600);
+    c.fillText(it, 316, y + 39);
+  });
+  const pct = Math.round((Math.min(done, items.length) / items.length) * 100);
+  c.fillStyle = NAVY;
+  c.font = font(20, 600);
+  c.fillText(`${pct}% shipped`, w - 200, 74);
+};
+
+/** Desk laptop, east row: the client channel, a message arriving now and then. */
+const lapChannel: Draw = (c, w, h, t) => {
+  c.fillStyle = "#fff";
+  c.fillRect(0, 0, w, h);
+  c.fillStyle = NAVY;
+  c.fillRect(0, 0, w, 84);
+  c.fillStyle = "#fff";
+  c.font = font(24, 600);
+  c.fillText("# client-delivery", 36, 52);
+  c.fillStyle = LIME;
+  c.beginPath();
+  c.arc(w - 56, 42, 8, 0, Math.PI * 2);
+  c.fill();
+  const msgs: [string, string, boolean][] = [
+    ["Sofie · Client", "Can we demo the new dashboard on Friday?", false],
+    ["Arne · ATCON", "Yes, staging is ready. Link in the thread.", true],
+    ["Sofie · Client", "The numbers match finance for the first time.", false],
+    ["Arne · ATCON", "Shipping the export tonight.", true],
+  ];
+  const shown = 1 + (Math.floor(t / 2.4) % (msgs.length + 2));
+  msgs.slice(0, Math.min(shown, msgs.length)).forEach(([who, text, us], i) => {
+    const y = 116 + i * 128;
+    c.fillStyle = us ? BLUE : "#c9d2df";
+    c.beginPath();
+    c.arc(64, y + 30, 24, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = NAVY;
+    c.font = font(19, 600);
+    c.fillText(who, 104, y + 20);
+    c.fillStyle = us ? "#eef4ff" : "#F4F6FA";
+    rr(c, 104, y + 34, Math.min(w - 150, 40 + text.length * 12.5), 58, 14);
+    c.fill();
+    c.fillStyle = NAVY;
+    c.font = font(21);
+    c.fillText(text, 124, y + 70);
+  });
+};
+
 /** Glass whiteboard: the four-step way of working, sticky notes arrive one by one. */
 const board: Draw = (c, w, h, t) => {
   c.fillStyle = "#F7F9FC";
@@ -401,6 +497,8 @@ export const SURFACES: Record<string, Surface> = {
   S_screen_5: { w: 1024, h: 576, draw: code, live: true, label: "Engineering", note: "Shipping, every week." },
   S_screen_rec: { w: 1024, h: 594, draw: reception, live: true, label: "Reception", note: "Live from Brussels." },
   S_screen_laptop: { w: 1024, h: 636, draw: laptop, live: true, label: "Readiness check", note: "Five questions, two minutes." },
+  S_screen_lap1: { w: 1024, h: 664, draw: lapDelivery, live: true, label: "Delivery", note: "This week's release, ticking off." },
+  S_screen_lap4: { w: 1024, h: 664, draw: lapChannel, live: true, label: "Client channel", note: "One shared channel with every client." },
   S_board_process: { w: 1344, h: 800, draw: board, live: true, label: "How we work", note: "Understand, design, drive, deliver." },
   S_art_0: { w: 1024, h: 720, draw: print(0), live: false, label: stats.items[0]?.label ?? "", note: "" },
   S_art_1: { w: 1024, h: 720, draw: print(1), live: false, label: stats.items[1]?.label ?? "", note: "" },
