@@ -1,0 +1,319 @@
+/* Shared by the office walk and the services stage. Type, panel and placement are the hero's
+   (_ti/hero.module.css .hud and .beatEnd), so the three chapters read as one film. */
+
+/* ---- Live ledger: the hero's HUD, same corner, same width ---- */
+.ledger {
+  position: absolute;
+  z-index: 4;
+  top: calc(128px + env(safe-area-inset-top, 0px));
+  right: var(--pad);
+  display: grid;
+  width: 270px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--navy);
+  background: rgba(250, 248, 244, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 2px solid var(--navy);
+  opacity: 0;
+  translate: 24px 0;
+  transition:
+    opacity 0.5s ease,
+    translate 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.ledger[data-on] {
+  opacity: 1;
+  translate: 0 0;
+}
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--navy);
+}
+.live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 1px rgba(0, 16, 37, 0.25);
+}
+.of {
+  margin-left: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--slate);
+}
+.owner {
+  padding: 3px 7px;
+  background: var(--lime);
+}
+.list {
+  display: grid;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+.list li {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 12px;
+  font-size: 10px;
+  color: var(--slate);
+  transition: color 0.3s ease;
+}
+.list li > span:first-child {
+  color: rgba(58, 77, 85, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+.name {
+  position: relative;
+  justify-self: start;
+}
+/* Struck through while down: the line the hero drew. It retracts as the problem stands up. */
+.name i {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 50%;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.6, 0, 0.2, 1);
+}
+.list b {
+  font-weight: 400;
+  padding: 1px 5px;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+}
+.list li[data-state="work"] {
+  color: var(--navy);
+}
+.list li[data-state="work"] .name i {
+  transform: scaleX(0.5);
+  opacity: 0.4;
+}
+.list li[data-state="work"] b {
+  color: #fff;
+  background: var(--blue);
+}
+.list li[data-state="up"] {
+  color: var(--navy);
+}
+.list li[data-state="up"] .name i {
+  transform: scaleX(0);
+}
+.list li[data-state="up"] b {
+  background: var(--lime);
+}
+.done {
+  margin: 0;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--navy);
+}
+
+/* ---- Caption: the hero's closing beat, same spot, same type ---- */
+.veilText {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(20deg, rgba(246, 244, 240, 0.78) 0%, rgba(246, 244, 240, 0.35) 30%, rgba(246, 244, 240, 0) 52%);
+}
+.cap {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  bottom: clamp(40px, 12svh, 120px);
+  display: grid;
+  gap: 22px;
+  justify-items: start;
+  width: min(100%, 820px);
+  padding: 0 var(--pad);
+  pointer-events: none;
+  animation: capIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.capLine {
+  margin: 0;
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.8vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--navy);
+  text-wrap: balance;
+}
+.capHint {
+  margin: -8px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+@keyframes capIn {
+  from {
+    opacity: 0;
+    translate: 0 32px;
+  }
+}
+
+/* ---- Match cut: the hero's last frame, laid exactly over the office's first ---- */
+.match {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.matchSvg {
+  position: absolute;
+  height: auto;
+  translate: 0 -50%;
+  overflow: visible;
+}
+
+/* ---- Daylight: stepping out of the arch onto the stage ---- */
+.daylight {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(60% 70% at 50% 45%, #eef3fb 0%, #c1ccd8 100%);
+  opacity: 0;
+}
+
+@media (max-width: 899.98px) {
+  .list {
+    display: none;
+  }
+  .ledger {
+    top: auto;
+    bottom: calc(clamp(40px, 12svh, 120px) + 160px);
+    width: 220px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cap {
+    animation: none;
+  }
+  .ledger,
+  .name i,
+  .list b {
+    transition: none;
+  }
+}
+
+/* The match frame repeats the hero's beat as it stands: no entrance animation, no veil. */
+.cap[data-still] {
+  animation: none;
+}
+.veilText {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.veilText[data-on] {
+  opacity: 1;
+}
+
+/* v5 · Apple light: frosted rounded panels, display type, pill states. */
+.ledger {
+  border-top: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 20px 50px -24px rgba(0, 16, 37, 0.28);
+}
+.list li {
+  font-size: 12px;
+}
+.list b,
+.owner {
+  border-radius: 980px;
+  padding: 1px 8px;
+  font-weight: 600;
+  font-size: 11px;
+}
+.of {
+  font-family: var(--font-display);
+}
+.capLine {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.capHint {
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--blue);
+  font-weight: 600;
+}
+.veilText {
+  background: linear-gradient(20deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.4) 30%, rgba(255, 255, 255, 0) 55%);
+}
+
+/* v6: the office caption is the hero's end line (_apple/hero.module.css .end), always visible. */
+div.endLine {
+  z-index: 4;
+  opacity: 1;
+  pointer-events: none;
+  animation: endFade 0.9s cubic-bezier(0.28, 0.11, 0.32, 1);
+}
+@keyframes endFade {
+  from {
+    opacity: 0;
+  }
+}
+div.endLine[data-still] {
+  animation: none;
+}
+
+/* v6: in the room, the caption rides on a frosted card instead of fogging the floor. */
+div.endLine[data-card] {
+  width: auto;
+  max-width: min(92vw, 820px);
+  padding: 18px 30px 20px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.66);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow:
+    0 12px 40px rgba(0, 16, 37, 0.1),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+/* Through the arch: the room gives way to white and the next chapter's title, centred. */
+div.endLine[data-final] {
+  top: 50%;
+  bottom: auto;
+  width: min(92vw, 980px);
+  max-width: min(92vw, 980px);
+  padding: 34px 44px 38px;
+  border-radius: 32px;
+  translate: -50% -50%;
+  gap: 14px;
+}
+
+/* v6: the walk ends in the page's own white. */
+.daylight {
+  background: radial-gradient(70% 70% at 50% 45%, #ffffff 0%, #fbfcfd 100%);
+}

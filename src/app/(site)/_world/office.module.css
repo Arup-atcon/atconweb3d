@@ -1,0 +1,160 @@
+/* Chapter 02. The section is pulled up under the hero's last screen (margin -100svh) and stays
+   invisible until its own pin starts: that frame is the hero's end frame, so the cut is seamless. */
+.walk {
+  position: relative;
+  z-index: 5;
+  height: 880svh;
+  margin-top: -100svh;
+  color: var(--navy);
+}
+.walk:not([data-live="true"]) .pin {
+  visibility: hidden;
+}
+.walk[data-reduced] {
+  height: 100svh;
+  margin-top: 0;
+}
+.walk[data-reduced] .pin {
+  visibility: visible;
+}
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #e4e9f0;
+}
+.poster,
+.world {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.poster {
+  object-fit: cover;
+  transition: opacity 0.8s ease;
+}
+.poster[data-hidden] {
+  opacity: 0;
+}
+/* Overscan, so following the hero's cursor drift never shows an edge. */
+.canvas {
+  position: absolute;
+  inset: -12px;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.canvas[data-ready] {
+  opacity: 1;
+}
+.progress {
+  position: absolute;
+  z-index: 4;
+  right: var(--pad);
+  bottom: clamp(40px, 12svh, 120px);
+  display: flex;
+  gap: 6px;
+  /* A frosted pill, so the dashes never read as part of the room behind them. */
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 6px 24px rgba(0, 16, 37, 0.08);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.progress[data-on] {
+  opacity: 1;
+}
+.progress i {
+  width: 22px;
+  height: 2px;
+  background: rgba(0, 16, 37, 0.2);
+  transition: background 0.3s ease;
+}
+.progress i[data-on] {
+  background: var(--navy);
+}
+/* Hover tip: the hero's navy tag. */
+.tip {
+  position: absolute;
+  z-index: 4;
+  right: var(--pad);
+  bottom: calc(clamp(40px, 12svh, 120px) + 24px);
+  display: grid;
+  gap: 6px;
+  max-width: 300px;
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--navy);
+  color: #fff;
+  opacity: 0;
+  translate: 0 8px;
+  transition:
+    opacity 0.25s ease,
+    translate 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.tip span {
+  color: rgba(255, 255, 255, 0.7);
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-body, inherit);
+  font-size: 14px;
+}
+.tip em {
+  font-style: normal;
+  color: var(--lime);
+}
+.tip b {
+  font-weight: 400;
+}
+.tip b::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  background: var(--lime);
+}
+.tip[data-on] {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .walk {
+    margin-top: 0;
+  }
+  .walk .pin {
+    visibility: visible;
+  }
+  .poster,
+  .canvas,
+  .tip {
+    transition: none;
+  }
+}
+
+/* v5 · Apple light */
+.tip {
+  border-radius: 18px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  background: rgba(0, 16, 37, 0.86);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.tip b::before {
+  border-radius: 50%;
+}
+.progress i {
+  border-radius: 2px;
+}

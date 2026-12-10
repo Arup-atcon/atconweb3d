@@ -912,3 +912,257 @@
     top: 46%;
   }
 }
+
+/* ===================================================================== */
+/* v5 · Apple light. One layer over the system above: white and #F5F5F7  */
+/* surfaces, soft radii, semibold display type, sentence-case eyebrows,  */
+/* pill buttons, generous air. Brand colours unchanged; lime stays rare. */
+/* ===================================================================== */
+
+.root {
+  --paper: #ffffff;
+  --mist: #f5f5f7;
+  --card: #f5f5f7;
+  --rule: rgba(0, 16, 37, 0.08);
+  --radius: 28px;
+  --radius-sm: 18px;
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  /* Mono labels across every module turn into Geist: calm, not technical. */
+  --font-mono: var(--font-geist), var(--font-sans);
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+.label {
+  gap: 0;
+  font-family: var(--font-display);
+  font-size: clamp(0.9375rem, 1.1vw, 1.0625rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--blue);
+}
+.label::before {
+  display: none;
+}
+.onDark .label {
+  color: #8ab8ff;
+}
+
+.display,
+.h2 {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.display {
+  font-size: clamp(3rem, 7vw, 6.5rem);
+  line-height: 1.02;
+}
+.h2 {
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  line-height: 1.05;
+}
+.h3 {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.body {
+  font-size: clamp(1.0625rem, 1.3vw, 1.3125rem);
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  color: #515a63;
+}
+.onDark .body {
+  color: #a1a8b3;
+}
+
+/* Section heads: centred, Apple-style. */
+.head {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
+  gap: 18px;
+  margin-bottom: clamp(48px, 6vw, 88px);
+}
+.head .body {
+  max-width: 56ch;
+}
+.section {
+  padding: clamp(112px, 14vw, 200px) 0;
+}
+
+/* Buttons: pills. */
+.btn {
+  min-height: 48px;
+  border-radius: 980px;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  background: var(--blue);
+  transition:
+    background 0.3s var(--ease),
+    transform 0.3s var(--ease);
+}
+.btn > span {
+  padding: 0 8px 0 24px;
+}
+.btn > i {
+  width: 40px;
+  background: transparent;
+}
+.btn:hover {
+  background: #0058d0;
+}
+.btnLime {
+  color: var(--navy);
+  background: var(--lime);
+}
+.btnLime:hover {
+  background: #f4ff8a;
+}
+.btnGhost {
+  color: var(--blue);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.btnGhost:hover {
+  background: rgba(0, 101, 237, 0.06);
+}
+
+/* Shapes: no cuts, soft radii. */
+.notchDown,
+.notchUp {
+  clip-path: none;
+}
+.chamfer {
+  clip-path: none;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/* Grids become tiles. */
+.grid {
+  gap: 12px;
+  border: 0;
+}
+.grid > * {
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--mist);
+}
+.grid > *::after {
+  display: none;
+}
+.onDark .grid > * {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.dark {
+  background: #000a17;
+}
+
+/* Cards. */
+.cards {
+  gap: 20px;
+}
+.card,
+.case {
+  background: var(--mist);
+  transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease);
+}
+.card:hover,
+.case:hover {
+  transform: scale(1.012);
+  box-shadow: 0 30px 60px -30px rgba(0, 16, 37, 0.25);
+}
+.cardMedia {
+  background: #e8e8ed;
+}
+.cardTag {
+  top: 16px;
+  left: 16px;
+  padding: 6px 12px;
+  border-radius: 980px;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--navy);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.cardFoot {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--blue);
+  border-top: 0;
+}
+
+/* The technical overlays of the v4 system are retired: calm surfaces only. */
+.scan {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dot {
+    animation: none;
+  }
+}
+
+.readinessIntro,
+.contact {
+  border-radius: var(--radius);
+}
+.readinessList li {
+  font-family: var(--font-display);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.points li {
+  font-family: var(--font-display);
+  letter-spacing: -0.005em;
+  text-transform: none;
+}
+
+.statValue {
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  background: linear-gradient(180deg, var(--navy) 30%, #3a5f9c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.stat {
+  padding: clamp(24px, 3vw, 40px);
+}
+
+.statement {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  max-width: 20em;
+}
+
+.quote {
+  margin: 0 var(--pad) !important;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.quoteText {
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.close {
+  text-align: center;
+  justify-items: center;
+}
+.closeRow {
+  justify-content: center;
+}

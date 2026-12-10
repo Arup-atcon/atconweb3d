@@ -11,14 +11,14 @@
   background: #e9e4dc;
 }
 
-/* Box with the film's aspect ratio (1600×902) that always covers the stage, so overlays and the
+/* Box with the film's aspect ratio (1280×720 (16:9)) that always covers the stage, so overlays and the
    logo, positioned in % of the film, stay locked to the picture at any viewport size. */
 .frame {
   position: absolute;
   left: var(--fx, 50%);
   top: 50%;
-  width: max(100vw, calc(100svh * 1.7738));
-  height: max(calc(100vw / 1.7738), 100svh);
+  width: max(100vw, calc(100svh * 1.7778));
+  height: max(calc(100vw / 1.7778), 100svh);
   translate: calc(var(--fx, 50%) * -1) -50%;
 }
 
@@ -237,6 +237,18 @@
 
 .beat {
   visibility: hidden;
+}
+
+/* Closing line sits under the logo, which lands on the horizon in the middle of the frame. */
+.beatEnd {
+  top: auto;
+  bottom: clamp(40px, 12svh, 120px);
+  padding-top: 0;
+}
+
+.beatEnd .line {
+  max-width: 22ch;
+  font-size: clamp(1.75rem, 2.8vw, 3rem);
 }
 
 .copy h1 {
@@ -568,4 +580,72 @@
     left: 50% !important;
     width: 30%;
   }
+}
+
+/* v5 · Apple light: the live panels become frosted cards, type turns semibold sentence case. */
+.line,
+.copy h1 {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.hud,
+.index {
+  border-top: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 20px 50px -24px rgba(0, 16, 37, 0.28);
+}
+.hud,
+.item,
+.counter {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: -0.005em;
+  text-transform: none;
+}
+.hudHead,
+.hudRow,
+.item {
+  border-bottom-color: rgba(0, 16, 37, 0.06);
+}
+.hudVal {
+  font-weight: 600;
+}
+.owner {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  border-radius: 980px;
+  padding: 3px 10px;
+}
+.item[data-solved="true"] .state,
+.itemYou .state {
+  border-radius: 980px;
+  padding: 2px 9px;
+}
+.count {
+  font-weight: 600;
+}
+.meter,
+.meter span {
+  border-radius: 3px;
+}
+/* v5 · daylight film: cool white stage and veil instead of the golden-hour beige. */
+.stage {
+  background: #e4e9f0;
+}
+.grade {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.45) 28%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(120% 90% at 60% 50%, rgba(0, 16, 37, 0) 70%, rgba(0, 16, 37, 0.08) 100%);
+}
+.grade::after {
+  opacity: 0.025;
+}
+.sub {
+  color: #515a63;
 }

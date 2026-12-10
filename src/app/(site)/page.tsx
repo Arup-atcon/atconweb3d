@@ -6,22 +6,17 @@ import { getHomePage, getSiteSettings, pick } from "@/lib/cms";
 import { buildPageMetadata, ogImageFrom, readSeoGroup } from "@/lib/seo";
 
 import { Diagnostic } from "./_landing/Diagnostic";
-import { LandingMotion } from "./_landing/LandingMotion";
 import landing from "./_landing/landing.module.css";
+import { AppleHero } from "./_apple/AppleHero";
+import a from "./_apple/apple.module.css";
+import { Reveal } from "./_apple/Reveal";
+import { TileScene } from "./_apple/TileScene";
 import { SmoothScroll } from "./_story/SmoothScroll";
-import { cases, close, contact, entry, logos, platform, quote, stats, work } from "./_ti/content";
-import { Hero } from "./_ti/Hero";
-import { MarkChapter } from "./_ti/MarkChapter";
-import { Marquee } from "./_ti/Marquee";
-import { Motion } from "./_ti/Motion";
-import { OfficeWorld } from "./_ti/OfficeWorld";
-import { Preloader } from "./_ti/Preloader";
-import { ServiceSplit } from "./_ti/ServiceSplit";
-import t from "./_ti/ti.module.css";
-import { WorkCarousel } from "./_ti/WorkCarousel";
+import { cases, close, platform, quote, stats, work } from "./_ti/content";
+import { OfficeWalk } from "./_world/OfficeWalk";
+import { PROBLEMS, SERVICE_FIXES } from "./_world/story";
 
 export const revalidate = 60;
-
 export async function generateMetadata(): Promise<Metadata> {
   const [hp, settings] = await Promise.all([getHomePage(), getSiteSettings()]);
   const seo = readSeoGroup(hp?.seo);
@@ -44,294 +39,181 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-/** "98%" → { n: 98, suffix: "%" }. */
-function parseStat(v: string) {
-  const m = v.match(/^(\d+)(.*)$/);
-  return m ? { n: Number(m[1]), suffix: m[2] ?? "" } : null;
-}
-
-function Arrow() {
-  return <i aria-hidden>→</i>;
-}
-
 const diagServices = platform.services.map((s) => ({ kind: s.key, title: s.title, description: s.body }));
 
-/* Design phase: content is static (./_ti/content.ts). CMS wiring comes back once the design is approved. */
+/** One line per capability: what it does, in plain words (Apple tiles carry one sentence). */
+const ONE_LINE: Record<string, string> = {
+  simplify: "Fewer tools. Clearer architecture. A foundation that holds.",
+  automate: "Manual work removed, with AI only where it earns its place.",
+  data: "One source of truth your leadership actually uses.",
+  scale: "Architecture that grows with demand, not against it.",
+  embed: "Senior architects and leaders, inside your team.",
+};
+
+function Tile({ i, wide }: { i: number; wide?: boolean }) {
+  const s = platform.services[i];
+  if (!s) return null;
+  const fixes = (SERVICE_FIXES[i] ?? []).map((n) => PROBLEMS[n]).join(" · ");
+  return (
+    <article className={`${wide ? a.tileWide : a.tile} ${a.reveal}`} data-a-reveal>
+      <div className={a.tileText}>
+        <h3 className={a.h3}>{s.title}</h3>
+        <p className={a.body}>{ONE_LINE[s.key]}</p>
+        <p className={a.solves}>
+          Stands back up: <b>{fixes}</b>
+        </p>
+        <div className={a.actions}>
+          <a className={a.link} href={`/services/#${s.key}`}>
+            Learn more
+          </a>
+          <a className={a.link} href="/contact-us/">
+            Start here
+          </a>
+        </div>
+      </div>
+      <TileScene name={s.key} wide={wide} />
+    </article>
+  );
+}
+
+/* v6 · Apple grammar, built from the top. Content is static (./_ti/content.ts) for the design phase. */
 export default function HomePage() {
   return (
-    <div className={t.root} data-story>
-      <Preloader />
+    <div className={a.root} data-story>
       <SmoothScroll />
-      <LandingMotion />
-      <Motion />
+      <Reveal />
 
-      {/* 01 — Pillars fall one by one; the fifth is your business */}
-      <Hero />
+      {/* 01 · The chain: headline over a film card that opens, plays, and lands on the logo */}
+      <AppleHero />
 
-      {/* 02 — Here comes ATCON: the official logo assembles */}
-      <MarkChapter />
+      {/* 02 · The team: match cut onto the office wall, then a calm walk through the office */}
+      <OfficeWalk />
 
-      {/* 02b — Inside ATCON: the office, then the meeting table with the five capabilities */}
-      <OfficeWorld />
+      {/* 03 · Capabilities: one object, one sentence, per tile */}
+      <section id="capabilities" className={a.section} aria-labelledby="cap-h">
+        <div className={`${a.wrap} ${a.headBlock} ${a.reveal}`} data-a-reveal>
+          {/* The eyebrow and title arrive through the office arch (OfficeWalk's last stop). */}
+          <h2 id="cap-h" className={`${a.h2} ${a.capTitle}`}>
+            {platform.heading}
+          </h2>
+          <p className={a.lede}>Start with the one you need most. Add the rest as you grow.</p>
+        </div>
+        <div className={a.tiles}>
+          <Tile i={0} wide />
+          <Tile i={1} />
+          <Tile i={2} />
+          <Tile i={3} />
+          <Tile i={4} />
+        </div>
+      </section>
 
-      {/* 03 — Logo grid */}
-      <section className={t.section} aria-label="Clients" style={{ paddingBottom: 0 }}>
-        <div className={t.wrap}>
-          <div className={t.logosHead}>
-            <span className={t.label}>Trusted by teams across Europe and beyond</span>
+      {/* 04 · Proof */}
+      <section className={`${a.section} ${a.dark}`} aria-labelledby="proof-h">
+        <div className={a.wrap}>
+          <div className={`${a.headBlock} ${a.reveal}`} data-a-reveal>
+            <p className={a.eyebrow}>{stats.label}</p>
+            <h2 id="proof-h" className={a.h2}>
+              {stats.heading}
+            </h2>
           </div>
-          <div className={`${t.grid} ${t.logos}`} data-sweep>
-            {logos.map((src) => (
-              <div key={src} className={t.logoCell}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt="Client logo" loading="lazy" />
+          <div className={`${a.stats} ${a.reveal}`} data-a-reveal>
+            {stats.items.map((s) => (
+              <div key={s.label} className={a.stat}>
+                <span className={a.statValue}>{s.value}</span>
+                <span className={a.statLabel}>{s.label}</span>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <div style={{ marginTop: "clamp(72px, 9vw, 128px)" }}>
-        <Marquee words={["Simplify", "Automate", "Structure", "Scale", "Embed"]} />
-      </div>
-
-      {/* 03b — Statement, filled word by word */}
-      <section className={t.section} aria-label="About ATCON">
-        <div className={t.wrap}>
-          <p className={t.statement} data-fillwords>
-            For more than ten years we have worked between strategy and execution: 50+ software projects
-            co-delivered across finance, healthcare, retail and manufacturing, with 25+ technology partners and
-            one accountable team.
-          </p>
+      {/* 05 · How we work: a gallery of four steps */}
+      <section className={a.section} aria-labelledby="work-h">
+        <div className={`${a.wrap} ${a.headBlock} ${a.reveal}`} data-a-reveal>
+          <p className={a.eyebrow}>{work.label}</p>
+          <h2 id="work-h" className={a.h2}>
+            {work.heading}
+          </h2>
+        </div>
+        <div className={a.gallery} role="list">
+          {work.steps.map((s, i) => (
+            <article key={s.title} className={a.card} role="listitem">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className={a.cardImg} src={s.img} alt="" loading="lazy" />
+              <div className={a.cardBody}>
+                <span className={a.step}>Step {i + 1}</span>
+                <h3 className={a.h3}>{s.title}</h3>
+                <p className={a.body}>{s.body}</p>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
-      {/* 04 — Three ways to start */}
-      <section className={t.section} aria-labelledby="entry-h">
-        <div className={t.wrap}>
-          <div className={t.head}>
-            <span className={t.label}>{entry.label}</span>
-            <h2 id="entry-h" className={t.h2} data-split>
-              {entry.heading}
+      {/* 06 · Readiness check */}
+      <section id="readiness" className={`${a.section} ${a.mist}`} aria-labelledby="ready-h">
+        <div className={a.wrap}>
+          <div className={`${a.headBlock} ${a.reveal}`} data-a-reveal>
+            <p className={a.eyebrow}>Two minutes. No sign-up.</p>
+            <h2 id="ready-h" className={a.h2}>
+              How ready is your technology for what comes next?
             </h2>
           </div>
-          <div className={t.cards} data-stagger>
-            {entry.cards.map((c) => (
-              <a key={c.tag} className={`${t.card} ${t.chamfer}`} href={c.href}>
-                <div className={t.cardMedia} data-wipe>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={c.img} alt="" loading="lazy" className={t.kb} />
-                  <div className={t.scan} />
-                  <span className={t.cardTag}>{c.tag}</span>
-                </div>
-                <div>
-                  <div className={t.cardBody}>
-                    <h3 className={t.h3}>{c.title}</h3>
-                    <p className={t.body}>{c.body}</p>
-                  </div>
-                  <div className={t.cardFoot}>
-                    <span>{c.cta}</span>
-                    <i aria-hidden>→</i>
-                  </div>
-                </div>
+          <div className={`${landing.page} ${a.tool} ${a.reveal}`} data-a-reveal>
+            <Diagnostic services={diagServices} />
+          </div>
+        </div>
+      </section>
+
+      {/* 07 · Work */}
+      <section id="case-studies" className={a.section} aria-labelledby="cases-h">
+        <div className={a.wrap}>
+          <div className={`${a.headBlock} ${a.reveal}`} data-a-reveal>
+            <p className={a.eyebrow}>{cases.label}</p>
+            <h2 id="cases-h" className={a.h2}>
+              {cases.heading}
+            </h2>
+          </div>
+          <div className={a.cases}>
+            {cases.items.map((c) => (
+              <a key={c.title} className={`${a.case} ${a.reveal}`} data-a-reveal href="/case-studies/">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={c.img} alt="" loading="lazy" />
+                <span className={a.caseText}>
+                  <span className={a.caseTag}>{c.tag}</span>
+                  <span className={a.caseTitle}>{c.title}</span>
+                </span>
               </a>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 05 — Readiness check beside a navy brief */}
-      <section className={t.section} id="readiness" style={{ paddingTop: 0 }} aria-labelledby="ready-h">
-        <div className={`${t.wrap} ${t.readiness}`}>
-          <div className={`${t.readinessIntro} ${t.onDark} ${t.chamfer}`} data-rise>
-            <div style={{ display: "grid", gap: 20 }}>
-              <span className={t.label}>01 · Fast start</span>
-              <h2 id="ready-h" className={t.h2}>
-                How ready is your technology for what comes next?
-              </h2>
-              <p className={t.body}>Five questions. An instant profile, and where we would start.</p>
-            </div>
-            <ul className={t.readinessList}>
-              <li>
-                Time <b>2 min</b>
-              </li>
-              <li>
-                Questions <b>05</b>
-              </li>
-              <li>
-                Sign-up <b>None</b>
-              </li>
-            </ul>
-          </div>
-          <div className={`${landing.page} ${t.readinessTool}`} data-rise>
-            <Diagnostic services={diagServices} />
-          </div>
-        </div>
-      </section>
-
-      {/* 05b — One accountable layer: the generated slab still, kinetic type */}
-      <section className={t.band} data-band aria-labelledby="band-h">
-        <picture>
-          <source media="(max-width: 899.98px)" srcSet="/landing/img/layer-sm.webp" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={t.bandImg} src="/landing/img/layer.webp" alt="" loading="lazy" data-band-img />
-        </picture>
-        <h2 id="band-h" className={t.bandTitle}>
-          <span data-band-word="-1">One accountable</span>
-          <span data-band-word="1">layer.</span>
-        </h2>
-        <span className={t.bandUp} data-band-note>
-          <b aria-hidden>↑</b> Strategy · direction · decisions
-        </span>
-        <span className={t.bandDown} data-band-note>
-          <b aria-hidden>↓</b> Execution · tools · vendors · data
-        </span>
-        <p className={t.bandMeta} data-band-note>
-          ATCON holds the layer between your strategy and everything underneath it, so nothing falls through.
-        </p>
-      </section>
-
-      {/* 06 — Five capabilities, sticky split */}
-      <section className={t.section} style={{ paddingTop: 0 }} aria-labelledby="svc-h">
-        <div className={t.wrap}>
-          <div className={t.head}>
-            <span className={t.label}>{platform.label}</span>
-            <h2 id="svc-h" className={t.h2} data-split>
-              {platform.heading}
-            </h2>
-            <p className={t.body} data-rise>
-              {platform.intro}
-            </p>
-          </div>
-          <ServiceSplit />
-        </div>
-      </section>
-
-      {/* 07 — How we work (dark chapter, notched) */}
-      <section className={`${t.section} ${t.dark} ${t.onDark}`} data-expand aria-labelledby="work-h">
-        <div className={t.wrap}>
-          <div className={t.head}>
-            <span className={t.label}>{work.label}</span>
-            <h2 id="work-h" className={t.h2} data-split>
-              {work.heading}
-            </h2>
-          </div>
-          <WorkCarousel />
-        </div>
-      </section>
-
-      {/* 08 — Proof */}
-      <section className={t.section} aria-labelledby="stats-h">
-        <div className={t.wrap}>
-          <div className={t.head}>
-            <span className={t.label}>{stats.label}</span>
-            <h2 id="stats-h" className={t.h2} data-split>
-              {stats.heading}
-            </h2>
-          </div>
-          <div className={`${t.grid} ${t.stats}`} data-sweep>
-            {stats.items.map((s) => {
-              const n = parseStat(s.value);
-              return (
-                <div key={s.label} className={t.stat}>
-                  <span className={t.label}>{s.label}</span>
-                  <span className={t.statValue} data-count={n?.n} data-suffix={n?.suffix}>
-                    {s.value}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <Marquee dark words={["Understand", "Design", "Drive", "Deliver", "Optimise"]} />
-
-      {/* 09 — A client's words, full bleed */}
-      <figure className={t.quote} style={{ margin: 0 }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={t.quoteImg} src="/landing/img/o3.webp" alt="" loading="lazy" data-parallax="8" />
-        <div className={`${t.wrap} ${t.quoteInner}`}>
-          <span className={t.label} style={{ color: "#99a1af" }}>
-            Client
-          </span>
-          <blockquote className={t.quoteText} data-fillwords>“{quote.text}”</blockquote>
-          <figcaption className={t.quoteBy}>
-            <b>{quote.name}</b> {quote.role}
+      {/* 08 · A client's words */}
+      <section className={`${a.section} ${a.mist}`} aria-label="Client">
+        <figure className={`${a.wrap} ${a.reveal}`} data-a-reveal style={{ margin: "0 auto" }}>
+          <blockquote className={a.quote} style={{ margin: "0 auto" }}>
+            “{quote.text}”
+          </blockquote>
+          <figcaption className={a.quoteBy}>
+            <b>{quote.name}</b> · {quote.role}
           </figcaption>
-        </div>
-      </figure>
-
-      {/* 10 — Case studies */}
-      <section className={t.section} id="case-studies" aria-labelledby="cases-h">
-        <div className={t.wrap}>
-          <div className={t.head}>
-            <span className={t.label}>{cases.label}</span>
-            <h2 id="cases-h" className={t.h2} data-split>
-              {cases.heading}
-            </h2>
-          </div>
-          <div className={t.cases} data-stagger>
-            {cases.items.map((c) => (
-              <article key={c.title} className={`${t.case} ${t.chamfer}`}>
-                <div className={t.cardMedia} data-wipe>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={c.img} alt="" loading="lazy" className={t.kb} />
-                  <div className={t.scan} />
-                  <span className={t.cardTag}>{c.tag}</span>
-                </div>
-                <div className={t.caseBody}>
-                  <h3 className={t.h3}>{c.title}</h3>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
+        </figure>
       </section>
 
-      {/* 11 — Contact card */}
-      <section className={t.section} id="contact" style={{ paddingTop: 0 }} aria-labelledby="contact-h">
-        <div className={t.wrap}>
-          <div className={`${t.contact} ${t.onDark} ${t.chamfer}`} data-rise>
-            <div style={{ display: "grid", gap: 24, alignContent: "start" }}>
-              <span className={t.label}>Contact</span>
-              <h2 id="contact-h" className={t.h2}>
-                {contact.heading[0]}
-                <span>{contact.heading[1]}</span>
-              </h2>
-            </div>
-            <div className={t.contactSide}>
-              <ul className={t.points}>
-                {contact.points.map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ul>
-              <div className={t.closeRow}>
-                <a className={t.btnLime} href="/contact-us/">
-                  <span>Start a conversation</span>
-                  <Arrow />
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 12 — Close */}
-      <section className={t.wrap} aria-labelledby="close-h">
-        <div className={t.close}>
-          <span className={t.label}>Next step</span>
-          <h2 id="close-h" className={t.display} data-split>
+      {/* 09 · Close */}
+      <section className={a.section} aria-labelledby="close-h">
+        <div className={`${a.wrap} ${a.center} ${a.reveal}`} data-a-reveal>
+          <h2 id="close-h" className={a.title}>
             {close.heading}
           </h2>
-          <div className={t.closeRow} data-rise>
-            <a className={t.btn} href="/contact-us/">
-              <span>{close.cta}</span>
-              <Arrow />
+          <p className={a.lede}>A 30-minute call with a senior partner. A clear first step, no slides.</p>
+          <div className={a.actions} style={{ marginTop: 12 }}>
+            <a className={a.pill} href="/contact-us/">
+              {close.cta}
             </a>
-            <a className={t.btnGhost} href="#readiness">
-              <span>Take the readiness check</span>
-              <Arrow />
+            <a className={a.link} href="#readiness">
+              Take the readiness check
             </a>
           </div>
         </div>

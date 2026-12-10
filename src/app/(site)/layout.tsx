@@ -185,7 +185,8 @@ export default async function SiteLayout({
      vanish on the drawer's white card. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const cmsLogoSrc = mediaUrl((header as any)?.logo);
-  const logoSrc = cmsLogoSrc || "/assets/atcon-logo.svg";
+  // v6 (Apple light): the official navy logo on the light bar.
+  const logoSrc = cmsLogoSrc || "/brand/atcon-logo-dark.svg";
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const logoAlt = pick((header as any)?.logoAlt, "Atcon");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -197,7 +198,7 @@ export default async function SiteLayout({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const wordmarkSrc = mediaUrl(
     (footer as any)?.wordmark,
-    "/brand/atcon-logo-light.svg",
+    "/brand/atcon-logo-dark.svg",
   );
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const wordmarkAlt = pick((footer as any)?.wordmarkAlt, "");

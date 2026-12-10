@@ -1,0 +1,119 @@
+.hero {
+  position: relative;
+  height: 620svh;
+  background: #fff;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* The intro: centred, on white, above the film card. */
+.intro {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: calc(96px + env(safe-area-inset-top, 0px)) var(--pad) 0;
+  text-align: center;
+  will-change: opacity, transform;
+}
+.intro .actions {
+  margin-top: 10px;
+}
+
+/* The film: clipped to a rounded card under the intro, opening to full bleed on scroll. */
+.window {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  clip-path: inset(var(--t, 46svh) var(--s, 6vw) var(--b, 4svh) var(--s, 6vw) round var(--r, 28px));
+  will-change: clip-path;
+}
+
+/* Lines over the film sit in the clean sky at the top, centred. */
+.line {
+  position: absolute;
+  z-index: 3;
+  top: calc(108px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  width: min(92vw, 900px);
+  translate: -50% 0;
+  margin: 0;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Soft white sky behind the in-film lines. */
+.scrim {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  height: 58svh;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 255, 255, 0.9) 42%, rgba(255, 255, 255, 0) 100%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+}
+
+/* The end line under the logo; the office opens on the same line in the same place. */
+.end {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: clamp(48px, 11svh, 110px);
+  width: min(92vw, 760px);
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  opacity: 0;
+}
+
+.logo {
+  position: absolute;
+  z-index: 3;
+  left: var(--l);
+  width: var(--w);
+  translate: 0 -50%;
+  height: auto;
+  overflow: visible;
+}
+.logo path {
+  opacity: 0;
+}
+
+.cue {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 18px;
+  translate: -50% 0;
+  font-size: 0.8125rem;
+  color: var(--sub);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    height: 100svh;
+  }
+  .window {
+    clip-path: inset(46svh 6vw 4svh 6vw round 28px);
+  }
+}

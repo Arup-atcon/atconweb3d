@@ -75,3 +75,6 @@ tmp-*
 /public/landing/raw/
 /.pg-shot.mjs
 /.shot*.mjs
+
+# Blender auto-backups
+*.blend1

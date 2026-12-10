@@ -334,3 +334,60 @@
     cursor: auto;
   }
 }
+
+/* v5 · Apple light: the capability panel is a bright product stage, not a dark monitor. */
+.panel {
+  background:
+    radial-gradient(70% 60% at 50% 55%, rgba(0, 101, 237, 0.1), rgba(245, 245, 247, 0) 70%),
+    #f5f5f7 !important;
+  border-radius: 28px;
+  clip-path: none;
+}
+.hud {
+  padding: 24px 26px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: #6e7680;
+}
+.chip {
+  border-radius: 980px;
+  padding: 6px 12px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--blue);
+}
+.dots i {
+  border-radius: 2px;
+  background: rgba(0, 16, 37, 0.14);
+}
+.dots i[data-active="true"] {
+  background: var(--navy);
+}
+.grid {
+  background:
+    linear-gradient(rgba(0, 16, 37, 0.05) 1px, transparent 1px) 0 0 / 100% 56px,
+    linear-gradient(90deg, rgba(0, 16, 37, 0.05) 1px, transparent 1px) 0 0 / 56px 100%;
+}
+.tag {
+  border-radius: 980px;
+  font-family: var(--font-display);
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
+  color: #fff;
+  background: var(--navy);
+}
+.cross {
+  background:
+    linear-gradient(rgba(0, 101, 237, 0.3), rgba(0, 101, 237, 0.3)) var(--x, 50%) 0 / 1px 100% no-repeat,
+    linear-gradient(90deg, rgba(0, 101, 237, 0.3), rgba(0, 101, 237, 0.3)) 0 var(--y, 50%) / 100% 1px no-repeat;
+}
+.cross::before {
+  border-color: var(--blue);
+  border-radius: 50%;
+}
+.crossLabel {
+  color: var(--blue);
+}

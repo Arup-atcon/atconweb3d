@@ -154,7 +154,8 @@ function sample(segs: Seg[]) {
   return { pos, tint, spin };
 }
 
-const TINT = ["rgba(255,255,255,", "rgba(235,255,57,", "rgba(77,160,255,"];
+// v5 light: navy structure, blue highlights, soft blue haze (lime does not read on white).
+const TINT = ["rgba(0,16,37,", "rgba(0,101,237,", "rgba(77,160,255,"];
 const GEARS: Record<number, { c: [number, number]; w: number }> = {
   1: { c: [-0.3, 0.02], w: 0.35 },
   2: { c: [0.42, -0.2], w: -0.35 * (12 / 8) },

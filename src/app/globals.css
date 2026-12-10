@@ -929,3 +929,149 @@ body:has([data-story]) .site-header__cta {
   position: relative;
   z-index: 1;
 }
+
+/* ===================================================================== */
+/* v6 · Apple light: a thin frosted bar and a light, quiet footer.       */
+/* ===================================================================== */
+.site-header {
+  top: 0;
+  width: 100vw;
+  height: 52px;
+}
+.site-header.is-hidden {
+  transform: translate(-50%, -100%);
+}
+.site-header__inner {
+  height: 52px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 22px;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: none;
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(255, 255, 255, 0.72);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+.site-header__brand img {
+  height: 17px;
+}
+.site-header__nav a {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: rgba(0, 16, 37, 0.8);
+}
+.site-header__nav a:hover,
+.site-header__nav a.active {
+  color: #001025;
+}
+.site-header__cta {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 14px;
+  border-radius: 980px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #fff;
+  background: #0065ed;
+}
+.site-header__cta::before {
+  display: none;
+}
+
+.site-footer {
+  --f-gray: #6e6e73;
+  --f-rule: #d2d2d7;
+  color: #1d1d1f;
+  background: #f5f5f7;
+}
+.site-footer__heading {
+  color: #001025;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.site-footer__eyebrow,
+.site-footer__label,
+.site-footer__bar {
+  font-family: var(--font-display);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.site-footer__eyebrow::before {
+  display: none;
+}
+.site-footer__eyebrow {
+  color: #0065ed;
+  font-weight: 600;
+  font-size: 15px;
+}
+.site-footer__label {
+  color: #6e6e73;
+  font-size: 12px;
+}
+.site-footer__value,
+.site-footer__address,
+.site-footer__nav a {
+  color: #1d1d1f;
+}
+.site-footer__button {
+  border-radius: 980px;
+  color: #fff;
+  background: #0065ed;
+  font-family: var(--font-display);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.site-footer__wordmark {
+  opacity: 0.9;
+}
+/* v6 wins over the story-page chrome above (same :has scope). */
+body:has([data-story]) .site-header__inner {
+  background: transparent;
+  border: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* The official navy logo file is used now: never recolour it. */
+body:has([data-story]) .site-header__brand img {
+  filter: none;
+}
+body:has([data-story]) .site-header__nav a {
+  color: rgba(0, 16, 37, 0.8);
+}
+body:has([data-story]) .site-header__nav a:hover,
+body:has([data-story]) .site-header__nav a.active {
+  color: #001025;
+}
+body:has([data-story]) .site-header__cta {
+  color: #fff;
+  background: #0065ed;
+}
+html:has([data-story]),
+body:has([data-story]) {
+  background: #fff;
+}
+/* v6 home: the closing section already asks; the footer stays quiet. */
+body:has([data-story]) .site-footer__cta,
+body:has([data-story]) .site-footer__wordmark {
+  display: none;
+}
+body:has([data-story]) .site-footer__inner {
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 48px;
+}
