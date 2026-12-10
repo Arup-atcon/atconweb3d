@@ -1,132 +1,26 @@
-import { Fragment } from "react";
 import type { Metadata } from "next";
-import { draftMode } from "next/headers";
 
-import { PageHero } from "@/components/PageHero";
-import { ScrollReveal } from "@/components/ScrollReveal";
-import { WordRevealStatement } from "@/components/WordRevealStatement";
-import { TypewriterLead } from "@/components/TypewriterLead";
-import { BackdropTint } from "@/components/BackdropTint";
-import PreviewListener from "@/components/PreviewListener";
-import {
-  TestimonialsSlider,
-  type TestimonialItem,
-} from "@/components/TestimonialsSlider";
-import {
-  getHomePage,
-  getPublished,
-  getSiteSettings,
-  heroVideoUrl,
-  mediaUrl,
-  pick,
-} from "@/lib/cms";
+import { getHomePage, getSiteSettings, pick } from "@/lib/cms";
 /* No page-level JSON-LD here: the site layout already emits the Organization
    and WebSite nodes, and both are anchored to "/" — the home page's own URL. */
 import { buildPageMetadata, ogImageFrom, readSeoGroup } from "@/lib/seo";
 
-import { ProblemIllo } from "./_home/_illustrations";
-import { SolutionWizard } from "./_home/_solution-wizard";
-import { ServiceMini, type ServiceMiniKind } from "./_home/_service-minis";
-import { TrustIcon, type TrustIconKind } from "./_home/_trust-icons";
-import styles from "./_home/page.module.css";
-import { RenderBlocks } from "@/components/blocks/RenderBlocks";
-import type { WizardChallengeOption } from "@/lib/solution-wizard-defaults";
+import { Diagnostic } from "./_landing/Diagnostic";
+import { LandingMotion } from "./_landing/LandingMotion";
+import landing from "./_landing/landing.module.css";
+import { SmoothScroll } from "./_story/SmoothScroll";
+import { cases, close, contact, entry, logos, platform, quote, stats, work } from "./_ti/content";
+import { Hero } from "./_ti/Hero";
+import { MarkChapter } from "./_ti/MarkChapter";
+import { Marquee } from "./_ti/Marquee";
+import { Motion } from "./_ti/Motion";
+import { OfficeWorld } from "./_ti/OfficeWorld";
+import { Preloader } from "./_ti/Preloader";
+import { ServiceSplit } from "./_ti/ServiceSplit";
+import t from "./_ti/ti.module.css";
+import { WorkCarousel } from "./_ti/WorkCarousel";
 
 export const revalidate = 60;
-
-/* Design constants (layout, not content).
-
-   STAT_HEIGHTS — the live §6 "skyline" in px, used only when a stat row has
-   no cardHeight of its own.
-
-   SERVICE_LAYOUT_FALLBACK — the live §3 bento: row 1 = two wide 610×415 cards,
-   row 2 = three tall 400×491 cards, each sliding in from its Framer direction.
-   Used per card index when the CMS row leaves layout/column/reveal blank. */
-const STAT_HEIGHTS = [224, 320, 282, 398];
-
-type ServiceLayout = "wide" | "tall";
-type ServiceColumn = "data" | "scale" | "automate";
-type ServiceReveal = "fromLeft" | "fromRight" | "fromUp";
-
-const SERVICE_LAYOUT_FALLBACK: {
-  layout: ServiceLayout;
-  column: ServiceColumn;
-  reveal: ServiceReveal;
-}[] = [
-  { layout: "wide", column: "data", reveal: "fromLeft" },
-  { layout: "wide", column: "data", reveal: "fromRight" },
-  { layout: "tall", column: "data", reveal: "fromLeft" },
-  { layout: "tall", column: "scale", reveal: "fromUp" },
-  { layout: "tall", column: "automate", reveal: "fromRight" },
-];
-
-const REVEAL_CLASS: Record<ServiceReveal, string> = {
-  fromLeft: styles.fromLeft,
-  fromRight: styles.fromRight,
-  fromUp: styles.fromUp,
-};
-
-const COLUMN_CLASS: Record<ServiceColumn, string> = {
-  data: styles.colData,
-  scale: styles.colScale,
-  automate: styles.colAutomate,
-};
-
-/* Circular arrow chip on every §3 bento card (Framer "Frame 336" SVG —
-   #0065ED @11% disc, gradient ↗ arrow). Rotates 45° to → on card hover. */
-function ServiceChip() {
-  return (
-    <span className={styles.svcChip} aria-hidden="true">
-      <svg viewBox="0 0 38 38" width="38" height="38" fill="none">
-        <rect
-          width="38"
-          height="38"
-          rx="19"
-          fill="#0065ED"
-          fillOpacity="0.11"
-        />
-        <path
-          d="M14.625 12.0002H25.9996V23.375"
-          stroke="url(#svc-chip-grad-a)"
-          strokeWidth="1.65511"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M12 26L25.9995 12.0003"
-          stroke="url(#svc-chip-grad-b)"
-          strokeWidth="1.65511"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <defs>
-          <linearGradient
-            id="svc-chip-grad-a"
-            x1="14.625"
-            y1="17.6876"
-            x2="25.9996"
-            y2="17.6876"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop stopColor="#001025" />
-            <stop offset="1" stopColor="#0065ED" />
-          </linearGradient>
-          <linearGradient
-            id="svc-chip-grad-b"
-            x1="12"
-            y1="19.0001"
-            x2="25.9995"
-            y2="19.0001"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop stopColor="#001025" />
-            <stop offset="1" stopColor="#0065ED" />
-          </linearGradient>
-        </defs>
-      </svg>
-    </span>
-  );
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   const [hp, settings] = await Promise.all([getHomePage(), getSiteSettings()]);
@@ -150,604 +44,298 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function HomePage() {
-  const { isEnabled: isDraft } = await draftMode();
-  const [hp, settings, caseStudies, testimonialDocs] = await Promise.all([
-    getHomePage({ draft: isDraft }),
-    getSiteSettings(),
-    getPublished("case-studies"),
-    getPublished("testimonials"),
-  ]);
+/** "98%" → { n: 98, suffix: "%" }. */
+function parseStat(v: string) {
+  const m = v.match(/^(\d+)(.*)$/);
+  return m ? { n: Number(m[1]), suffix: m[2] ?? "" } : null;
+}
 
-  const videoUrl = heroVideoUrl(settings, hp?.hero?.video);
+function Arrow() {
+  return <i aria-hidden>→</i>;
+}
 
-  // DB unreachable → render the hero shell only, honestly empty below.
-  if (!hp) {
-    return (
-      <div className={styles.page}>
-        <div className={styles.backdrop} data-backdrop="light" aria-hidden />
-        <PageHero
-          videoUrl={videoUrl}
-          fadeClassName={styles.heroFade}
-          homeHero
-          titlePx={64}
-          title="A trusted tech partner for business-led innovation."
-          subtitle=""
-          ctas={[
-            {
-              label: "Start a Conversation",
-              href: "/contact-us/",
-              primary: true,
-            },
-          ]}
-        />
-      </div>
-    );
-  }
+const diagServices = platform.services.map((s) => ({ kind: s.key, title: s.title, description: s.body }));
 
-  const testimonials: TestimonialItem[] = testimonialDocs.map((d) => ({
-    quote: d.quote ?? "",
-    authorName: d.authorName ?? "",
-    authorTitle: d.authorTitle ?? "",
-    photoUrl:
-      d.authorPhoto && typeof d.authorPhoto === "object"
-        ? (d.authorPhoto.url ?? null)
-        : null,
-  }));
-
-  const logos = hp.trustedBy?.logos ?? [];
-  const problems = hp.problems?.items ?? [];
-  const serviceCards = hp.services?.cards ?? [];
-  const processSteps = hp.process?.steps ?? [];
-  const trustCards = hp.trust?.cards ?? [];
-  const stats = hp.impact?.stats ?? [];
-  const caseCta = pick(hp.caseStudiesSection?.ctaLabel, "View case study");
-  /* Label typed inside the Scale card's mock UI ("Build an app" on live). */
-  const buildAppLabel = pick(hp.services?.buildAppLabel, "Build an app");
-
+/* Design phase: content is static (./_ti/content.ts). CMS wiring comes back once the design is approved. */
+export default function HomePage() {
   return (
-    <div className={styles.page} data-tint-root>
-      {isDraft ? <PreviewListener /> : null}
-      <ScrollReveal />
-      <BackdropTint triggers={["trg-1", "trg-2", "trg3"]} />
-      <div className={styles.backdrop} data-backdrop="light" aria-hidden />
+    <div className={t.root} data-story>
+      <Preloader />
+      <SmoothScroll />
+      <LandingMotion />
+      <Motion />
 
-      {/* ---- 1. Hero ---- */}
-      <PageHero
-        videoUrl={videoUrl}
-        fadeClassName={styles.heroFade}
-        homeHero
-        titlePx={64}
-        title={pick(hp.hero?.title, "")}
-        subtitle={pick(hp.hero?.subtitle, "")}
-        ctas={[
-          {
-            label: pick(hp.hero?.primaryCta?.label, "Start a Conversation"),
-            href: pick(hp.hero?.primaryCta?.href, "/contact-us/"),
-            primary: true,
-          },
-          {
-            label: pick(hp.hero?.secondaryCta?.label, "See How We Work"),
-            href: pick(hp.hero?.secondaryCta?.href, "#how-we-work"),
-          },
-        ]}
-        bottomSlot={
-          logos.length ? (
-            <div className={styles.logoStrip}>
-              <div className={styles.logoStripLabelRow}>
-                <span className={styles.logoStripLine} data-flip aria-hidden />
-                <span className={styles.logoStripLabel}>
-                  {pick(
-                    hp.trustedBy?.eyebrow,
-                    "Trusted by brands shaping the world",
-                  )}
-                </span>
-                <span className={styles.logoStripLine} aria-hidden />
-              </div>
-              <div className={styles.logoTickerViewport}>
-                <div className={styles.logoTickerTrack}>
-                  {[0, 1].map((dup) =>
-                    logos.map((l, i) => {
-                      const img =
-                        l.image && typeof l.image === "object" ? l.image : null;
-                      return (
-                        <div
-                          key={`${dup}-${i}`}
-                          className={styles.logoCell}
-                          aria-hidden={dup === 1}
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={mediaUrl(l.image)}
-                            alt={dup === 0 ? (img?.alt ?? l.name ?? "") : ""}
-                            width={img?.width ?? 147}
-                            height={img?.height ?? 80}
-                            loading="lazy"
-                          />
-                        </div>
-                      );
-                    }),
-                  )}
-                </div>
-              </div>
-            </div>
-          ) : undefined
-        }
-      />
+      {/* 01 — Pillars fall one by one; the fifth is your business */}
+      <Hero />
 
-      {/* ---- 2a. Growth creates complexity — problem cards ---- */}
-      {problems.length ? (
-        <section className={styles.problems}>
-          <div className={styles.problemsHead}>
-            <span className={styles.eyebrow} data-reveal>
-              {pick(hp.problems?.eyebrow, "")}
-            </span>
-            <h2 className={styles.problemsHeading} data-reveal>
-              {pick(hp.problems?.heading, "")}
-            </h2>
+      {/* 02 — Here comes ATCON: the official logo assembles */}
+      <MarkChapter />
+
+      {/* 02b — Inside ATCON: the office, then the meeting table with the five capabilities */}
+      <OfficeWorld />
+
+      {/* 03 — Logo grid */}
+      <section className={t.section} aria-label="Clients" style={{ paddingBottom: 0 }}>
+        <div className={t.wrap}>
+          <div className={t.logosHead}>
+            <span className={t.label}>Trusted by teams across Europe and beyond</span>
           </div>
-          <div className={styles.problemGrid}>
-            {problems.map((p, i) => (
-              <article key={p.id ?? i} className={styles.problemCard}>
-                <span className={styles.problemLabel}>
-                  Problem {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className={styles.problemTitle}>{p.title}</h3>
-                <ProblemIllo
-                  kind={p.illustration}
-                  /* CMS Lottie upload overrides the built-in animation. */
-                  animationUrl={mediaUrl(p.animation)}
-                  className={styles.problemIllo}
-                />
-              </article>
+          <div className={`${t.grid} ${t.logos}`} data-sweep>
+            {logos.map((src) => (
+              <div key={src} className={t.logoCell}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt="Client logo" loading="lazy" />
+              </div>
             ))}
-          </div>
-        </section>
-      ) : null}
-
-      {/* ---- 2b. This is where ATCON comes in — typewriter (Framer animation1) ---- */}
-      <section className={styles.comesIn}>
-        <TypewriterLead
-          text={pick(hp.statement?.lead, "THIS IS WHERE ATCON COMES IN")}
-          highlight={pick(hp.statement?.highlight, "ATCON")}
-        />
-      </section>
-      <WordRevealStatement text={pick(hp.statement?.body, "")} />
-
-      {/* ---- 3. What we offer — services bento ---- */}
-      {serviceCards.length ? (
-        <section className={styles.services}>
-          <div className={styles.servicesHead}>
-            <span className={styles.eyebrow} data-reveal>
-              {pick(hp.services?.eyebrow, "")}
-            </span>
-            <h2 className={styles.servicesHeading} data-reveal>
-              {pick(hp.services?.heading, "")}
-            </h2>
-          </div>
-          <div className={styles.serviceGrid}>
-            {serviceCards.map((sv, i) => {
-              const fb =
-                SERVICE_LAYOUT_FALLBACK[i % SERVICE_LAYOUT_FALLBACK.length]!;
-              const layout: ServiceLayout = sv.layout ?? fb.layout;
-              const reveal: ServiceReveal = sv.reveal ?? fb.reveal;
-              const mini = sv.mini as ServiceMiniKind;
-              /* Tall cards pick their column style from the CMS; when it is
-                 blank the mock itself names the column (data/scale/automate),
-                 else the live layout for this position. */
-              const column: ServiceColumn =
-                sv.column ??
-                (mini === "data" || mini === "scale" || mini === "automate"
-                  ? mini
-                  : fb.column);
-              return (
-                <article
-                  key={sv.id ?? i}
-                  className={[
-                    styles.serviceCard,
-                    layout === "wide"
-                      ? styles.serviceCardWide
-                      : styles.serviceCardTall,
-                    REVEAL_CLASS[reveal] ?? styles.fromUp,
-                  ].join(" ")}
-                  data-reveal
-                >
-                  <ServiceMini
-                    kind={mini}
-                    buildLabel={mini === "scale" ? buildAppLabel : undefined}
-                  />
-                  {layout === "wide" ? (
-                    /* wide cards: chip below the description, left-aligned */
-                    <div
-                      className={[
-                        styles.svcTextStack,
-                        mini === "embed"
-                          ? styles.stackEmbed
-                          : styles.stackSimplify,
-                      ].join(" ")}
-                    >
-                      <h3 className={styles.svcTitle}>{sv.title}</h3>
-                      <p className={styles.svcDesc}>{sv.description}</p>
-                      <ServiceChip />
-                    </div>
-                  ) : (
-                    /* tall cards: chip top-right beside the title */
-                    <div className={styles.svcTextRow}>
-                      <div
-                        className={[
-                          styles.svcCol,
-                          COLUMN_CLASS[column] ?? styles.colData,
-                        ].join(" ")}
-                      >
-                        <h3 className={styles.svcTitle}>{sv.title}</h3>
-                        <p className={styles.svcDesc}>{sv.description}</p>
-                      </div>
-                      <ServiceChip />
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-        </section>
-      ) : null}
-
-      {/* ---- 4. How we work — sticky header + spring pop-in steps ---- */}
-      {processSteps.length ? (
-        <section className={styles.process} id="how-we-work">
-          <div className={styles.processInner}>
-            <div className={styles.processHead}>
-              <span className={styles.eyebrowLg} data-reveal>
-                {pick(hp.process?.eyebrow, "")}
-              </span>
-              <h2 className={styles.processHeading} data-reveal>
-                {pick(hp.process?.heading, "")}
-              </h2>
-            </div>
-            <div className={styles.processSteps}>
-              {/* Framer "Vector 21" — 24px round-capped line, #0065ED→#EBFF39→transparent */}
-              <svg
-                className={styles.processLine}
-                viewBox="-12 -12 24.001 950"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M0.00108992 0L0 926"
-                  stroke="url(#hp-process-line)"
-                  strokeWidth="24"
-                  strokeMiterlimit="10"
-                  strokeLinecap="round"
-                />
-                <defs>
-                  <linearGradient
-                    id="hp-process-line"
-                    x1="0"
-                    y1="926"
-                    x2="0"
-                    y2="-9"
-                    gradientUnits="userSpaceOnUse"
-                  >
-                    <stop stopColor="#0065ED" />
-                    <stop offset="0.5" stopColor="#EBFF39" />
-                    <stop offset="1" stopColor="white" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-              </svg>
-              {processSteps.map((st, i) => (
-                <div key={st.id ?? i} className={styles.processStep}>
-                  <div className={styles.stepDot}>
-                    <div className={styles.stepDotInner} />
-                  </div>
-                  <div className={styles.stepBody} data-pop="group">
-                    <span className={styles.stepEyebrow}>Step {i + 1}</span>
-                    <h3 className={styles.stepTitle}>{st.title}</h3>
-                    <p className={styles.stepDesc}>{st.description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      {/* backdrop trigger: light → dark at viewport midpoint */}
-      <div id="trg-1" className={styles.trigger} aria-hidden />
-
-      {/* ---- 5. Why trust us — dark band with marquee ticker ---- */}
-      {trustCards.length ? (
-        <section className={styles.trust}>
-          <div className={styles.trustHead}>
-            <span className={`${styles.eyebrowLg} ${styles.upper}`} data-reveal>
-              {pick(hp.trust?.eyebrow, "")}
-            </span>
-            <h2 className={styles.trustHeading} data-reveal>
-              {pick(hp.trust?.heading, "")}
-            </h2>
-          </div>
-          <div className={styles.tickerViewport}>
-            <div className={styles.tickerTrack}>
-              {[0, 1].map((dup) =>
-                trustCards.map((c, i) => (
-                  <article
-                    key={`${dup}-${c.id ?? i}`}
-                    className={styles.trustCard}
-                    aria-hidden={dup === 1}
-                  >
-                    <TrustIcon
-                      kind={c.icon as TrustIconKind}
-                      idSuffix={`${dup}`}
-                      className={styles.trustIcon}
-                    />
-                    <div className={styles.trustCardText}>
-                      <h3 className={styles.trustCardTitle}>{c.title}</h3>
-                      <p className={styles.trustCardDesc}>{c.description}</p>
-                    </div>
-                  </article>
-                )),
-              )}
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      {/* ---- 6. Our impact — stat cards + copy ---- */}
-      {stats.length ? (
-        <section className={styles.impact} id="our_impact">
-          <div className={styles.impactInner}>
-            <div className={styles.impactHead}>
-              <span
-                className={`${styles.eyebrowLg} ${styles.upper}`}
-                data-reveal
-              >
-                {pick(hp.impact?.eyebrow, "")}
-              </span>
-              <h2 className={styles.impactHeading} data-reveal>
-                {renderLines(pick(hp.impact?.heading, ""))}
-              </h2>
-            </div>
-            <div className={styles.statRow}>
-              {stats.map((st, i) => (
-                <div key={st.id ?? i} className={styles.statCell}>
-                  <div
-                    className={styles.statCard}
-                    style={{
-                      height:
-                        st.cardHeight ?? STAT_HEIGHTS[i % STAT_HEIGHTS.length],
-                    }}
-                    data-pop
-                  >
-                    <p className={styles.statValue}>{st.value}</p>
-                    <div className={styles.statLabels}>
-                      <p className={styles.statPrefix}>{st.captionLine1}</p>
-                      <p className={styles.statSuffix}>{st.captionLine2}</p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className={styles.impactCopy}>
-              <p className={styles.impactLead}>{pick(hp.impact?.lead, "")}</p>
-              <p className={styles.impactSub}>{pick(hp.impact?.body, "")}</p>
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      {/* backdrop trigger: dark → light */}
-      <div id="trg-2" className={styles.trigger} aria-hidden />
-
-      {/* ---- 7. Case studies — from the case-studies collection ---- */}
-      {caseStudies.length ? (
-        <section className={styles.cases} id="case-studies">
-          <div className={styles.casesInner}>
-            <div className={styles.casesHead}>
-              <span
-                className={`${styles.eyebrowLg} ${styles.upper}`}
-                data-reveal
-              >
-                {pick(hp.caseStudiesSection?.eyebrow, "")}
-              </span>
-              <h2 className={styles.casesHeading} data-reveal>
-                {pick(hp.caseStudiesSection?.heading, "")}
-              </h2>
-            </div>
-            <div className={styles.caseRows}>
-              {caseStudies.map((c, i) => (
-                <Fragment key={c.id}>
-                  {i > 0 && (
-                    <svg
-                      className={styles.caseDivider}
-                      viewBox="-1 -1 743 4"
-                      preserveAspectRatio="none"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M1 1H740"
-                        stroke="#172436"
-                        strokeOpacity="0.1"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  )}
-                  <div className={styles.caseRow} data-pop>
-                    <div className={styles.caseCard}>
-                      <div className={styles.caseBody}>
-                        <div className={styles.casePill}>
-                          <span className={styles.caseCategory}>
-                            {c.category}
-                          </span>
-                        </div>
-                        <h3 className={styles.caseTitle}>{c.title}</h3>
-                        <p className={styles.caseDesc}>{c.description}</p>
-                        {mediaUrl(c.image) ? (
-                          <div className={styles.caseImage} aria-hidden="true">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={mediaUrl(c.image)}
-                              alt=""
-                              loading="lazy"
-                            />
-                          </div>
-                        ) : null}
-                      </div>
-                    </div>
-                    {c.link ? (
-                      <a href={c.link} className={styles.caseCta}>
-                        {caseCta}
-                      </a>
-                    ) : (
-                      <span className={styles.caseCta}>{caseCta}</span>
-                    )}
-                  </div>
-                </Fragment>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      {/* ---- Testimonials — CMS slider ---- */}
-      {testimonials.length ? (
-        <TestimonialsSlider
-          heading={pick(hp.testimonialsSection?.heading, "")}
-          items={testimonials}
-        />
-      ) : null}
-
-      {/* backdrop trigger: light → dark for the wizard + footer */}
-      <div id="trg3" className={styles.trigger} aria-hidden />
-
-      {/* ---- 8. Discover your tailored solution — 5-step wizard ---- */}
-      <section className={styles.wizard} id="step_form">
-        <div className={styles.wizardInner}>
-          <div className={styles.wizardHead}>
-            <span className={`${styles.eyebrowLg} ${styles.upper}`} data-reveal>
-              {pick(hp.wizard?.eyebrow, "")}
-            </span>
-            <h2 className={styles.wizardHeading} data-reveal>
-              {renderLines(pick(hp.wizard?.heading, ""))}
-            </h2>
-          </div>
-          <div className={styles.wizardWidget}>
-            <SolutionWizard
-              copy={{
-                step1Title: pick(
-                  hp.wizard?.challengeTitle,
-                  "What's your primary business challenge?",
-                ),
-                step2Title: pick(
-                  hp.wizard?.timelineTitle,
-                  "What's your preferred timeline?",
-                ),
-                step3Title: pick(
-                  hp.wizard?.teamTitle,
-                  "What's your team size?",
-                ),
-                step4Title: pick(
-                  hp.wizard?.budgetTitle,
-                  "What's your budget range?",
-                ),
-                step5Title: pick(hp.wizard?.connectTitle, "Let's connect"),
-                optionsSubtitle: pick(
-                  hp.wizard?.optionsSubtitle,
-                  "Select the option that best describes your situation",
-                ),
-                step5Subtitle: pick(
-                  hp.wizard?.connectSubtitle,
-                  "Share your details to receive your personalized recommendation",
-                ),
-                ...wizardCmsExtras(hp.wizard),
-              }}
-            />
           </div>
         </div>
       </section>
 
-      {/* Optional free-form sections (Home Page → Extra sections) */}
-      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-      {((hp as any).extraSections as unknown[] | undefined)?.length ? (
-        <RenderBlocks blocks={((hp as any).extraSections as never) ?? []} />
-      ) : null}
+      <div style={{ marginTop: "clamp(72px, 9vw, 128px)" }}>
+        <Marquee words={["Simplify", "Automate", "Structure", "Scale", "Embed"]} />
+      </div>
+
+      {/* 03b — Statement, filled word by word */}
+      <section className={t.section} aria-label="About ATCON">
+        <div className={t.wrap}>
+          <p className={t.statement} data-fillwords>
+            For more than ten years we have worked between strategy and execution: 50+ software projects
+            co-delivered across finance, healthcare, retail and manufacturing, with 25+ technology partners and
+            one accountable team.
+          </p>
+        </div>
+      </section>
+
+      {/* 04 — Three ways to start */}
+      <section className={t.section} aria-labelledby="entry-h">
+        <div className={t.wrap}>
+          <div className={t.head}>
+            <span className={t.label}>{entry.label}</span>
+            <h2 id="entry-h" className={t.h2} data-split>
+              {entry.heading}
+            </h2>
+          </div>
+          <div className={t.cards} data-stagger>
+            {entry.cards.map((c) => (
+              <a key={c.tag} className={`${t.card} ${t.chamfer}`} href={c.href}>
+                <div className={t.cardMedia} data-wipe>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={c.img} alt="" loading="lazy" className={t.kb} />
+                  <div className={t.scan} />
+                  <span className={t.cardTag}>{c.tag}</span>
+                </div>
+                <div>
+                  <div className={t.cardBody}>
+                    <h3 className={t.h3}>{c.title}</h3>
+                    <p className={t.body}>{c.body}</p>
+                  </div>
+                  <div className={t.cardFoot}>
+                    <span>{c.cta}</span>
+                    <i aria-hidden>→</i>
+                  </div>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 05 — Readiness check beside a navy brief */}
+      <section className={t.section} id="readiness" style={{ paddingTop: 0 }} aria-labelledby="ready-h">
+        <div className={`${t.wrap} ${t.readiness}`}>
+          <div className={`${t.readinessIntro} ${t.onDark} ${t.chamfer}`} data-rise>
+            <div style={{ display: "grid", gap: 20 }}>
+              <span className={t.label}>01 · Fast start</span>
+              <h2 id="ready-h" className={t.h2}>
+                How ready is your technology for what comes next?
+              </h2>
+              <p className={t.body}>Five questions. An instant profile, and where we would start.</p>
+            </div>
+            <ul className={t.readinessList}>
+              <li>
+                Time <b>2 min</b>
+              </li>
+              <li>
+                Questions <b>05</b>
+              </li>
+              <li>
+                Sign-up <b>None</b>
+              </li>
+            </ul>
+          </div>
+          <div className={`${landing.page} ${t.readinessTool}`} data-rise>
+            <Diagnostic services={diagServices} />
+          </div>
+        </div>
+      </section>
+
+      {/* 05b — One accountable layer: the generated slab still, kinetic type */}
+      <section className={t.band} data-band aria-labelledby="band-h">
+        <picture>
+          <source media="(max-width: 899.98px)" srcSet="/landing/img/layer-sm.webp" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={t.bandImg} src="/landing/img/layer.webp" alt="" loading="lazy" data-band-img />
+        </picture>
+        <h2 id="band-h" className={t.bandTitle}>
+          <span data-band-word="-1">One accountable</span>
+          <span data-band-word="1">layer.</span>
+        </h2>
+        <span className={t.bandUp} data-band-note>
+          <b aria-hidden>↑</b> Strategy · direction · decisions
+        </span>
+        <span className={t.bandDown} data-band-note>
+          <b aria-hidden>↓</b> Execution · tools · vendors · data
+        </span>
+        <p className={t.bandMeta} data-band-note>
+          ATCON holds the layer between your strategy and everything underneath it, so nothing falls through.
+        </p>
+      </section>
+
+      {/* 06 — Five capabilities, sticky split */}
+      <section className={t.section} style={{ paddingTop: 0 }} aria-labelledby="svc-h">
+        <div className={t.wrap}>
+          <div className={t.head}>
+            <span className={t.label}>{platform.label}</span>
+            <h2 id="svc-h" className={t.h2} data-split>
+              {platform.heading}
+            </h2>
+            <p className={t.body} data-rise>
+              {platform.intro}
+            </p>
+          </div>
+          <ServiceSplit />
+        </div>
+      </section>
+
+      {/* 07 — How we work (dark chapter, notched) */}
+      <section className={`${t.section} ${t.dark} ${t.onDark}`} data-expand aria-labelledby="work-h">
+        <div className={t.wrap}>
+          <div className={t.head}>
+            <span className={t.label}>{work.label}</span>
+            <h2 id="work-h" className={t.h2} data-split>
+              {work.heading}
+            </h2>
+          </div>
+          <WorkCarousel />
+        </div>
+      </section>
+
+      {/* 08 — Proof */}
+      <section className={t.section} aria-labelledby="stats-h">
+        <div className={t.wrap}>
+          <div className={t.head}>
+            <span className={t.label}>{stats.label}</span>
+            <h2 id="stats-h" className={t.h2} data-split>
+              {stats.heading}
+            </h2>
+          </div>
+          <div className={`${t.grid} ${t.stats}`} data-sweep>
+            {stats.items.map((s) => {
+              const n = parseStat(s.value);
+              return (
+                <div key={s.label} className={t.stat}>
+                  <span className={t.label}>{s.label}</span>
+                  <span className={t.statValue} data-count={n?.n} data-suffix={n?.suffix}>
+                    {s.value}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <Marquee dark words={["Understand", "Design", "Drive", "Deliver", "Optimise"]} />
+
+      {/* 09 — A client's words, full bleed */}
+      <figure className={t.quote} style={{ margin: 0 }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={t.quoteImg} src="/landing/img/o3.webp" alt="" loading="lazy" data-parallax="8" />
+        <div className={`${t.wrap} ${t.quoteInner}`}>
+          <span className={t.label} style={{ color: "#99a1af" }}>
+            Client
+          </span>
+          <blockquote className={t.quoteText} data-fillwords>“{quote.text}”</blockquote>
+          <figcaption className={t.quoteBy}>
+            <b>{quote.name}</b> {quote.role}
+          </figcaption>
+        </div>
+      </figure>
+
+      {/* 10 — Case studies */}
+      <section className={t.section} id="case-studies" aria-labelledby="cases-h">
+        <div className={t.wrap}>
+          <div className={t.head}>
+            <span className={t.label}>{cases.label}</span>
+            <h2 id="cases-h" className={t.h2} data-split>
+              {cases.heading}
+            </h2>
+          </div>
+          <div className={t.cases} data-stagger>
+            {cases.items.map((c) => (
+              <article key={c.title} className={`${t.case} ${t.chamfer}`}>
+                <div className={t.cardMedia} data-wipe>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={c.img} alt="" loading="lazy" className={t.kb} />
+                  <div className={t.scan} />
+                  <span className={t.cardTag}>{c.tag}</span>
+                </div>
+                <div className={t.caseBody}>
+                  <h3 className={t.h3}>{c.title}</h3>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 11 — Contact card */}
+      <section className={t.section} id="contact" style={{ paddingTop: 0 }} aria-labelledby="contact-h">
+        <div className={t.wrap}>
+          <div className={`${t.contact} ${t.onDark} ${t.chamfer}`} data-rise>
+            <div style={{ display: "grid", gap: 24, alignContent: "start" }}>
+              <span className={t.label}>Contact</span>
+              <h2 id="contact-h" className={t.h2}>
+                {contact.heading[0]}
+                <span>{contact.heading[1]}</span>
+              </h2>
+            </div>
+            <div className={t.contactSide}>
+              <ul className={t.points}>
+                {contact.points.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+              <div className={t.closeRow}>
+                <a className={t.btnLime} href="/contact-us/">
+                  <span>Start a conversation</span>
+                  <Arrow />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 12 — Close */}
+      <section className={t.wrap} aria-labelledby="close-h">
+        <div className={t.close}>
+          <span className={t.label}>Next step</span>
+          <h2 id="close-h" className={t.display} data-split>
+            {close.heading}
+          </h2>
+          <div className={t.closeRow} data-rise>
+            <a className={t.btn} href="/contact-us/">
+              <span>{close.cta}</span>
+              <Arrow />
+            </a>
+            <a className={t.btnGhost} href="#readiness">
+              <span>Take the readiness check</span>
+              <Arrow />
+            </a>
+          </div>
+        </div>
+      </section>
     </div>
   );
-}
-
-/** Map Home Page → Wizard arrays + form UI strings into SolutionWizard props. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function wizardCmsExtras(wizard: any): Record<string, unknown> {
-  if (!wizard || typeof wizard !== "object") return {};
-  const challenges: WizardChallengeOption[] | undefined = Array.isArray(
-    wizard.challenges,
-  )
-    ? wizard.challenges
-        .filter((c: { label?: string }) => c?.label)
-        .map(
-          (c: {
-            label: string;
-            recTitle?: string;
-            recDescription?: string;
-            recTimeline?: string;
-            recServices?: { label?: string }[];
-          }) => ({
-            label: c.label,
-            recommendation: {
-              title: c.recTitle || c.label,
-              description: c.recDescription || "",
-              timeline: c.recTimeline || "",
-              services: (c.recServices ?? [])
-                .map((s) => s?.label)
-                .filter(Boolean) as string[],
-            },
-          }),
-        )
-    : undefined;
-  const pickOpts = (key: string) =>
-    Array.isArray(wizard[key])
-      ? (wizard[key] as { label?: string }[])
-          .map((r) => r?.label)
-          .filter((l): l is string => Boolean(l?.trim()))
-      : undefined;
-  const str = (k: string) =>
-    typeof wizard[k] === "string" && wizard[k].trim()
-      ? wizard[k].trim()
-      : undefined;
-
-  return {
-    challenges,
-    timelines: pickOpts("timelines"),
-    teamSizes: pickOpts("teamSizes"),
-    budgets: pickOpts("budgets"),
-    backLabel: str("backLabel"),
-    submitLabel: str("submitLabel"),
-    submittingLabel: str("submittingLabel"),
-    nameLabel: str("nameLabel"),
-    namePlaceholder: str("namePlaceholder"),
-    emailLabel: str("emailLabel"),
-    emailPlaceholder: str("emailPlaceholder"),
-    companyLabel: str("companyLabel"),
-    companyPlaceholder: str("companyPlaceholder"),
-    nameRequiredError: str("nameRequiredError"),
-    emailRequiredError: str("emailRequiredError"),
-    emailInvalidError: str("emailInvalidError"),
-    companyRequiredError: str("companyRequiredError"),
-    resultThanks: str("resultThanks"),
-    resultServicesLabel: str("resultServicesLabel"),
-    resultTimelineLabel: str("resultTimelineLabel"),
-    resultReachOut: str("resultReachOut"),
-    restartLabel: str("restartLabel"),
-  };
-}
-
-/** Render a CMS text field's explicit line breaks (Enter → "\n") as <br>. */
-function renderLines(text: string) {
-  const lines = text.split("\n");
-  if (lines.length === 1) return text;
-  return lines.map((line, i) => (
-    <Fragment key={i}>
-      {line}
-      {i < lines.length - 1 ? <br /> : null}
-    </Fragment>
-  ));
 }

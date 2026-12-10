@@ -1,0 +1,57 @@
+.band {
+  overflow: hidden;
+  padding: clamp(28px, 4vw, 56px) 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.dark {
+  background: var(--navy);
+  color: #fff;
+  border-color: var(--rule-dark);
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.row {
+  display: flex;
+}
+
+.word {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(24px, 3vw, 48px);
+  padding-right: clamp(24px, 3vw, 48px);
+  font-size: clamp(3.5rem, 9vw, 9rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+
+.word:nth-child(even) {
+  color: transparent;
+  -webkit-text-stroke: 1px currentColor;
+}
+
+.band:not(.dark) .word:nth-child(even) {
+  -webkit-text-stroke-color: var(--navy);
+}
+
+.dark .word:nth-child(even) {
+  -webkit-text-stroke-color: rgba(255, 255, 255, 0.7);
+}
+
+.mark {
+  width: 0.28em;
+  height: 0.28em;
+  background: var(--blue);
+}
+
+.dark .mark {
+  background: var(--lime);
+}

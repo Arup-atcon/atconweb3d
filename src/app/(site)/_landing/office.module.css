@@ -1,0 +1,171 @@
+.office {
+  --ink: #001025;
+  --ink-2: #3a4d55;
+  --accent: #0065ed;
+  --accent-ink: #0065ed;
+  position: relative;
+  height: 420svh;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #f4f5f6;
+}
+
+.photos {
+  position: absolute;
+  inset: 0;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.photo[data-active="true"] {
+  opacity: 1;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 50%;
+}
+
+/* Soft white veil on the left so the copy reads over any photo. */
+.photos::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.82) 30%, rgba(255, 255, 255, 0) 58%);
+}
+
+.copy {
+  position: absolute;
+  z-index: 2;
+  left: clamp(16px, 5vw, 80px);
+  top: 50%;
+  translate: 0 -50%;
+  width: min(420px, 38vw);
+  display: grid;
+  gap: 14px;
+}
+
+.eyebrow,
+.place {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.place {
+  color: var(--accent-ink);
+}
+
+.heading {
+  margin: 0 0 18px;
+  font-size: clamp(1.75rem, 2.8vw, 2.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.step {
+  display: grid;
+  gap: 6px;
+  padding: 14px 0 14px 18px;
+  border-left: 2px solid rgba(0, 0, 0, 0.08);
+  transition:
+    opacity 0.5s ease,
+    border-color 0.5s ease;
+  opacity: 0.4;
+}
+
+.step[data-active="true"] {
+  opacity: 1;
+  border-color: var(--accent);
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.stepDesc {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  display: none;
+}
+
+.step[data-active="true"] .stepDesc {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .office {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    min-height: 100svh;
+  }
+  .step {
+    opacity: 1;
+  }
+  .photo:first-child {
+    opacity: 1;
+  }
+  .stepDesc {
+    display: block;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .office {
+    height: 380svh;
+  }
+  .copy {
+    top: auto;
+    bottom: 18px;
+    translate: none;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    padding: 18px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .heading {
+    display: none;
+  }
+  .photos::after {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.6) 100%);
+  }
+  .step:not([data-active="true"]) {
+    display: none;
+  }
+}

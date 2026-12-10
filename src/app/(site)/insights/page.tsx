@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { insightsIntro } from "../_pg/content";
+import { PageIntro } from "../_pg/PageIntro";
+import { PageShell } from "../_pg/PageShell";
 import { draftMode } from "next/headers";
 
 import {
@@ -128,7 +131,8 @@ export default async function InsightsPage({
       };
 
   return (
-    <div className="insights-page">
+    <PageShell>
+    <div className="insights-page insights-page--v2">
       {isDraft ? <PreviewListener /> : null}
       <JsonLd
         data={[
@@ -145,16 +149,7 @@ export default async function InsightsPage({
           ...(itemList ? [itemList] : []),
         ]}
       />
-      <div className="insights-page__tint" aria-hidden="true" />
-      <InsightsPageTint />
-      <InsightsHero
-        title={page?.hero?.title?.trim() || undefined}
-        subtitle={page?.hero?.subtitle?.trim() || undefined}
-        videoUrl={
-          mediaUrl((page?.hero as { video?: unknown } | undefined)?.video) ||
-          undefined
-        }
-      />
+      <PageIntro {...insightsIntro} />
       <div className="site-container insights-page__body">
         {featured ? <InsightCard insight={featured} featured /> : null}
         <CategoryFilter
@@ -165,8 +160,11 @@ export default async function InsightsPage({
         <InsightGrid insights={rest} />
       </div>
       <div className="insights-page-end" />
-      <ResourcesSection draft={isDraft} />
-      <NewsletterSection draft={isDraft} />
+      <div className="insights-dark">
+        <ResourcesSection draft={isDraft} />
+        <NewsletterSection draft={isDraft} />
+      </div>
     </div>
+    </PageShell>
   );
 }

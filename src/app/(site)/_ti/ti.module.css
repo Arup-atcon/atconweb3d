@@ -1,0 +1,914 @@
+/* Home, Terminal-style system. Brand: navy #001025, blue #0065ED, lime #EBFF39 (accents only),
+   slate #3A4D55, gray #99A1AF. Display Geist 400, labels Geist Mono uppercase. */
+
+.root {
+  --navy: #001025;
+  --navy-2: #071a33;
+  --blue: #0065ed;
+  --lime: #ebff39;
+  --slate: #3a4d55;
+  --gray: #99a1af;
+  --paper: #eef0f2;
+  --card: #ffffff;
+  --rule: rgba(0, 16, 37, 0.12);
+  --rule-dark: rgba(255, 255, 255, 0.14);
+  --pad: clamp(20px, 4.5vw, 72px);
+  --max: 1440px;
+  --notch: 40px;
+  --cut: 22px;
+  background: var(--paper);
+  color: var(--navy);
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--pad);
+}
+
+/* ------------------------------ Type -------------------------------- */
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+
+.label::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--blue);
+}
+
+.onDark .label {
+  color: var(--gray);
+}
+
+.onDark .label::before {
+  background: var(--lime);
+}
+
+.display {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.75rem, 6vw, 5.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.h2 {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(2.25rem, 4.4vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.h3 {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.body {
+  margin: 0;
+  font-size: clamp(1rem, 1.15vw, 1.125rem);
+  line-height: 1.55;
+  color: var(--slate);
+  max-width: 46ch;
+}
+
+.onDark .body {
+  color: var(--gray);
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: 24px 48px;
+  align-items: end;
+  margin-bottom: clamp(40px, 6vw, 80px);
+}
+
+.head > .label {
+  grid-column: 1 / -1;
+}
+
+/* ------------------------------ Buttons ----------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: stretch;
+  min-height: 52px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--navy);
+  transition: background 0.25s ease;
+}
+
+.btn > span {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 22px;
+}
+
+.btn > i {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  font-style: normal;
+  background: var(--blue);
+  transition: transform 0.25s ease;
+}
+
+.btn:hover {
+  background: var(--navy-2);
+}
+
+.btn:hover > i {
+  transform: translateX(3px);
+}
+
+/* Lime button: the single strongest CTA on dark surfaces. */
+.btnLime {
+  composes: btn;
+  color: var(--navy);
+  background: var(--lime);
+}
+
+.btnLime > i {
+  background: transparent;
+  color: var(--navy);
+  box-shadow: inset 1px 0 0 rgba(0, 16, 37, 0.18);
+}
+
+.btnLime:hover {
+  background: #f4ff8a;
+}
+
+.btnGhost {
+  composes: btn;
+  color: var(--navy);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.btnGhost > i {
+  background: transparent;
+  box-shadow: inset 1px 0 0 var(--rule);
+}
+
+.btnGhost:hover {
+  background: rgba(0, 16, 37, 0.04);
+}
+
+.btn:focus-visible,
+.tab:focus-visible,
+.card:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* ------------------------------ Shapes ------------------------------ */
+
+/* Tab notch hanging from the bottom edge of a section. */
+.notchDown {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--notch)),
+    calc(50% + 220px) calc(100% - var(--notch)),
+    calc(50% + 180px) 100%,
+    calc(50% - 180px) 100%,
+    calc(50% - 220px) calc(100% - var(--notch)),
+    0 calc(100% - var(--notch))
+  );
+}
+
+/* Notch cut into the top edge of a section. */
+.notchUp {
+  clip-path: polygon(
+    0 0,
+    calc(50% - 220px) 0,
+    calc(50% - 180px) var(--notch),
+    calc(50% + 180px) var(--notch),
+    calc(50% + 220px) 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+
+.chamfer {
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+}
+
+/* Ruled grid with + marks on the crossings. */
+.grid {
+  position: relative;
+  display: grid;
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+}
+
+.grid > * {
+  position: relative;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.grid > *::after {
+  content: "+";
+  position: absolute;
+  right: -6px;
+  bottom: -11px;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1;
+  color: var(--slate);
+}
+
+.onDark .grid,
+.onDark .grid > * {
+  border-color: var(--rule-dark);
+}
+
+.onDark .grid > *::after {
+  color: var(--gray);
+}
+
+/* ------------------------------ Sections ---------------------------- */
+
+.section {
+  position: relative;
+  padding: clamp(96px, 12vw, 176px) 0;
+}
+
+.dark {
+  position: relative;
+  background: var(--navy);
+  color: #fff;
+}
+
+/* Logo grid */
+.logos {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.logoCell {
+  display: grid;
+  place-items: center;
+  height: clamp(96px, 9vw, 136px);
+  padding: 0 14%;
+}
+
+.logoCell img {
+  width: 100%;
+  max-height: 46%;
+  object-fit: contain;
+  /* Source files are white marks: render them solid navy-black. */
+  filter: brightness(0);
+  opacity: 0.62;
+  transition: opacity 0.3s ease;
+}
+
+.logoCell:hover img {
+  opacity: 1;
+}
+
+.logosHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+/* Entry cards */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--card);
+  color: var(--navy);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+}
+
+.cardMedia {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #dde1e5;
+}
+
+.cardMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card:hover .cardMedia img {
+  transform: scale(1.04);
+}
+
+.cardTag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 7px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(0, 16, 37, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.cardBody {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: 26px 26px 0;
+}
+
+.cardFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 28px;
+  padding: 16px 26px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cardFoot i {
+  font-style: normal;
+  color: var(--blue);
+  transition: transform 0.25s ease;
+}
+
+.card:hover .cardFoot i {
+  transform: translateX(4px);
+}
+
+/* Readiness */
+.readiness {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.readinessIntro {
+  display: grid;
+  align-content: space-between;
+  gap: 40px;
+  padding: clamp(28px, 3.5vw, 48px);
+  background: var(--navy);
+  color: #fff;
+}
+
+.readinessList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule-dark);
+}
+
+.readinessList li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule-dark);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+
+.readinessList li b {
+  font-weight: 400;
+  color: var(--lime);
+}
+
+.readinessTool :global(*) {
+  font-family: inherit;
+}
+
+/* Stats */
+.stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.stat {
+  display: grid;
+  gap: 48px;
+  align-content: space-between;
+  min-height: 260px;
+  padding: 26px;
+}
+
+.statValue {
+  font-size: clamp(3.5rem, 7vw, 6.5rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+
+/* Quote */
+.quote {
+  position: relative;
+  min-height: 92svh;
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+  color: #fff;
+  background: var(--navy);
+}
+
+.quoteImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.quote::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(0, 16, 37, 0.15) 0%, rgba(0, 16, 37, 0.35) 45%, rgba(0, 16, 37, 0.92) 100%);
+}
+
+.quoteInner {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 32px;
+  padding-top: 160px;
+  padding-bottom: clamp(56px, 8vw, 112px);
+}
+
+.quoteText {
+  margin: 0;
+  max-width: 26ch;
+  font-size: clamp(1.875rem, 3.6vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.quoteBy {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+
+.quoteBy b {
+  font-weight: 400;
+  color: #fff;
+}
+
+/* Cases */
+.cases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.case {
+  display: grid;
+  background: var(--card);
+}
+
+.case .cardMedia {
+  aspect-ratio: 16 / 9;
+}
+
+.caseBody {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px;
+  padding: 24px 26px 26px;
+}
+
+.caseBody .h3 {
+  max-width: 22ch;
+}
+
+/* Contact */
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 48px;
+  padding: clamp(32px, 5vw, 72px);
+  background: var(--navy);
+  color: #fff;
+  --cut: 32px;
+}
+
+.contact .h2 span {
+  display: block;
+  color: var(--gray);
+}
+
+.points {
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule-dark);
+}
+
+.points li {
+  display: flex;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule-dark);
+  font-size: 17px;
+  color: #fff;
+}
+
+.points li::before {
+  content: "+";
+  font-family: var(--font-mono);
+  color: var(--lime);
+}
+
+.contactSide {
+  display: grid;
+  gap: 32px;
+  align-content: space-between;
+}
+
+/* Close */
+.close {
+  display: grid;
+  gap: 40px;
+  justify-items: start;
+  padding-bottom: clamp(96px, 12vw, 176px);
+}
+
+.close .display {
+  max-width: 14ch;
+}
+
+.closeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ------------------------------ Reveal ------------------------------ */
+
+@media (prefers-reduced-motion: no-preference) {
+  .root [data-rise] {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+/* ------------------------------ Mobile ------------------------------ */
+
+@media (max-width: 899.98px) {
+  .root {
+    --notch: 24px;
+  }
+  .head,
+  .readiness,
+  .contact {
+    grid-template-columns: 1fr;
+  }
+  .cards,
+  .cases {
+    grid-template-columns: 1fr;
+  }
+  .logos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stat {
+    min-height: 180px;
+    padding: 18px;
+  }
+  .notchDown {
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - var(--notch)),
+      calc(50% + 100px) calc(100% - var(--notch)),
+      calc(50% + 76px) 100%,
+      calc(50% - 76px) 100%,
+      calc(50% - 100px) calc(100% - var(--notch)),
+      0 calc(100% - var(--notch))
+    );
+  }
+  .notchUp {
+    clip-path: polygon(
+      0 0,
+      calc(50% - 100px) 0,
+      calc(50% - 76px) var(--notch),
+      calc(50% + 76px) var(--notch),
+      calc(50% + 100px) 0,
+      100% 0,
+      100% 100%,
+      0 100%
+    );
+  }
+}
+
+/* The readiness tool keeps its own component; square it off to this system. */
+.root .readinessTool {
+  --radius: 0px;
+  --bg: transparent;
+  --pad: 0px;
+  background: transparent;
+}
+
+/* ------------------------------ Video feel -------------------------- */
+
+/* Slow camera drift on stills. Uses the individual scale/translate properties so it
+   composes with GSAP's transform on the same element. */
+@media (prefers-reduced-motion: no-preference) {
+  .kb {
+    animation: kb 22s ease-in-out infinite alternate;
+  }
+  .kb2 {
+    animation: kb2 26s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes kb {
+  from {
+    scale: 1.02;
+    translate: 0 0;
+  }
+  to {
+    scale: 1.14;
+    translate: -2.5% -1.5%;
+  }
+}
+
+@keyframes kb2 {
+  from {
+    scale: 1.12;
+    translate: 2% 1%;
+  }
+  to {
+    scale: 1.02;
+    translate: -1% 0;
+  }
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9px;
+  background: var(--lime);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dot {
+    animation: dotBlink 1.2s steps(1) infinite;
+  }
+}
+
+@keyframes dotBlink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Lime scan line + faint grid over media, like a vision system reading the frame. */
+.scan {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px) 0 0 / 100% 48px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px) 0 0 / 48px 100%;
+}
+
+.scan::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -30%;
+  height: 30%;
+  background: linear-gradient(180deg, rgba(235, 255, 57, 0) 0%, rgba(235, 255, 57, 0.12) 85%, rgba(235, 255, 57, 0.85) 100%);
+  border-bottom: 1px solid var(--lime);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scan::after {
+    animation: scan 4.8s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+  }
+  .card:hover .scan::after,
+  .case:hover .scan::after {
+    animation-duration: 1.6s;
+  }
+}
+
+@keyframes scan {
+  0% {
+    top: -30%;
+  }
+  70%,
+  100% {
+    top: 110%;
+  }
+}
+
+.cardMedia .scan {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.card:hover .cardMedia .scan,
+.case:hover .cardMedia .scan {
+  opacity: 1;
+}
+
+/* Mask wrapper for SplitText lines. */
+:global(.ti-line) {
+  padding-bottom: 0.06em;
+}
+
+.quoteImg {
+  inset: -12% 0;
+  height: 124%;
+}
+
+.media {
+  position: relative;
+  overflow: hidden;
+}
+
+.statement {
+  margin: 0 auto;
+  max-width: 22em;
+  text-align: center;
+  font-size: clamp(1.875rem, 3.6vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+/* ------------------------------ Layer band -------------------------- */
+
+.band {
+  position: relative;
+  height: 112svh;
+  overflow: hidden;
+  background: #e9ecef;
+}
+
+.bandImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+
+.bandTitle {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: clamp(88px, 10svh, 120px);
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  font-size: clamp(3rem, 7.6vw, 7.75rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+  color: var(--navy);
+  text-align: center;
+}
+
+.bandTitle span:last-child {
+  color: var(--blue);
+}
+
+.bandNote {
+  position: absolute;
+  z-index: 1;
+  left: var(--pad);
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+.bandNote b {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-weight: 400;
+  color: var(--navy);
+  background: var(--lime);
+}
+
+.bandUp {
+  composes: bandNote;
+  top: 36%;
+}
+
+.bandDown {
+  composes: bandNote;
+  bottom: clamp(40px, 9svh, 96px);
+}
+
+.bandMeta {
+  position: absolute;
+  z-index: 1;
+  right: var(--pad);
+  bottom: clamp(40px, 9svh, 96px);
+  max-width: 34ch;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--slate);
+  text-align: right;
+}
+
+@media (max-width: 899.98px) {
+  .band {
+    height: 92svh;
+  }
+  .bandImg {
+    object-position: 50% 55%;
+  }
+  .bandMeta {
+    display: none;
+  }
+  .bandUp {
+    top: 46%;
+  }
+}

@@ -1,0 +1,103 @@
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: clamp(18px, 3vw, 36px) clamp(20px, 4.5vw, 72px);
+  color: #fff;
+  background:
+    radial-gradient(50% 50% at 50% 48%, rgba(0, 101, 237, 0.2), rgba(0, 16, 37, 0) 70%),
+    #001025;
+  clip-path: inset(0 0 0 0);
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #99a1af;
+}
+
+.net {
+  place-self: center;
+  width: min(46vmin, 420px);
+  height: min(46vmin, 420px);
+}
+
+.side {
+  position: absolute;
+  right: clamp(20px, 4.5vw, 72px);
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  gap: 8px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px;
+  padding-bottom: 28px;
+}
+
+.num {
+  font-size: clamp(5rem, 16vw, 15rem);
+  font-weight: 400;
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.note {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #99a1af;
+}
+
+/* Progress in the logo's own gradient colours. */
+.track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.bar {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: linear-gradient(90deg, #d3ffe4 0%, #ebff39 40%, #0065ed 100%);
+}
+
+@media (max-width: 899.98px) {
+  .side {
+    display: none;
+  }
+  .top span:nth-child(2) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain {
+    display: none;
+  }
+}

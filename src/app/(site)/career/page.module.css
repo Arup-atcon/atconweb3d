@@ -276,7 +276,7 @@
      sections washing dark below it — the insights-style light→dark scroll wash. */
   position: relative;
   z-index: 5;
-  background: transparent;
+  background: #001025;
   padding: 150px 0 90px;
 }
 

@@ -1,0 +1,513 @@
+.world {
+  position: relative;
+  height: 680svh;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #e9eaea;
+}
+
+/* Box with the film's aspect ratio (1600×896) that always covers the stage, so trackers
+   and hotspots in % stay pinned to the picture at any viewport size. */
+.frame {
+  position: absolute;
+  left: var(--fx, 50%);
+  top: 50%;
+  width: max(100vw, calc(100svh * 1.7857));
+  height: max(calc(100vw / 1.7857), 100svh);
+  translate: calc(var(--fx, 50%) * -1) -50%;
+}
+
+/* Slight overscan so the cursor drift never shows an edge. */
+.cam {
+  position: absolute;
+  inset: -2%;
+}
+
+.zoom {
+  position: absolute;
+  inset: 0;
+  transform-origin: 58% 74%;
+}
+
+.poster,
+.posterEnd,
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.poster,
+.posterEnd {
+  object-fit: cover;
+}
+
+.posterEnd {
+  display: none;
+}
+
+.world[data-ready="true"] .poster {
+  visibility: hidden;
+}
+
+.grade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0, 16, 37, 0.62) 0%, rgba(0, 16, 37, 0.24) 34%, rgba(0, 16, 37, 0) 58%),
+    linear-gradient(0deg, rgba(0, 16, 37, 0.45) 0%, rgba(0, 16, 37, 0) 26%),
+    radial-gradient(120% 90% at 60% 50%, rgba(0, 16, 37, 0) 60%, rgba(0, 16, 37, 0.25) 100%);
+}
+
+/* Light bloom at each room change. */
+.flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(80% 70% at 60% 45%, #fff 0%, rgba(255, 255, 255, 0) 70%);
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+
+/* Thin scanline sweeping the frame, camera-feed feel. */
+.scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(235, 255, 57, 0) 0%, rgba(235, 255, 57, 0.08) 50%, rgba(235, 255, 57, 0) 100%);
+  height: 18%;
+  animation: scan 7s linear infinite;
+}
+
+@keyframes scan {
+  from {
+    translate: 0 -100%;
+  }
+  to {
+    translate: 0 650%;
+  }
+}
+
+.copy {
+  position: absolute;
+  z-index: 3;
+  left: var(--pad);
+  top: calc(128px + env(safe-area-inset-top, 0px));
+  display: grid;
+  max-width: 540px;
+  color: #fff;
+}
+
+.beat {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  visibility: hidden;
+}
+
+.beat .body {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+/* Person tracker: thin white box with corner ticks and a mono tag. */
+.track {
+  position: absolute;
+  z-index: 2;
+  width: var(--w);
+  aspect-ratio: 0.72;
+  translate: -50% -50%;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  opacity: 0;
+  pointer-events: none;
+  will-change: left, top, opacity;
+}
+
+.track::before,
+.track::after,
+.spot::before,
+.spot::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: 0 solid var(--lime);
+}
+
+.track::before,
+.spot::before {
+  left: -4px;
+  top: -4px;
+  border-left-width: 2px;
+  border-top-width: 2px;
+}
+
+.track::after,
+.spot::after {
+  right: -4px;
+  bottom: -4px;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+}
+
+.trackLabel {
+  position: absolute;
+  left: -1px;
+  bottom: calc(100% + 6px);
+  display: grid;
+  gap: 2px;
+  padding: 6px 8px;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(0, 16, 37, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.trackLabel b {
+  font-weight: 400;
+  color: var(--lime);
+}
+
+/* Hotspot: lime tracking box + label, pinned to an object on the table. */
+.spot {
+  position: absolute;
+  z-index: 2;
+  width: var(--w);
+  aspect-ratio: 1.3;
+  translate: -50% -50%;
+  scale: 1.25;
+  border: 1px solid var(--lime);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.35s ease,
+    scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.spot::before,
+.spot::after {
+  border-color: #fff;
+}
+
+.spot[data-on="true"] {
+  opacity: 1;
+  scale: 1;
+}
+
+.spotLabel {
+  position: absolute;
+  left: -1px;
+  bottom: calc(100% + 8px);
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--navy);
+  background: var(--lime);
+}
+
+.spotLabel b {
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+/* Delivery steps, right side: lit as the camera passes each space. */
+.steps {
+  position: absolute;
+  z-index: 3;
+  right: var(--pad);
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  width: min(300px, 30vw);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  visibility: hidden;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  column-gap: 8px;
+  padding: 14px 16px;
+  border-left: 1px solid rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.55);
+  transition:
+    color 0.35s ease,
+    background 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.steps li[data-done="true"] {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.steps li[data-on="true"] {
+  color: #fff;
+  border-left: 2px solid var(--lime);
+  background: rgba(0, 16, 37, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.stepNum {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  padding-top: 5px;
+}
+
+.steps li[data-on="true"] .stepNum {
+  color: var(--lime);
+}
+
+.stepTitle {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.stepNote {
+  grid-column: 2;
+  max-height: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.78);
+  transition:
+    max-height 0.4s ease,
+    margin 0.4s ease;
+}
+
+.steps li[data-on="true"] .stepNote {
+  max-height: 3em;
+  margin-top: 4px;
+}
+
+/* Index of the five capabilities, bottom left (shown during the hold). */
+.index {
+  position: absolute;
+  z-index: 3;
+  left: var(--pad);
+  bottom: clamp(24px, 6svh, 56px);
+  display: grid;
+  min-width: min(340px, calc(100vw - 40px));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(0, 16, 37, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  visibility: hidden;
+}
+
+.index li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+  transition:
+    color 0.3s ease,
+    background 0.3s ease;
+}
+
+.index li[data-on="true"] {
+  color: var(--navy);
+  background: var(--lime);
+}
+
+/* Progress rail across the bottom, one tick per room. */
+.rail {
+  position: absolute;
+  z-index: 3;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: clamp(28px, 6svh, 56px);
+  height: 34px;
+}
+
+.railTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.railFill {
+  position: absolute;
+  inset: 0;
+  background: var(--lime);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.rail ol {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rail li {
+  position: absolute;
+  bottom: 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.45);
+  transition: color 0.3s ease;
+}
+
+.rail li:last-child {
+  translate: -100% 0;
+}
+
+.rail li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -15px;
+  width: 1px;
+  height: 7px;
+  background: currentColor;
+}
+
+.rail li:last-child::after {
+  left: auto;
+  right: 0;
+}
+
+.rail li[data-done="true"] {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.rail li[data-on="true"] {
+  color: var(--lime);
+}
+
+.hud {
+  position: absolute;
+  z-index: 3;
+  right: var(--pad);
+  top: calc(128px + env(safe-area-inset-top, 0px));
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.rec {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rec i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lime);
+  animation: rec 1.4s steps(2, jump-none) infinite;
+}
+
+@keyframes rec {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .world {
+    height: 560svh;
+  }
+  .frame {
+    --fx: 56%;
+  }
+  .hud,
+  .index {
+    display: none;
+  }
+  .spot[data-flip] .spotLabel {
+    left: auto;
+    right: -1px;
+  }
+  .copy {
+    right: var(--pad);
+  }
+  .beat .body {
+    font-size: 15px;
+  }
+  /* Steps become a compact strip above the rail. */
+  .steps {
+    top: auto;
+    bottom: calc(clamp(28px, 6svh, 56px) + 48px);
+    left: var(--pad);
+    right: var(--pad);
+    width: auto;
+    translate: none;
+  }
+  .steps li:not([data-on="true"]) {
+    display: none;
+  }
+  .rail li:not([data-on="true"]) {
+    font-size: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+  }
+  .poster,
+  .scan,
+  .rail,
+  .steps,
+  .track {
+    display: none;
+  }
+  .posterEnd {
+    display: block;
+  }
+  .spot {
+    opacity: 1;
+    scale: 1;
+  }
+  .beat[data-beat="hall"] {
+    visibility: visible;
+  }
+}

@@ -1,0 +1,336 @@
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 80px);
+}
+
+.list {
+  display: grid;
+}
+
+.item {
+  display: grid;
+  align-content: center;
+  gap: 20px;
+  min-height: 78svh;
+  padding: 48px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.idx {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+
+.idx b {
+  font-weight: 400;
+  color: var(--blue);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2rem, 3.6vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+/* Word fill: gray to navy as the item scrolls through. */
+.fill span {
+  color: rgba(0, 16, 37, 0.18);
+  transition: color 0.2s linear;
+}
+
+.fill span[data-on="true"] {
+  color: var(--navy);
+}
+
+.desc {
+  margin: 0;
+  max-width: 40ch;
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+  line-height: 1.5;
+}
+
+.side {
+  position: relative;
+}
+
+.panel {
+  background:
+    radial-gradient(70% 60% at 50% 50%, rgba(0, 101, 237, 0.22), rgba(0, 16, 37, 0) 70%),
+    var(--navy) !important;
+  position: sticky;
+  top: calc(50svh - min(36svh, 340px));
+  height: min(72svh, 680px);
+  overflow: hidden;
+  background: var(--navy);
+  --cut: 28px;
+}
+
+.shot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.06);
+  transition:
+    opacity 0.7s ease,
+    transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.shot[data-active="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.panel::after {
+  display: none;
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 16, 37, 0.5) 0%, rgba(0, 16, 37, 0) 30%, rgba(0, 16, 37, 0) 60%, rgba(0, 16, 37, 0.75) 100%);
+  pointer-events: none;
+}
+
+.hud {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 22px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  pointer-events: none;
+}
+
+.hudRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chip {
+  align-self: flex-start;
+  padding: 9px 12px;
+  color: var(--navy);
+  background: var(--lime);
+  font-size: 12px;
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+}
+
+.dots i {
+  width: 22px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.3);
+  transition: background 0.3s ease;
+}
+
+.dots i[data-active="true"] {
+  background: var(--lime);
+}
+
+.inlineImg {
+  display: none;
+}
+
+@media (max-width: 899.98px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+  .side {
+    display: none;
+  }
+  .item {
+    min-height: 0;
+  }
+  .inlineImg {
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    --cut: 18px;
+  }
+  .inlineImg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .fill span {
+    color: var(--navy);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill span {
+    color: var(--navy);
+  }
+}
+
+/* Tracking box: moves to a target on each image, carrying the lime chip. */
+.reticle {
+  position: absolute;
+  z-index: 2;
+  width: 26%;
+  aspect-ratio: 1;
+  border: 1px solid var(--lime);
+  transition:
+    left 1.1s cubic-bezier(0.7, 0, 0.2, 1),
+    top 1.1s cubic-bezier(0.7, 0, 0.2, 1),
+    width 1.1s cubic-bezier(0.7, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.reticle::before,
+.reticle::after {
+  content: "";
+  position: absolute;
+  background: var(--lime);
+}
+
+.reticle::before {
+  left: 50%;
+  top: -10px;
+  width: 1px;
+  height: calc(100% + 20px);
+  opacity: 0.35;
+}
+
+.reticle::after {
+  top: 50%;
+  left: -10px;
+  height: 1px;
+  width: calc(100% + 20px);
+  opacity: 0.35;
+}
+
+.reticle .chip {
+  position: absolute;
+  left: -1px;
+  bottom: calc(100% + 6px);
+  white-space: nowrap;
+}
+
+.corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: #fff;
+  border-style: solid;
+  border-width: 0;
+}
+.corner:nth-of-type(1) { left: -4px; top: -4px; border-left-width: 2px; border-top-width: 2px; }
+.corner:nth-of-type(2) { right: -4px; top: -4px; border-right-width: 2px; border-top-width: 2px; }
+.corner:nth-of-type(3) { left: -4px; bottom: -4px; border-left-width: 2px; border-bottom-width: 2px; }
+.corner:nth-of-type(4) { right: -4px; bottom: -4px; border-right-width: 2px; border-bottom-width: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .reticle {
+    animation: breathe 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    box-shadow: 0 0 0 6px rgba(235, 255, 57, 0.12);
+  }
+}
+
+.shot img {
+  scale: 1.04;
+}
+
+/* Measuring grid behind the point cloud. */
+.grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 100% 56px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 56px 100%;
+  mask-image: radial-gradient(80% 70% at 50% 50%, #000 30%, transparent 100%);
+}
+
+.panel {
+  cursor: none;
+}
+
+.tag {
+  position: absolute;
+  z-index: 3;
+  left: 22px;
+  top: 64px;
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--navy);
+  background: var(--lime);
+}
+
+.tag b {
+  font-weight: 400;
+  opacity: 0.55;
+}
+
+.cross {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  background:
+    linear-gradient(rgba(235, 255, 57, 0.35), rgba(235, 255, 57, 0.35)) var(--x, 50%) 0 / 1px 100% no-repeat,
+    linear-gradient(90deg, rgba(235, 255, 57, 0.35), rgba(235, 255, 57, 0.35)) 0 var(--y, 50%) / 100% 1px no-repeat;
+}
+
+.cross::before {
+  content: "";
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  width: 34px;
+  height: 34px;
+  translate: -50% -50%;
+  border: 1px solid var(--lime);
+}
+
+.crossLabel {
+  position: absolute;
+  left: calc(var(--x, 50%) + 24px);
+  top: calc(var(--y, 50%) + 18px);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  white-space: pre;
+  color: var(--lime);
+}
+
+@media (hover: none) {
+  .panel {
+    cursor: auto;
+  }
+}

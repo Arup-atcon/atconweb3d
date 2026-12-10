@@ -12,7 +12,14 @@ import {
   readSeoGroup,
   webPageSchema,
 } from "@/lib/seo";
-import styles from "./page.module.css";
+import { FooterClock } from "@/components/FooterClock";
+
+import { contactIntro } from "../_pg/content";
+import { PageIntro } from "../_pg/PageIntro";
+import { PageShell } from "../_pg/PageShell";
+import p from "../_pg/pg.module.css";
+import { contact } from "../_ti/content";
+import t from "../_ti/ti.module.css";
 
 export const revalidate = 60;
 
@@ -41,14 +48,6 @@ export default async function ContactPage() {
   const { isEnabled: isDraft } = await draftMode();
   const cp = await getContactPage({ draft: isDraft });
 
-  const heroTitle = pick(
-    cp?.hero?.title,
-    "Let's Simplify What's Slowing You Down",
-  );
-  const heroSubtitle = pick(
-    cp?.hero?.subtitle,
-    "If operational complexity is increasing and your systems aren't keeping up, let's talk.",
-  );
   const eyebrow = pick(cp?.intro?.eyebrow, "Who we work with");
   const headline = pick(
     cp?.intro?.heading,
@@ -68,7 +67,7 @@ export default async function ContactPage() {
   const form = (cp?.form ?? {}) as Record<string, string | null | undefined>;
 
   return (
-    <div className={styles.page}>
+    <PageShell>
       <JsonLd
         data={[
           webPageSchema({
@@ -84,22 +83,44 @@ export default async function ContactPage() {
         ]}
       />
       {isDraft ? <PreviewListener /> : null}
-      <section className={styles.hero}>
-        <div className={styles.heroInner}>
-          <h1 className={styles.heroTitle}>{heroTitle}</h1>
-          <p className={styles.heroSubtitle}>{heroSubtitle}</p>
-        </div>
-      </section>
+      <PageIntro {...contactIntro} />
 
-      <section className={styles.body}>
-        <div className={styles.deco} aria-hidden />
-        <div className={styles.bodyInner}>
-          <div className={styles.left}>
-            <span className={styles.eyebrow}>{eyebrow}</span>
-            <h2 className={styles.headline}>{headline}</h2>
-            <p className={styles.intro}>{introBody}</p>
+      <section className={p.section} aria-labelledby="contact-h" id="form">
+        <div className={`${t.wrap} ${p.contactGrid}`}>
+          <div className={p.contactLeft}>
+            <span className={t.label}>{eyebrow}</span>
+            <h2 id="contact-h" className={t.h2} data-split>
+              {headline}
+            </h2>
+            <p className={t.body}>{introBody}</p>
+            <ol className={p.nextSteps} data-stagger aria-label="What happens next">
+              {contact.points.map((pt, i) => (
+                <li key={pt}>
+                  <span>{String(i + 1).padStart(2, "0")}</span>
+                  {pt}
+                </li>
+              ))}
+            </ol>
+            <dl className={p.details}>
+              <div>
+                <dt>Office</dt>
+                <dd>Avenue Louise 523, 1050 Brussels</dd>
+              </div>
+              <div>
+                <dt>Email</dt>
+                <dd>
+                  <a href="mailto:connect@atconglobal.com">connect@atconglobal.com</a>
+                </dd>
+              </div>
+              <div>
+                <dt>Brussels time</dt>
+                <dd>
+                  <FooterClock />
+                </dd>
+              </div>
+            </dl>
           </div>
-          <div className={styles.right}>
+          <div className={p.contactForm} data-wipe="up">
             <ContactForm
               heading={formHeading}
               subheading={pick(
@@ -143,6 +164,6 @@ export default async function ContactPage() {
           </div>
         </div>
       </section>
-    </div>
+    </PageShell>
   );
 }

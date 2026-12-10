@@ -1,0 +1,571 @@
+.hero {
+  position: relative;
+  height: 640svh;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #e9e4dc;
+}
+
+/* Box with the film's aspect ratio (1600×902) that always covers the stage, so overlays and the
+   logo, positioned in % of the film, stay locked to the picture at any viewport size. */
+.frame {
+  position: absolute;
+  left: var(--fx, 50%);
+  top: 50%;
+  width: max(100vw, calc(100svh * 1.7738));
+  height: max(calc(100vw / 1.7738), 100svh);
+  translate: calc(var(--fx, 50%) * -1) -50%;
+}
+
+/* Slight overscan so the cursor drift never shows an edge. */
+.cam {
+  position: absolute;
+  inset: -2%;
+}
+
+.film {
+  position: absolute;
+  inset: 0;
+}
+
+.poster,
+.posterEnd,
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.posterEnd {
+  display: none;
+}
+
+.film[data-ready="true"] .poster {
+  visibility: hidden;
+}
+
+/* Grade: a soft light veil on the left for the copy, gentle vignette, fine moving grain. */
+.grade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(246, 244, 240, 0.86) 0%, rgba(246, 244, 240, 0.5) 28%, rgba(246, 244, 240, 0) 52%),
+    radial-gradient(120% 90% at 60% 50%, rgba(0, 16, 37, 0) 60%, rgba(0, 16, 37, 0.16) 100%);
+}
+
+.grade::after {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .grade::after {
+    animation: grain 0.9s steps(6) infinite;
+  }
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-4%, 3%); }
+  40% { transform: translate(3%, -5%); }
+  60% { transform: translate(-2%, 4%); }
+  80% { transform: translate(5%, 1%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Viewfinder rules. */
+.rules {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--rule), var(--rule)) left var(--pad) top 0 / 1px 100% no-repeat,
+    linear-gradient(var(--rule), var(--rule)) right var(--pad) top 0 / 1px 100% no-repeat;
+}
+
+/* Detection box that follows something in the film. */
+.track,
+.ping {
+  position: absolute;
+  z-index: 2;
+  translate: -50% -50%;
+  border: 1px solid rgba(0, 101, 237, 0.85);
+  background: rgba(0, 101, 237, 0.05);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.track::before,
+.track::after,
+.ping::before,
+.ping::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 0 solid var(--navy);
+}
+
+.track::before,
+.ping::before {
+  left: -5px;
+  top: -5px;
+  border-left-width: 2px;
+  border-top-width: 2px;
+}
+
+.track::after,
+.ping::after {
+  right: -5px;
+  bottom: -5px;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+}
+
+.ping {
+  width: 6.5%;
+  aspect-ratio: 1.2;
+  scale: 1.3;
+  transition: scale 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ping[data-on="true"] {
+  scale: 1;
+}
+
+.tag {
+  position: absolute;
+  left: -1px;
+  bottom: calc(100% + 6px);
+  display: grid;
+  gap: 2px;
+  padding: 6px 9px;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--navy);
+}
+
+.tag b {
+  font-weight: 400;
+  color: var(--lime);
+}
+
+/* Scan line sweeping the frame while the camera is over the mess. */
+.scan {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 16%;
+  pointer-events: none;
+  visibility: hidden;
+  background: linear-gradient(180deg, rgba(0, 101, 237, 0) 0%, rgba(0, 101, 237, 0.12) 85%, rgba(0, 101, 237, 0.65) 100%);
+  border-bottom: 1px solid var(--blue);
+}
+
+/* The plaza, traced before the A arrives. */
+.plaza {
+  position: absolute;
+  z-index: 2;
+  translate: -50% -50%;
+  overflow: visible;
+  visibility: hidden;
+}
+
+.plaza rect {
+  fill: rgba(235, 255, 57, 0.08);
+  stroke: var(--navy);
+  stroke-width: 1.5;
+}
+
+/* Soft light behind the logo so it reads over the model. */
+.veil {
+  position: absolute;
+  z-index: 2;
+  width: 62%;
+  aspect-ratio: 3.2;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(250, 248, 244, 0.94) 0%, rgba(250, 248, 244, 0.78) 55%, rgba(250, 248, 244, 0) 100%);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.logo {
+  position: absolute;
+  z-index: 3;
+  left: var(--l);
+  width: var(--w);
+  translate: 0 -50%;
+  height: auto;
+  overflow: visible;
+}
+
+.logo path {
+  visibility: hidden;
+}
+
+.copy,
+.beat {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  display: grid;
+  gap: 22px;
+  justify-items: start;
+  align-content: start;
+  width: min(100%, 820px);
+  padding: calc(136px + env(safe-area-inset-top, 0px)) var(--pad) 0;
+}
+
+.beat {
+  visibility: hidden;
+}
+
+.copy h1 {
+  font-size: clamp(2.75rem, 5vw, 5.5rem);
+  max-width: 11ch;
+}
+
+.line {
+  margin: 0;
+  max-width: 13ch;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4.2vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--navy);
+  text-wrap: balance;
+}
+
+.caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.82em;
+  margin-left: 0.04em;
+  vertical-align: -0.04em;
+  background: var(--lime);
+  box-shadow: inset 0 0 0 1px rgba(0, 16, 37, 0.12);
+  animation: blink 1.05s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.sub {
+  margin: 0;
+  max-width: 30ch;
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  line-height: 1.4;
+  color: var(--slate);
+}
+
+/* Live scan panel, top right. */
+.hud {
+  position: absolute;
+  z-index: 3;
+  top: calc(128px + env(safe-area-inset-top, 0px));
+  right: var(--pad);
+  display: grid;
+  width: 250px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--navy);
+  background: rgba(250, 248, 244, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 2px solid var(--navy);
+  visibility: hidden;
+}
+
+.hudHead,
+.hudRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hudHead {
+  color: var(--slate);
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--navy);
+}
+
+.live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--blue);
+  animation: blink 1.2s steps(1) infinite;
+}
+
+.hudVal {
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.owner {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  padding: 3px 7px;
+  background: rgba(0, 16, 37, 0.08);
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+.hero[data-owned="true"] .owner {
+  background: var(--lime);
+}
+
+.hero[data-owned="true"] .live i {
+  background: var(--lime);
+  animation: none;
+}
+
+/* Bottom bar: problem index (left), complexity index (right). */
+.bar {
+  position: absolute;
+  z-index: 3;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: clamp(24px, 5svh, 48px);
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px;
+}
+
+.index {
+  display: grid;
+  min-width: min(380px, 100%);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+  background: rgba(250, 248, 244, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+.item > span:first-child {
+  color: var(--blue);
+}
+
+.itemText {
+  position: relative;
+  justify-self: start;
+}
+
+.strike {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 50%;
+  height: 1px;
+  background: var(--navy);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+.item[data-solved="true"] .strike {
+  transform: scaleX(1);
+}
+
+.state {
+  color: var(--slate);
+}
+
+.state::before {
+  content: "Open";
+}
+
+.item[data-solved="true"] .state {
+  color: var(--navy);
+  background: var(--lime);
+  padding: 2px 6px;
+}
+
+.item[data-solved="true"] .state::before {
+  content: "Solved";
+}
+
+.itemYou {
+  composes: item;
+  background: var(--navy);
+  color: #fff;
+}
+
+.itemYou > span:first-child,
+.itemYou .state {
+  color: var(--lime);
+}
+
+.itemYou[data-state="next"] .state::before {
+  content: "At risk";
+}
+
+.itemYou[data-state="now"] .state::before {
+  content: "Structuring";
+}
+
+.itemYou[data-state="done"] .state::before {
+  content: "Structured";
+}
+
+.counter {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+
+.count {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 6vw, 5rem);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+
+.meter {
+  width: 160px;
+  height: 3px;
+  background: var(--rule);
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--navy);
+  transform: scaleX(0.92);
+  transform-origin: left;
+}
+
+.hero[data-owned="true"] .meter span {
+  background: var(--blue);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+  }
+  .poster,
+  .canvas,
+  .counter,
+  .hud,
+  .track,
+  .ping {
+    display: none;
+  }
+  .posterEnd {
+    display: block;
+  }
+  .logo path {
+    visibility: visible;
+  }
+  .logo rect {
+    width: 560px;
+  }
+  .caret {
+    animation: none;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .hero {
+    height: 540svh;
+  }
+  .copy,
+  .beat {
+    padding-top: calc(112px + env(safe-area-inset-top, 0px));
+  }
+  .counter,
+  .rules,
+  .hud {
+    display: none;
+  }
+  /* Veil the top so the copy reads over the film on phones. */
+  .stage::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    height: 52%;
+    background: linear-gradient(180deg, rgba(246, 244, 240, 0.95) 0%, rgba(246, 244, 240, 0.85) 55%, rgba(246, 244, 240, 0) 100%);
+    pointer-events: none;
+  }
+  .index {
+    min-width: 0;
+    width: 100%;
+  }
+  .item {
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+  /* The full logo is wider than a phone's slice of the film: centre it at a smaller size. */
+  .logo {
+    left: 40%;
+    width: 20%;
+  }
+  .veil {
+    left: 50% !important;
+    width: 30%;
+  }
+}

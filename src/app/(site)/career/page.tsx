@@ -7,13 +7,11 @@ import {
   getCareerPage,
   getPublished,
   getSiteSettings,
-  heroVideoUrl as heroVideo,
 } from "@/lib/cms";
 import CareerApplyForm from "@/components/CareerApplyForm";
 import CareerOpportunities from "@/components/CareerOpportunities";
 import type { CareerJob } from "@/components/CareerOpportunities";
 import { JsonLd } from "@/components/JsonLd";
-import { PageHero } from "@/components/PageHero";
 import { RenderBlocks } from "@/components/blocks/RenderBlocks";
 import {
   breadcrumbSchema,
@@ -24,8 +22,10 @@ import {
   webPageSchema,
 } from "@/lib/seo";
 import { ScrollReveal } from "@/components/ScrollReveal";
-import { ScrollTint } from "@/components/ScrollTint";
 import { ValuesScroller } from "@/components/ValuesScroller";
+import { careerIntro } from "../_pg/content";
+import { PageIntro } from "../_pg/PageIntro";
+import { PageShell } from "../_pg/PageShell";
 import styles from "./page.module.css";
 
 // Per-statement background images (in order) + brand icons for the values
@@ -98,7 +98,6 @@ export default async function CareerPreviewPage() {
   };
   // Shared hero background video — a site-wide CMS field, reused by every
   // page hero. Falls back to the bundled asset so the hero is never blank.
-  const heroVideoUrl = heroVideo(s);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const c = (cp ?? {}) as any;
 
@@ -316,7 +315,8 @@ export default async function CareerPreviewPage() {
     );
 
   return (
-    <div className={styles.page} data-tint-root>
+    <PageShell>
+    <div className={`${styles.page} career-v2`}>
       <JsonLd
         data={[
           webPageSchema({
@@ -333,31 +333,10 @@ export default async function CareerPreviewPage() {
       />
       {isDraft ? <PreviewListener /> : null}
       <ScrollReveal />
-      <ScrollTint />
       {/* Fixed dark wash that fades in on scroll (see ScrollTint) — turns the
           page dark-navy as you approach the dark band, like the insights page. */}
-      <div className={styles.tint} aria-hidden="true" />
       {/* ---- 1. Hero (CareerPage.hero) ---- */}
-      <PageHero
-        videoUrl={heroVideoUrl}
-        titlePx={64}
-        title={pick(h.title, "Work With People Who Solve Real Problems.")}
-        subtitle={pick(
-          h.subtitle,
-          "We are a collective of senior experts, builders, and problem solvers — working together to deliver real outcomes for our clients.",
-        )}
-        ctas={[
-          {
-            label: pick(h.primaryCta?.label, "Join Us"),
-            href: pick(h.primaryCta?.href, "#lets-connect"),
-            primary: true,
-          },
-          {
-            label: pick(h.secondaryCta?.label, "See Opportunities"),
-            href: pick(h.secondaryCta?.href, "#opportunities"),
-          },
-        ]}
-      />
+      <PageIntro {...careerIntro} />
 
       {/* ---- 2. Who we are (orbital) ---- */}
       <section className={styles.whoWeAre}>
@@ -553,6 +532,7 @@ export default async function CareerPreviewPage() {
         ) : null}
       </div>
     </div>
+    </PageShell>
   );
 }
 

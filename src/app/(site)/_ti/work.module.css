@@ -1,0 +1,119 @@
+.tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  border-top: 1px solid var(--rule-dark);
+  border-bottom: 1px solid var(--rule-dark);
+  scrollbar-width: none;
+}
+
+.tab {
+  flex: 1 0 auto;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 16px 18px;
+  border: 0;
+  border-right: 1px solid var(--rule-dark);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray);
+  cursor: pointer;
+  transition:
+    color 0.25s ease,
+    background 0.25s ease;
+}
+
+.tab:last-child {
+  border-right: 0;
+}
+
+.tab b {
+  font-weight: 400;
+  color: inherit;
+}
+
+.tab[aria-selected="true"] {
+  color: var(--navy);
+  background: var(--lime);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: -2px;
+}
+
+.track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(78%, 1040px);
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+
+.track::-webkit-scrollbar,
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  min-height: min(64svh, 560px);
+  scroll-snap-align: start;
+  background: var(--navy-2);
+  --cut: 26px;
+}
+
+.slideImg {
+  position: relative;
+  overflow: hidden;
+}
+
+.slideImg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.slideBody {
+  display: grid;
+  align-content: space-between;
+  gap: 32px;
+  padding: clamp(24px, 3vw, 40px);
+}
+
+.slideBody .h3 {
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  color: #fff;
+}
+
+.slideNum {
+  font-size: clamp(4rem, 8vw, 7rem);
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  color: rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 899.98px) {
+  .track {
+    grid-auto-columns: 88%;
+  }
+  .slide {
+    grid-template-columns: 1fr;
+    grid-template-rows: 240px auto;
+  }
+  .slideNum {
+    display: none;
+  }
+}

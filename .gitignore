@@ -66,3 +66,12 @@ scripts/tmp-*
 coverage/
 *.tsbuildinfo
 tmp-*
+
+# motion pipeline: generated / heavy source media (kept locally, not in git)
+/motion/node_modules/
+/motion/out/
+/motion/runway/out/
+/motion/kling/**/raw/
+/public/landing/raw/
+/.pg-shot.mjs
+/.shot*.mjs

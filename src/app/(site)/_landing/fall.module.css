@@ -1,0 +1,259 @@
+/* Opening film. Brand: navy #001025, blue #0065ED, slate #3A4D55, gray #99A1AF, Geist. */
+.fall {
+  --navy: #001025;
+  --blue: #0065ed;
+  --slate: #3a4d55;
+  --gray: #99a1af;
+  position: relative;
+  height: 640svh;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #eceef0;
+}
+
+.film {
+  position: absolute;
+  inset: 0;
+  transform-origin: 60% 55%;
+}
+
+.poster,
+.posterEnd,
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 50%;
+}
+
+.posterEnd {
+  display: none;
+}
+
+.film[data-ready="true"] .poster {
+  visibility: hidden;
+}
+
+/* Left column, top: big type with a mono label (Terminal-style). */
+.copy {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 2;
+  display: grid;
+  width: min(100%, 760px);
+  padding: calc(120px + env(safe-area-inset-top, 0px)) clamp(20px, 5vw, 72px) 0;
+  pointer-events: none;
+}
+
+.beat {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+  align-content: start;
+}
+
+.beat a {
+  pointer-events: auto;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+
+.hook {
+  margin: 0;
+  max-width: 9ch;
+  font-size: clamp(3rem, 5.4vw, 5.75rem);
+  line-height: 0.96;
+  text-transform: none;
+  letter-spacing: -0.05em;
+  font-weight: 600;
+  color: var(--navy);
+  text-wrap: balance;
+}
+
+.line {
+  margin: 0;
+  max-width: 12ch;
+  font-size: clamp(2.25rem, 4.4vw, 4.25rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+  color: var(--navy);
+  text-wrap: balance;
+}
+
+.title {
+  margin: 0;
+  max-width: 15ch;
+  font-size: clamp(2.25rem, 4.6vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  color: var(--navy);
+  text-wrap: balance;
+}
+
+.sub {
+  margin: 0;
+  max-width: 42ch;
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.5;
+  color: var(--slate);
+}
+
+.logo {
+  width: clamp(240px, 34vw, 520px);
+  height: auto;
+  margin-bottom: 12px;
+}
+
+.logoSm {
+  width: 148px;
+  height: auto;
+  margin-bottom: 8px;
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+
+.btn:hover {
+  background: var(--blue);
+}
+
+.link {
+  color: var(--navy);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.link:hover {
+  color: var(--blue);
+}
+
+.btn:focus-visible,
+.link:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* Bottom-left index of problems; each is struck through as its pillar falls. */
+.problems {
+  position: absolute;
+  left: clamp(20px, 5vw, 72px);
+  bottom: clamp(28px, 6svh, 64px);
+  z-index: 2;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.problem {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  opacity: 0.28;
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--blue);
+}
+
+.pText {
+  position: relative;
+  font-size: clamp(1.125rem, 1.8vw, 1.625rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+
+.strike {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 55%;
+  height: 2px;
+  background: var(--blue);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.cue {
+  position: absolute;
+  right: clamp(20px, 5vw, 72px);
+  bottom: clamp(28px, 6svh, 64px);
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+
+/* Reduced motion: one still screen (final frame), logo and the promise. */
+@media (prefers-reduced-motion: reduce) {
+  .fall {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+  }
+  .poster,
+  .canvas,
+  .problems,
+  .cue,
+  .beat:not(.promise) {
+    display: none;
+  }
+  .posterEnd {
+    display: block;
+    opacity: 0.18;
+  }
+  .promise {
+    visibility: visible !important;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .fall {
+    height: 520svh;
+  }
+  .copy {
+    padding-top: calc(96px + env(safe-area-inset-top, 0px));
+  }
+}

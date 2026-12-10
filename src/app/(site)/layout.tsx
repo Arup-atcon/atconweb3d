@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { FooterClock } from "@/components/FooterClock";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import Script from "next/script";
 
 import { HeaderScroll } from "@/components/HeaderScroll";
 import { MobileMenu } from "@/components/MobileMenu";
 import { SiteAnalytics } from "@/components/SiteAnalytics";
 import { SiteNav } from "@/components/SiteNav";
+import { SiteFx } from "./_fx/SiteFx";
 import { FALLBACKS, getSiteSettings, mediaUrl, pick } from "@/lib/cms";
 import { faviconFrom } from "@/lib/favicon";
 import { JsonLd } from "@/components/JsonLd";
@@ -36,6 +38,23 @@ const geistMono = Geist_Mono({
   weight: ["400", "500"],
   variable: "--font-geist-mono",
 });
+
+/* Editorial serif for emphasised words in story headlines (italic only). */
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  display: "swap",
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+});
+
+/** Design-phase navigation (the CMS header links come back with the CMS wiring). */
+const DESIGN_NAV = [
+  { label: "Capabilities", href: "/services/" },
+  { label: "Company", href: "/about/" },
+  { label: "Insights", href: "/insights/" },
+  { label: "Career", href: "/career/" },
+] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSiteSettings();
@@ -122,9 +141,11 @@ export default async function SiteLayout({
     typeof SiteAnalytics
   >[0]["config"];
 
-  const navLinks = header?.navLinks?.length
+  // Design phase: the redesigned page set drives the nav. Restore the CMS links when it is re-wired.
+  const cmsNavLinks = header?.navLinks?.length
     ? header.navLinks.map((l) => ({ label: l.label, href: l.href }))
     : [...FALLBACKS.navLinks];
+  const navLinks = DESIGN_NAV.length ? [...DESIGN_NAV] : cmsNavLinks;
   const footerLinks = footer?.navLinks?.length
     ? footer.navLinks.map((l) => ({ label: l.label, href: l.href }))
     : [...FALLBACKS.footerNavLinks];
@@ -176,7 +197,7 @@ export default async function SiteLayout({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const wordmarkSrc = mediaUrl(
     (footer as any)?.wordmark,
-    "/assets/atcon-footer-wordmark.png",
+    "/brand/atcon-logo-light.svg",
   );
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const wordmarkAlt = pick((footer as any)?.wordmarkAlt, "");
@@ -189,8 +210,8 @@ export default async function SiteLayout({
   const chatbotApi = (chatbot.apiUrl ?? "").trim();
 
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
-      <body>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${instrumentSerif.variable}`}>
+      <body id="top">
         {/* Site-wide Organization + WebSite graph for every public page */}
         <JsonLd data={[organizationSchema(s), websiteSchema(s)]} />
         {/* No-JS / hydration-failure fallback so scroll-reveal content is never
@@ -236,6 +257,7 @@ export default async function SiteLayout({
         </header>
 
         <main>{children}</main>
+        <SiteFx />
 
         <footer className="site-footer">
           <div className="site-footer__inner">
@@ -306,13 +328,21 @@ export default async function SiteLayout({
             <Image
               src={wordmarkSrc}
               alt={wordmarkAlt}
-              width={2000}
-              height={426}
+              width={673}
+              height={114}
               priority={false}
               unoptimized={
                 wordmarkSrc.startsWith("/api/") || wordmarkSrc.includes("://")
               }
             />
+          </div>
+
+          <div className="site-footer__bar">
+            <span>© {new Date().getFullYear()} ATCON Global</span>
+            <FooterClock />
+            <a href="#top" className="site-footer__top">
+              Back to top ↑
+            </a>
           </div>
         </footer>
 
